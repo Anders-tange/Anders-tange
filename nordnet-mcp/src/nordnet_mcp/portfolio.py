@@ -103,6 +103,18 @@ class Position:
         }
 
 
+def _purchase_value_in(t: Transaction, account_ccy: str) -> Optional[float]:
+    """Nordnet's 'Indkøbsværdi' in the account currency, or None if it is in another currency
+    and no exchange rate is given on the row."""
+    if not t.purchase_value:
+        return None
+    if not t.purchase_value_currency or not account_ccy or t.purchase_value_currency == account_ccy:
+        return abs(t.purchase_value)
+    if t.fx_rate:
+        return abs(t.purchase_value) * t.fx_rate
+    return None
+
+
 def _sort_key(t: Transaction):
     # On the same day, outgoing legs of corporate actions/transfers go before incoming ones,
     # so the cost basis can be carried over to the new line.
@@ -143,7 +155,14 @@ def build_positions(txs: list[Transaction]) -> dict[tuple[str, str], Position]:
                 corp_pool[(t.account, t.date)] += pos.cost_basis  # whole line converted
                 pos.cost_basis = 0.0
             elif d == "in" and before <= EPS:
-                pos.cost_basis += corp_pool.pop((t.account, t.date), 0.0)
+                if (t.account, t.date) in corp_pool:
+                    pos.cost_basis += corp_pool.pop((t.account, t.date))
+                else:
+                    # e.g. a spin-off: new line with no outgoing leg. Nordnet's purchase value is
+                    # used when it is in the account currency; otherwise the cost is unknown.
+                    pv = _purchase_value_in(t, pos.currency)
+                    pos.cost_basis += pv or 0.0
+                    pos.cost_unknown = pv is None
             elif d == "out":
                 moved = avg * (before - new_qty)
                 corp_pool[(t.account, t.date)] += moved
@@ -159,8 +178,8 @@ def build_positions(txs: list[Transaction]) -> dict[tuple[str, str], Position]:
                 else:
                     cost = 0.0
                     pos.cost_unknown = True
-            elif t.purchase_value:
-                cost = abs(t.purchase_value)
+            elif _purchase_value_in(t, pos.currency) is not None:
+                cost = _purchase_value_in(t, pos.currency)
             elif t.category == "security_in" and transfer_pool.get((t.isin, round(q, 6))):
                 cost = transfer_pool[(t.isin, round(q, 6))].pop(0)  # moved from another own account
             elif t.amount:
@@ -276,13 +295,18 @@ def realized_gains(txs: list[Transaction], year: Optional[int] = None) -> list[d
 
 
 def cash_balances(txs: list[Transaction]) -> dict[str, Optional[float]]:
-    """Latest 'Saldo' per account (cash balance after the most recent transaction)."""
+    """Latest 'Saldo' per account. Nordnet's running balance follows the booking date
+    (Bogføringsdag), not the trade date, so order by that and then by Id."""
     latest: dict[str, Transaction] = {}
-    for t in active(txs):
-        if t.balance is None:
-            continue
-        latest[t.account] = t  # txs are pre-sorted chronologically
+    key = lambda t: (t.booking_date or t.date or date.min, _id_key(t.id))  # noqa: E731
+    for t in sorted(active(txs), key=key):
+        if t.balance is not None:
+            latest[t.account] = t
     return {acc: t.balance for acc, t in latest.items()}
+
+
+def _id_key(tx_id: str) -> tuple[int, str]:
+    return (int(tx_id), "") if tx_id.isdigit() else (0, tx_id)
 
 
 def _period_key(d: Optional[date], group_by: str) -> str:
@@ -295,14 +319,17 @@ def dividends(txs: list[Transaction], group_by: str = "instrument") -> dict:
     gross: dict[str, float] = defaultdict(float)
     tax: dict[str, float] = defaultdict(float)
     names: dict[str, str] = {}
+    isins: dict[str, str] = {}  # newest ISIN per name (txs are chronological)
     count: Counter = Counter()
     currencies = set()
     for t in active(txs):
         if t.category not in ("dividend", "dividend_tax") or t.amount is None:
             continue
         if group_by == "instrument":
-            key = t.isin or t.security or "unknown"
-            names[key] = t.security
+            # group on the name: a split or merger can give the same company a new ISIN
+            key = " ".join((t.security or t.isin or "unknown").lower().split())
+            names[key] = t.security.strip() or names.get(key, "")
+            isins[key] = t.isin or isins.get(key, "")
         else:
             key = _period_key(t.date, group_by)
         if t.category == "dividend":
@@ -322,7 +349,7 @@ def dividends(txs: list[Transaction], group_by: str = "instrument") -> dict:
             "payments": count[key],
         }
         if group_by == "instrument":
-            row = {"name": names.get(key), "isin": key, **row}
+            row = {"name": names.get(key), "isin": isins.get(key) or None, **row}
         else:
             row = {"period": key, **row}
         rows.append(row)

@@ -71,20 +71,21 @@ DATE_FIELDS = {"booking_date", "trade_date", "settlement_date", "cancel_date"}
 # GEBYR MÅNEDSOPSPARING. SE: KÖPT, SÅLT, INLÄGG, UTTAG, UTDELNING, UTL KUPSKATT,
 # INLÄGG VP, UTTAG VP, SPLIT INLÄGG VP, SPLIT UTTAG VP, TECKNING ..., INLÖSEN UTTAG VP.
 
-_IN_WORDS = ("inlägg", "indsæt", "indbet", "indlev", "innskudd", "innlev", "innbet", "inleverans", "insättning", "talletus", "deposit", "transfer in")
-_OUT_WORDS = ("uttag", "uttak", "udlev", "udtag", "hævning", "utlev", "utleverans", "udbetaling", "utbetaling", "nosto", "withdraw", "transfer out")
+_IN_WORDS = ("inlägg", "indlæg", "indsæt", "indbet", "indlev", "innskudd", "innlev", "innbet", "inleverans", "insättning", "talletus", "deposit", "transfer in")
+_OUT_WORDS = ("uttag", "udtræk", "uttak", "udlev", "udtag", "hævning", "utlev", "utleverans", "udbetaling", "utbetaling", "nosto", "withdraw", "transfer out")
 _VP_RE = re.compile(r"\b(vp|værdipapir\w*|värdepapper\w*|verdipapir\w*|arvopaperi\w*|securities)\b")
 
 # Order matters: more specific keywords first (e.g. "udbytteskat" before "udbytte").
 _PRE_RULES: list[tuple[str, tuple[str, ...]]] = [
-    ("corporate_action", ("split", "omvandling", "omdannelse", "byte", "fusion", "sammenlægning", "sammanläggning",
+    ("corporate_action", ("split", "fission", "spaltning", "avknoppning", "fisjon", "omvandling", "omdannelse", "byte", "fusion", "sammenlægning", "sammanläggning",
                           "spin-off", "spinoff", "ombytning", "konvertering", "omstempling", "sulautuminen")),
     ("redemption", ("inlösen", "indfrielse", "indløsning", "udtrækning", "innløsning", "lunastus", "redemption")),
     ("dividend_tax", ("udbytteskat", "kuponskat", "kupongskatt", "kupskatt", "kupongskat", "kildeskat", "lähdevero", "withholding")),
     ("dividend_reinvest", ("udb. geninvest", "återinvest", "reinvest")),
     ("dividend", ("udbytte", "utdelning", "utbytte", "osinko", "dividend")),
-    # tax payments whose names also contain "indbetaling"/"inbetalning"
-    ("tax", ("skatteindbetaling", "skatteinbetalning", "afkastskat", "kapitalskat", "lagerbeskat", "preliminärskatt")),
+    # money paid into an ASK/ISK to cover the tax: a deposit (or an internal transfer), not the tax itself
+    ("deposit", ("skatteindbetaling", "skatteinbetalning")),
+    ("tax", ("afkastskat", "kapitalskat", "lagerbeskat", "preliminärskatt")),
 ]
 _SUBSCRIPTION_WORDS = ("teckning", "tegning", "tilldelning", "tildeling", "emission", "merkintä")
 _POST_RULES: list[tuple[str, tuple[str, ...]]] = [
@@ -163,6 +164,7 @@ class Transaction:
     amount: Optional[float]
     amount_currency: str
     purchase_value: Optional[float]
+    purchase_value_currency: str
     result: Optional[float]
     total_quantity: Optional[float]
     balance: Optional[float]
@@ -364,6 +366,7 @@ def parse_text(text: str, source_file: str = "") -> list[Transaction]:
             amount=num("amount"),
             amount_currency=rec.get("amount_currency", ""),
             purchase_value=num("purchase_value"),
+            purchase_value_currency=rec.get("purchase_value_currency", ""),
             result=num("result"),
             total_quantity=num("total_quantity"),
             balance=num("balance"),

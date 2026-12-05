@@ -84,3 +84,40 @@ def test_internal_regex_needs_the_phrase():
     row = "9\t2024-01-05\t2024-01-05\t2024-01-05\t1\tINDBETALING\t\t\t\t\t\t\t\t100\tDKK\t\t\t\t\t\t100\t\tInternational bank\t\t\t\t\t\t\t\n"
     [t] = parse_text(tx_header + row)
     assert t.category == "deposit"
+
+
+DK_HEADER = TX.splitlines()[0] + "\n"
+
+
+def _dk_row(id, booked, traded, acc, typ, amount="", saldo="", text="", sec="", isin="", qty="", total="",
+            pv="", pv_ccy=""):
+    cells = [str(id), booked, traded, traded, acc, typ, sec, isin, qty, "", "", "", "", amount, "DKK" if amount else "",
+             pv, pv_ccy, "", "", total, saldo, "", text, "", "", "", "", "", "", ""]
+    return "\t".join(cells) + "\n"
+
+
+def test_ask_tax_topup_from_own_account_is_internal_and_tax_kept():
+    txs = parse_text(DK_HEADER
+        + _dk_row(1, "2025-02-17", "2025-02-17", "222", "AFKASTSKAT ASK", "-1500", "-300")
+        + _dk_row(2, "2025-02-26", "2025-02-26", "111", "HÆVNING", "-1500", "0", "Internal to 222")
+        + _dk_row(3, "2025-02-26", "2025-02-26", "222", "SKATTEINDBETALING ASK", "1500", "1200", "Internal from 111")
+        + _dk_row(4, "2025-02-20", "2025-02-20", "111", "INDBETALING", "1500", "1500", "FROM BANK"))
+    flows = pf.cashflows(txs)["totals"]
+    assert flows["tax"] == -1500 and flows["internal_transfer"] == 0 and flows["net_deposited"] == 1500
+
+
+def test_cash_balance_follows_booking_date_not_trade_date():
+    txs = parse_text(DK_HEADER
+        + _dk_row(10, "2026-10-08", "2026-10-05", "222", "UDBYTTE", "5", "100")
+        + _dk_row(11, "2026-10-29", "2026-10-02", "222", "UDBYTTE", "3", "103"))
+    txs.sort(key=lambda t: t.date)
+    assert pf.cash_balances(txs) == {"222": 103}
+
+
+def test_spin_off_in_foreign_currency_marks_cost_unknown():
+    txs = parse_text(DK_HEADER
+        + _dk_row(1, "2026-01-01", "2026-01-01", "222", "INDBETALING", "100", "100")  # makes DKK the account currency
+        + _dk_row(2, "2026-04-23", "2026-04-23", "222", "FISSION INDLÆG", "0", "0", "Spin-off",
+                  "NewCo", "NO0000000007", "10", "10", "465,12", "NOK"))
+    [p] = pf.current_holdings(txs)
+    assert p.quantity == 10 and p.cost_unknown and p.cost_basis == 0

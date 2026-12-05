@@ -29,7 +29,10 @@ def test_classify_type_languages():
     assert classify_type("DEBETRENTE") == "interest"
     assert classify_type("SPLIT") == "corporate_action"
     assert classify_type("NOSTO") == "withdrawal"  # not "osto" (buy)
-    assert classify_type("SKATTEINDBETALING ASK") == "tax"
+    assert classify_type("SKATTEINDBETALING ASK") == "deposit"  # money in to cover ASK tax
+    assert classify_type("AFKASTSKAT ASK") == "tax"
+    assert classify_type("FISSION INDLÆG") == "corporate_action"
+    assert classify_type("SPLIT UDTRÆK VP") == "corporate_action"
     assert classify_type("INLÄGG VP") == "security_in"
     assert classify_type("INLÖSEN UTTAG VP") == "redemption"
     assert classify_type("TECKNING LIKVID") == "other"
