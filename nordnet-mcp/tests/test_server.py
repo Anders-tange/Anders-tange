@@ -46,7 +46,7 @@ def test_holdings_with_manual_prices(server):
     assert rows["DK0062498333"]["market_value"] == 63000
     assert rows["US0378331005"]["market_value"] == 17500  # 10 * 250 USD * 7
     assert "market_value" not in rows["IE00B4L5Y983"]
-    assert h["unpriced_isins"] == ["IE00B4L5Y983"]
+    assert h["unpriced"] == ["IE00B4L5Y983"]
 
 
 def test_summary(server):
@@ -108,3 +108,29 @@ def test_setup_cli_check(monkeypatch, capsys, data_dir):
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert "Novo Nordisk" in out and "14 transaktioner" in out
+
+
+def test_server_with_holdings_exports(tmp_path, monkeypatch):
+    from test_holdings import FUNDS, STOCKS, TX
+
+    (tmp_path / "Aktietabel_Nordnet_kontonummer_22222222_2026-12-01.csv").write_bytes(STOCKS.encode("utf-16"))
+    (tmp_path / "Fondstabel_Nordnet_kontonummer_11111111_2026-12-01.csv").write_bytes(FUNDS.encode("utf-16"))
+    monkeypatch.setenv("NORDNET_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("NORDNET_PRICE_PROVIDER", "none")
+    from nordnet_mcp import server as srv
+
+    srv.STATE.__init__()
+    s = call(srv, "nordnet_portfolio_summary")
+    assert s["holdings_value"] == pytest.approx(8952.5 + 3946.31 + 7575)
+    assert "net_deposited" not in s and s["accounts_without_transactions"] == ["11111111", "22222222"]
+    assert "error" in call(srv, "nordnet_get_dividends")
+    h = call(srv, "nordnet_get_holdings")
+    assert all(r["price_source"].startswith("nordnet export") for r in h["positions"])
+
+    (tmp_path / "transactions-and-notes-export.csv").write_bytes(TX.encode("utf-16"))
+    call(srv, "nordnet_reload")
+    s = call(srv, "nordnet_portfolio_summary")
+    assert s["net_deposited"] == 7000 and s["accounts_without_transactions"] == ["22222222"]
+    one = call(srv, "nordnet_portfolio_summary", account="11111111")
+    assert one["net_deposited"] == 5000  # includes money moved in from own other account
+    assert "error" in call(srv, "nordnet_get_holdings", account="999")

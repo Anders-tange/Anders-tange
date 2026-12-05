@@ -84,39 +84,48 @@ def _dk(x: float) -> str:
 
 def check(data_dir: Path) -> int:
     from . import portfolio as pf
-    from .parser import load_directory
+    from .loader import load_data
 
     print(f"Datamappe: {data_dir}")
     if not data_dir.is_dir():
         print("  Mappen findes ikke. Kør 'nordnet-mcp-setup' først.")
         return 1
-    txs, report = load_directory(data_dir)
-    if not report:
+    ds = load_data(data_dir)
+    if not ds.report:
         print("  Ingen .csv-filer endnu. Eksportér fra Nordnet: Konto -> Transaktioner og notaer -> Eksporter.")
         return 1
-    for r in report:
-        if r["status"] == "ok":
-            print(f"  OK       {r['file']}: {r['rows']} rækker ({r['new_rows']} nye)")
-        else:
-            print(f"  SPRUNGET {r['file']}: {r['reason']}")
-    if not txs:
+    labels = {"ok": "OK      ", "skipped": "SPRUNGET", "error": "FEJL    ", "superseded": "ERSTATTET"}
+    for r in ds.report:
+        what = (f"beholdning ({r['kind']}) depot {r['account']} pr. {r['date']}: {r['rows']} papirer"
+                if r.get("type") == "holdings" else
+                f"{r['rows']} transaktioner ({r['new_rows']} nye)" if r.get("type") == "transactions" else r.get("reason", ""))
+        print(f"  {labels.get(r['status'], r['status'])} {r['file']}: {what}")
+    if ds.empty:
         return 1
-    dates = [t.date for t in txs if t.date]
-    print(f"\n{len(txs)} transaktioner fra {min(dates)} til {max(dates)}")
-    print("Depoter:", ", ".join(sorted({t.account for t in txs})))
-    cats = Counter(t.category for t in pf.active(txs))
-    print("Kategorier:", ", ".join(f"{k}={v}" for k, v in cats.most_common()))
-    unknown = Counter(t.raw_type for t in pf.active(txs) if t.category == "other")
-    if unknown:
-        print("Ukendte transaktionstyper (tælles ikke med i indskud/udbytte):",
-              ", ".join(f"'{k}' x{v}" for k, v in unknown.most_common()))
-    holdings = pf.current_holdings(txs)
-    print(f"\nBeholdning ({len(holdings)} papirer, kostpris i depotvaluta):")
+    txs = ds.txs
+    if txs:
+        dates = [t.date for t in txs if t.date]
+        print(f"\n{len(txs)} transaktioner fra {min(dates)} til {max(dates)} (depoter: {', '.join(sorted({t.account for t in txs}))})")
+        cats = Counter(t.category for t in pf.active(txs))
+        print("Kategorier:", ", ".join(f"{k}={v}" for k, v in cats.most_common()))
+        unknown = Counter(t.raw_type for t in pf.active(txs) if t.category == "other")
+        if unknown:
+            print("Ukendte transaktionstyper (tælles ikke med i indskud/udbytte):",
+                  ", ".join(f"'{k}' x{v}" for k, v in unknown.most_common()))
+        flows = pf.cashflows(txs)["totals"]
+        print(f"Indskudt udefra (netto): {_dk(flows['net_deposited'])}   interne overførsler: {_dk(flows['internal_transfer'])}")
+    holdings = pf.combined_holdings(txs, ds.snapshots)
+    print(f"\nBeholdning ({len(holdings)} papirer, kostpris og værdi i depotvaluta):")
     for p in holdings:
         warn = "  (!) kostpris ufuldstændig" if p.cost_unknown else ""
-        print(f"  {p.account:>10}  {p.name[:40]:40} {_dk(p.quantity):>12} stk  kostpris {_dk(p.cost_basis):>14} {p.currency}{warn}")
+        value = f"  værdi {_dk(p.snapshot_value):>12}" if p.snapshot_value is not None else ""
+        print(f"  {p.account:>10}  {p.name[:38]:38} {_dk(p.quantity):>10} stk  kostpris {_dk(p.cost_basis):>12}{value} {p.currency}{warn}")
+    no_tx = sorted({h.account for h in ds.snapshots} - {t.account for t in txs})
+    if no_tx:
+        print(f"\nIngen transaktioner for depot {', '.join(no_tx)}: eksportér også dem for at få udbytter, kontanter og indskud med.")
     cash = pf.cash_balances(txs)
-    print("\nKontanter:", ", ".join(f"{a}: {_dk(v)}" for a, v in cash.items()))
+    if cash:
+        print("Kontanter:", ", ".join(f"{a}: {_dk(v)}" for a, v in cash.items()))
     print("\nSammenlign beholdningen med Nordnet. Passer den, er alt klar.")
     return 0
 

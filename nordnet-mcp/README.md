@@ -68,6 +68,17 @@ Opdatering til nyeste version: `uv tool upgrade nordnet-mcp`
    ét depot ad gangen, så gem én fil pr. depot.
 3. Klik **Eksporter** (CSV), og gem filen i `~/nordnet-data/`.
 
+**Beholdningstabeller (valgfrit, men anbefalet):** Fra depotoversigten kan du også eksportere
+**Aktietabel** og **Fondstabel** for hvert depot. Filnavnet indeholder kontonummer og dato, så lad det
+være uændret. Når de ligger i mappen, bruges de som facit for beholdning, kostpris og værdi.
+Transaktionerne bruges så til indskud, kontanter, udbytter og realiserede gevinster. Overførsler
+mellem dine egne depoter ("Internal to/from …") tælles ikke som indskud. Kun den nyeste
+beholdningstabel pr. depot bruges.
+
+Hvis et papir mangler ISIN i beholdningstabellen (fx nogle amerikanske aktier), kan du give det en
+ticker i `symbols.json` ud fra navnet, fx `{"Philip Morris": "PM"}`. Ellers bruges Nordnets værdi fra
+eksporten.
+
 Du kan lægge flere filer i mappen, fx én pr. år eller en ny eksport hver måned.
 Dubletter fjernes automatisk ud fra Nordnets transaktions-id. Efter en ny eksport kan du bare bede
 Claude om at "genindlæse Nordnet-data".

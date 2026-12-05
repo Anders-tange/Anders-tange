@@ -22,7 +22,9 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
 from . import portfolio as pf
-from .parser import Transaction, load_directory
+from .holdings import SnapshotHolding
+from .loader import load_data
+from .parser import Transaction
 from .prices import PriceService, build_price_service
 
 logging.basicConfig(level=os.environ.get("NORDNET_LOG_LEVEL", "WARNING"))
@@ -48,6 +50,7 @@ class State:
         self.base_currency = os.environ.get("NORDNET_BASE_CURRENCY", "DKK").upper()
         self.provider_setting = os.environ.get("NORDNET_PRICE_PROVIDER", "yahoo")
         self.txs: list[Transaction] = []
+        self.snapshots: list[SnapshotHolding] = []
         self.file_report: list[dict] = []
         self.prices: Optional[PriceService] = None
         self.warnings: list[str] = []
@@ -57,13 +60,18 @@ class State:
         with self.lock:
             self.warnings = []
             if self.data_dir.is_dir():
-                self.txs, self.file_report = load_directory(self.data_dir)
+                ds = load_data(self.data_dir)
+                self.txs, self.snapshots, self.file_report = ds.txs, ds.snapshots, ds.report
             else:
-                self.txs, self.file_report = [], []
+                self.txs, self.snapshots, self.file_report = [], [], []
                 self.warnings.append(f"Data folder {self.data_dir} does not exist. Create it and put Nordnet exports there.")
             self.prices, warn = build_price_service(self.data_dir, self.provider_setting)
             self.warnings += warn
             self.loaded = True
+
+    @property
+    def empty(self) -> bool:
+        return not self.txs and not self.snapshots
 
     def ensure(self) -> "State":
         if not self.loaded:
@@ -76,12 +84,23 @@ STATE = State()
 
 def _no_data_error() -> dict:
     return {
-        "error": "No Nordnet transactions loaded.",
+        "error": "No Nordnet data loaded.",
         "how_to_fix": (
-            f"Export transactions from Nordnet (Konto -> Transaktioner og notaer -> Eksporter, choose the full "
-            f"period) and save the file in {STATE.data_dir}. Then call nordnet_reload."
+            f"Save Nordnet exports in {STATE.data_dir}: the transaction export (Konto -> Transaktioner og notaer "
+            f"-> Eksporter, all accounts, full period) and/or the holdings tables (Aktietabel/Fondstabel from the "
+            f"portfolio overview). Then call nordnet_reload."
         ),
         "files": STATE.file_report,
+    }
+
+
+def _tx_needed_error() -> dict:
+    return {
+        "error": "This needs the transaction export; only holdings tables are loaded.",
+        "how_to_fix": (
+            f"Export Konto -> Transaktioner og notaer (all accounts, full period) into {STATE.data_dir}, "
+            f"then call nordnet_reload."
+        ),
     }
 
 
@@ -95,13 +114,18 @@ def _date(s: Optional[str]) -> Optional[date]:
 
 
 def _txs(account: Optional[str] = None, **kw) -> list[Transaction]:
-    st = STATE.ensure()
-    txs = pf.filter_txs(st.txs, account=account, **kw)
-    return txs
+    return pf.filter_txs(STATE.ensure().txs, account=account, **kw)
 
 
 def _accounts_hint() -> list[str]:
-    return sorted({t.account for t in STATE.ensure().txs})
+    st = STATE.ensure()
+    return sorted({t.account for t in st.txs} | {h.account for h in st.snapshots})
+
+
+def _unknown_account(account: Optional[str]) -> Optional[dict]:
+    if account and account.strip().lower() not in {a.lower() for a in _accounts_hint()}:
+        return {"error": f"Unknown account '{account}'", "accounts": _accounts_hint()}
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -111,15 +135,22 @@ def _accounts_hint() -> list[str]:
 @mcp.tool(name="nordnet_status", annotations={"title": "Data status", **READ_ONLY})
 def nordnet_status() -> dict:
     """Show where data is read from, which export files were loaded (or skipped and why),
-    number of transactions, accounts, date range and which price sources are active.
+    number of transactions, holdings snapshots, accounts, date range and active price sources.
     Call this first if other tools return no data."""
     st = STATE.ensure()
     dates = [t.date for t in st.txs if t.date]
     unknown = Counter(t.raw_type for t in pf.active(st.txs) if t.category == "other")
+    snaps: dict[tuple[str, str], dict] = {}
+    for h in st.snapshots:
+        s = snaps.setdefault((h.account, h.kind), {"account": h.account, "kind": h.kind,
+                                                   "date": h.snapshot_date.isoformat(), "positions": 0})
+        s["positions"] += 1
     return {
         "data_dir": str(st.data_dir),
         "files": st.file_report,
         "transactions": len(st.txs),
+        "transaction_accounts": sorted({t.account for t in st.txs}),
+        "holdings_snapshots": list(snaps.values()),
         "accounts": _accounts_hint(),
         "first_date": min(dates).isoformat() if dates else None,
         "last_date": max(dates).isoformat() if dates else None,
@@ -140,26 +171,36 @@ def nordnet_reload() -> dict:
 
 @mcp.tool(name="nordnet_list_accounts", annotations={"title": "List accounts", **READ_ONLY})
 def nordnet_list_accounts() -> dict:
-    """List Nordnet accounts/depots found in the exports with currency, latest cash balance
-    (Saldo), number of transactions and first/last transaction date."""
+    """List Nordnet accounts/depots found in the exports: currency, latest cash balance (Saldo,
+    from transactions), number of transactions, date range, and holdings-snapshot date/value."""
     st = STATE.ensure()
-    if not st.txs:
+    if st.empty:
         return _no_data_error()
     ccy = pf.account_currency(st.txs)
     cash = pf.cash_balances(st.txs)
     out = []
     for acc in _accounts_hint():
         txs = [t for t in st.txs if t.account == acc]
+        snaps = [h for h in st.snapshots if h.account == acc]
         dates = [t.date for t in txs if t.date]
-        out.append({
+        row = {
             "account": acc,
-            "currency": ccy.get(acc),
+            "currency": ccy.get(acc) or (snaps[0].base_currency if snaps else None),
             "cash_balance": cash.get(acc),
             "transactions": len(txs),
             "first_date": min(dates).isoformat() if dates else None,
             "last_date": max(dates).isoformat() if dates else None,
-        })
+        }
+        if snaps:
+            row["holdings_snapshot_date"] = max(h.snapshot_date for h in snaps).isoformat()
+            row["holdings_snapshot_value"] = round(sum(h.value_base or 0.0 for h in snaps), 2)
+        if not txs:
+            row["note"] = "No transaction export for this account: cash, deposits and dividends unknown."
+        out.append(row)
     return {"accounts": out}
+
+
+SNAPSHOT_SANITY_DAYS = 31
 
 
 def _value_holdings(positions: list[pf.Position], with_prices: bool) -> dict:
@@ -169,26 +210,43 @@ def _value_holdings(positions: list[pf.Position], with_prices: bool) -> dict:
     missing = []
     for p in positions:
         row = p.to_dict()
+        live_value = None
         if with_prices and st.prices:
-            q = st.prices.quote(isin=p.isin)
+            q = st.prices.quote(isin=p.price_key)
             if q:
                 fx = st.prices.fx_rate(q.currency, p.currency) if q.currency and p.currency else 1.0
-                row["quote"] = q.to_dict()
                 if fx is not None:
-                    mv = p.quantity * q.price * fx
-                    row["market_value"] = round(mv, 2)
-                    row["unrealized_gain"] = round(mv - p.cost_basis, 2)
-                    row["unrealized_pct"] = round((mv / p.cost_basis - 1) * 100, 2) if p.cost_basis > 0 else None
+                    live_value = p.quantity * q.price * fx
+                    row["quote"] = q.to_dict()
                     if fx != 1.0:
                         row["fx_rate"] = round(fx, 6)
                 else:
                     row["warning"] = f"No FX rate {q.currency}->{p.currency}"
-            else:
-                missing.append(p.isin)
+            # A live value far from a recent Nordnet snapshot means Yahoo matched the wrong listing.
+            if live_value is not None and p.snapshot_value and p.snapshot_date and \
+                    (date.today() - p.snapshot_date).days <= SNAPSHOT_SANITY_DAYS and \
+                    not 0.6 <= live_value / p.snapshot_value <= 1.6:
+                row["warning"] = (f"Live price ({row['quote'].get('symbol')}) gives {live_value:,.0f} vs Nordnet "
+                                  f"{p.snapshot_value:,.0f}; using Nordnet's value. Fix the ticker in symbols.json.")
+                row.pop("quote", None)
+                row.pop("fx_rate", None)
+                live_value = None
+        if live_value is not None:
+            mv, row["price_source"] = live_value, "live"
+        elif p.snapshot_value is not None:
+            mv, row["price_source"] = p.snapshot_value, f"nordnet export {p.snapshot_date.isoformat()}"
+        else:
+            mv = None
+            if with_prices:
+                missing.append(p.price_key)
+        if mv is not None:
+            row["market_value"] = round(mv, 2)
+            row["unrealized_gain"] = round(mv - p.cost_basis, 2)
+            row["unrealized_pct"] = round((mv / p.cost_basis - 1) * 100, 2) if p.cost_basis > 0 else None
         t = totals.setdefault(p.currency or "?", {"cost_basis": 0.0, "market_value": 0.0, "priced_cost_basis": 0.0})
         t["cost_basis"] += p.cost_basis
-        if "market_value" in row:
-            t["market_value"] += row["market_value"]
+        if mv is not None:
+            t["market_value"] += mv
             t["priced_cost_basis"] += p.cost_basis
         rows.append(row)
 
@@ -208,8 +266,8 @@ def _value_holdings(positions: list[pf.Position], with_prices: bool) -> dict:
     }
     result = {"positions": rows, "totals_by_currency": summary}
     if missing:
-        result["unpriced_isins"] = missing
-        result["hint"] = ("Add a ticker for these ISINs in symbols.json (e.g. {\"DK0062498333\": \"NOVO-B.CO\"}) "
+        result["unpriced"] = missing
+        result["hint"] = ("Add a ticker for these in symbols.json (e.g. {\"DK0062498333\": \"NOVO-B.CO\"}) "
                           "or a price in prices.csv, then call nordnet_reload.")
     return result
 
@@ -219,12 +277,15 @@ async def nordnet_get_holdings(
     account: Annotated[Optional[str], Field(description="Account/depot number to filter on. Omit for all accounts.")] = None,
     with_prices: Annotated[bool, Field(description="Look up delayed market prices to compute market value and unrealized gain.")] = True,
 ) -> dict:
-    """Current holdings per account: quantity, average cost, cost basis (incl. fees),
-    and — with prices — market value, unrealized gain and portfolio weight."""
-    txs = _txs(account)
-    if not txs:
-        return _no_data_error() if not STATE.txs else {"error": f"No transactions for account '{account}'", "accounts": _accounts_hint()}
-    positions = pf.current_holdings(txs)
+    """Current holdings per account: quantity, average cost, cost basis (account currency, incl. fees),
+    market value (live delayed price, else the value from Nordnet's holdings export), unrealized gain
+    and portfolio weight. Holdings exports (Aktietabel/Fondstabel) win over transaction replay."""
+    st = STATE.ensure()
+    if st.empty:
+        return _no_data_error()
+    if err := _unknown_account(account):
+        return err
+    positions = pf.combined_holdings(st.txs, st.snapshots, account)
     return await asyncio.to_thread(_value_holdings, positions, with_prices)
 
 
@@ -232,18 +293,20 @@ async def nordnet_get_holdings(
 async def nordnet_portfolio_summary(
     account: Annotated[Optional[str], Field(description="Account/depot number. Omit for all accounts.")] = None,
 ) -> dict:
-    """One-glance overview: total market value of holdings + cash, net deposited,
-    total dividends, realized gains, unrealized gain and a simple total return
-    (value - net deposited). Totals are in the base currency (default DKK)."""
+    """One-glance overview in the base currency (default DKK): holdings value + cash, cost basis,
+    unrealized and realized gain, dividends, money deposited from outside Nordnet and simple
+    total return (value - net deposited). Says which accounts lack data."""
     st = STATE.ensure()
+    if st.empty:
+        return _no_data_error()
+    if err := _unknown_account(account):
+        return err
     txs = _txs(account)
-    if not txs:
-        return _no_data_error() if not st.txs else {"error": f"No transactions for account '{account}'", "accounts": _accounts_hint()}
 
     def compute() -> dict:
-        valued = _value_holdings(pf.current_holdings(txs), True)
+        valued = _value_holdings(pf.combined_holdings(st.txs, st.snapshots, account), True)
         base = st.base_currency
-        warnings = []
+        warnings: list[str] = []
 
         def to_base(amount: float, ccy: str) -> float:
             if not ccy or ccy == base:
@@ -254,42 +317,53 @@ async def nordnet_portfolio_summary(
                 return amount
             return amount * fx
 
-        acc_ccy = pf.account_currency(txs)
-        holdings_value = 0.0
-        cost_basis = 0.0
+        holdings_value = cost_basis = 0.0
         for r in valued["positions"]:
             cost_basis += to_base(r["cost_basis"], r["currency"])
-            if "market_value" in r:
-                holdings_value += to_base(r["market_value"], r["currency"])
-            else:
-                holdings_value += to_base(r["cost_basis"], r["currency"])  # fall back to cost when unpriced
+            # unpriced holdings count at cost basis
+            holdings_value += to_base(r.get("market_value", r["cost_basis"]), r["currency"])
+
+        accounts = [a for a in _accounts_hint() if not account or a.lower() == account.strip().lower()]
+        tx_accounts = {t.account for t in txs}
+        missing_tx = [a for a in accounts if a not in tx_accounts]
+        acc_ccy = pf.account_currency(txs)
         cash = sum(to_base(v or 0.0, acc_ccy.get(a, base)) for a, v in pf.cash_balances(txs).items())
         flows = pf.cashflows(txs)["totals"]
-        divs = pf.dividends(txs)
-        realized = sum(e["gain"] for e in pf.realized_gains(txs))
+        # for one account, money moved in from the user's other Nordnet accounts counts as invested
+        net_dep = flows["net_into_account"] if account else flows["net_deposited"]
         total_value = holdings_value + cash
-        net_dep = flows["net_deposited"]
-        return {
+        notes = [
+            "total_return = total_value - net_deposited (simple, not time-weighted).",
+            "Holdings are valued at delayed live prices, else at the value in Nordnet's holdings export.",
+        ]
+        if missing_tx:
+            notes.append(
+                f"No transaction export for account(s) {', '.join(missing_tx)}: their cash, dividends and "
+                f"realized gains are not included, and money deposited straight into them is not in net_deposited."
+            )
+        result = {
             "base_currency": base,
             "holdings_value": round(holdings_value, 2),
             "cash": round(cash, 2),
+            "cash_complete": not missing_tx,
             "total_value": round(total_value, 2),
             "holdings_cost_basis": round(cost_basis, 2),
             "unrealized_gain": round(holdings_value - cost_basis, 2),
-            "realized_gain": round(realized, 2),
-            "dividends_net": divs["total_net"],
-            "net_deposited": net_dep,
-            "total_return": round(total_value - net_dep, 2),
-            "total_return_pct": round((total_value / net_dep - 1) * 100, 2) if net_dep > 0 else None,
             "positions": len(valued["positions"]),
-            "unpriced_isins": valued.get("unpriced_isins", []),
-            "notes": [
-                "total_return = total_value - net_deposited (simple, not time-weighted).",
-                "Unpriced holdings are counted at cost basis.",
-                "Securities transferred in from other brokers are not counted as deposits.",
-            ],
-            "warnings": sorted(set(warnings)),
+            "unpriced": valued.get("unpriced", []),
         }
+        if txs:
+            result.update({
+                "realized_gain": round(sum(e["gain"] for e in pf.realized_gains(txs)), 2),
+                "dividends_net": pf.dividends(txs)["total_net"],
+                "net_deposited": net_dep,
+                "total_return": round(total_value - net_dep, 2),
+                "total_return_pct": round((total_value / net_dep - 1) * 100, 2) if net_dep > 0 else None,
+            })
+        result["accounts_without_transactions"] = missing_tx
+        result["notes"] = notes
+        result["warnings"] = sorted(set(warnings))
+        return result
 
     return await asyncio.to_thread(compute)
 
@@ -298,7 +372,8 @@ async def nordnet_portfolio_summary(
 def nordnet_get_transactions(
     account: Annotated[Optional[str], Field(description="Account/depot number filter.")] = None,
     query: Annotated[Optional[str], Field(description="Free text matched against security name, ISIN, type and transaction text, e.g. 'novo' or 'DK0062498333'.")] = None,
-    category: Annotated[Optional[Literal["buy", "sell", "dividend", "dividend_tax", "dividend_reinvest", "deposit", "withdrawal",
+    category: Annotated[Optional[Literal["buy", "sell", "dividend", "dividend_tax", "dividend_reinvest", "deposit", "withdrawal", "internal_transfer",
+                                         "corporate_action", "redemption",
                                          "interest", "fee", "tax", "fx", "security_in", "security_out", "other"]],
                         Field(description="Normalized transaction category.")] = None,
     from_date: Annotated[Optional[str], Field(description="Earliest date, YYYY-MM-DD.")] = None,
@@ -310,7 +385,7 @@ def nordnet_get_transactions(
     (makulerede) transactions are excluded."""
     st = STATE.ensure()
     if not st.txs:
-        return _no_data_error()
+        return _tx_needed_error() if st.snapshots else _no_data_error()
     txs = pf.active(_txs(account, from_date=_date(from_date), to_date=_date(to_date)))
     if category:
         txs = [t for t in txs if t.category == category]
@@ -338,7 +413,7 @@ def nordnet_get_dividends(
     """Dividends received: gross, withholding tax (udbytteskat) and net, grouped by
     instrument, month or year."""
     if not STATE.ensure().txs:
-        return _no_data_error()
+        return _tx_needed_error() if STATE.snapshots else _no_data_error()
     return pf.dividends(_txs(account, year=year), group_by=group_by)
 
 
@@ -350,7 +425,7 @@ def nordnet_get_realized_gains(
     """Realized gains/losses per sale using the average-cost method (gennemsnitsmetoden).
     Includes Nordnet's own 'Resultat' figure for comparison. Indicative only — not tax advice."""
     if not STATE.ensure().txs:
-        return _no_data_error()
+        return _tx_needed_error() if STATE.snapshots else _no_data_error()
     # replay full history for correct cost basis, then filter on year
     events = pf.realized_gains(_txs(account), year=year)
     return {
@@ -370,7 +445,7 @@ def nordnet_get_cashflows(
 ) -> dict:
     """Deposits, withdrawals, interest, fees and taxes per period, plus net deposited."""
     if not STATE.ensure().txs:
-        return _no_data_error()
+        return _tx_needed_error() if STATE.snapshots else _no_data_error()
     return pf.cashflows(_txs(account, year=year), group_by=group_by)
 
 

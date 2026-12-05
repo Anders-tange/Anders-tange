@@ -97,6 +97,10 @@ _POST_RULES: list[tuple[str, tuple[str, ...]]] = [
 ]
 
 
+# Transaction text Nordnet writes on transfers between a customer's own accounts
+_INTERNAL_RE = re.compile(r"\binternal (to|from)\b|\bintern(t)? (overførsel|överföring|overføring)\b|\bsisäinen siirto\b", re.I)
+
+
 def _has(text: str, keywords: tuple[str, ...]) -> bool:
     """Substring match; short keywords (<= 5 chars) must start a word ('osto' must not hit 'nosto')."""
     for k in keywords:
@@ -340,6 +344,9 @@ def parse_text(text: str, source_file: str = "") -> list[Transaction]:
             return parse_number(rec.get(name, ""), decimal)
 
         raw_type = rec.get("type", "")
+        category = classify_type(raw_type)
+        if category in ("deposit", "withdrawal") and _INTERNAL_RE.search(rec.get("text", "")):
+            category = "internal_transfer"  # between the user's own Nordnet accounts
         tx = Transaction(
             id=rec.get("id") or f"{Path(source_file).name}:{n}",
             booking_date=parse_date(rec.get("booking_date", "")),
@@ -347,7 +354,7 @@ def parse_text(text: str, source_file: str = "") -> list[Transaction]:
             settlement_date=parse_date(rec.get("settlement_date", "")),
             account=rec.get("account", "") or "default",
             raw_type=raw_type,
-            category=classify_type(raw_type),
+            category=category,
             security=rec.get("security", ""),
             isin=rec.get("isin", "").upper(),
             quantity=num("quantity"),

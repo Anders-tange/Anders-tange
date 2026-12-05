@@ -13,12 +13,15 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Optional, Protocol
 
 from .parser import decode_bytes, parse_date, parse_number
+
+ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 
 log = logging.getLogger(__name__)
 
@@ -119,7 +122,9 @@ class YahooPrices:
             return self._symbols[isin.upper()]
         if symbol:
             return symbol
-        if not isin:
+        # Only search Yahoo for real ISINs. Positions without one (e.g. Nordnet's own funds)
+        # are keyed by name; guessing a ticker from a name is too error-prone.
+        if not isin or not ISIN_RE.match(isin.upper()):
             return None
         import yfinance as yf
 

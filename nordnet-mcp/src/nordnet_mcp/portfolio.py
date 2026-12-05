@@ -7,11 +7,13 @@ own currency (the "Beløb" currency of the export, typically DKK).
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Iterable, Optional
 
+from .holdings import SnapshotHolding
 from .parser import Transaction, direction
 
 QTY_IN = {"buy", "security_in", "dividend_reinvest"}
@@ -68,6 +70,15 @@ class Position:
     last_trade_date: Optional[date] = None
     realized: list[dict] = field(default_factory=list)
     cost_unknown: bool = False
+    # set when the position comes from a holdings export (Aktietabel/Fondstabel)
+    source: str = "transactions"
+    snapshot_date: Optional[date] = None
+    snapshot_price: Optional[float] = None  # instrument currency
+    snapshot_value: Optional[float] = None  # account currency
+
+    @property
+    def price_key(self) -> str:
+        return self.isin or self.name
 
     @property
     def avg_cost(self) -> Optional[float]:
@@ -86,6 +97,9 @@ class Position:
             "last_trade_price": self.last_trade_price,
             "last_trade_date": self.last_trade_date.isoformat() if self.last_trade_date else None,
             **({"warning": "Cost basis incomplete (securities transferred in without purchase value)"} if self.cost_unknown else {}),
+            **({"source": "holdings export", "snapshot_date": self.snapshot_date.isoformat(),
+                "snapshot_price": self.snapshot_price, "snapshot_value": self.snapshot_value}
+               if self.source == "holdings" and self.snapshot_date else {}),
         }
 
 
@@ -203,6 +217,57 @@ def current_holdings(txs: list[Transaction]) -> list[Position]:
     )
 
 
+def positions_from_snapshots(snapshots: Iterable[SnapshotHolding]) -> list[Position]:
+    out = []
+    for h in snapshots:
+        if h.quantity <= EPS:
+            continue
+        cost = h.cost_base
+        if cost is None and h.avg_cost is not None and h.currency == h.base_currency:
+            cost = h.avg_cost * h.quantity
+        value = h.value_base
+        if value is None and h.last_price is not None and h.currency == h.base_currency:
+            value = h.last_price * h.quantity
+        out.append(Position(
+            account=h.account, isin=h.isin, name=h.name, quantity=h.quantity,
+            cost_basis=cost or 0.0, currency=h.base_currency, instrument_currency=h.currency,
+            cost_unknown=cost is None, source="holdings", snapshot_date=h.snapshot_date,
+            snapshot_price=h.last_price, snapshot_value=round(value, 2) if value is not None else None,
+        ))
+    return out
+
+
+def combined_holdings(txs: list[Transaction], snapshots: list[SnapshotHolding],
+                      account: Optional[str] = None) -> list[Position]:
+    """Holdings exports win for the accounts they cover; other accounts come from transactions."""
+    acc = account.strip().lower() if account else None
+    snaps = [h for h in snapshots if not acc or h.account.lower() == acc]
+    covered = {h.account for h in snaps}
+    tx_positions = current_holdings(filter_txs(txs, account=account))
+    from_snaps = positions_from_snapshots(snaps)
+    _backfill_isins(from_snaps, [p for p in tx_positions if p.account in covered])
+    from_txs = [p for p in tx_positions if p.account not in covered]
+    return sorted(from_snaps + from_txs, key=lambda p: (p.account, p.name.lower()))
+
+
+def _name_tokens(name: str) -> set[str]:
+    stop = {"dkk", "eur", "usd", "sek", "nok", "acc", "dist", "ucits", "etf", "index", "indeks", "a/s", "ab", "asa", "b", "a"}
+    return {w for w in re.split(r"[^a-z0-9æøåäö]+", name.lower()) if w and w not in stop}
+
+
+def _backfill_isins(snap_positions: list[Position], tx_positions: list[Position]) -> None:
+    """Holdings exports omit the ISIN for some lines (e.g. Nordnet's own funds). Take it from
+    the transaction history of the same account when quantity or name clearly matches."""
+    for p in snap_positions:
+        if p.isin:
+            continue
+        candidates = [t for t in tx_positions if t.account == p.account]
+        match = [t for t in candidates if abs(t.quantity - p.quantity) < 1e-4] or [
+            t for t in candidates if _name_tokens(p.name) and _name_tokens(p.name) <= _name_tokens(t.name)]
+        if len(match) == 1:
+            p.isin = match[0].isin
+
+
 def realized_gains(txs: list[Transaction], year: Optional[int] = None) -> list[dict]:
     events = [e for p in build_positions(txs).values() for e in p.realized]
     if year:
@@ -275,27 +340,33 @@ def dividends(txs: list[Transaction], group_by: str = "instrument") -> dict:
     }
 
 
-CASHFLOW_CATEGORIES = ("deposit", "withdrawal", "interest", "fee", "tax")
+CASHFLOW_CATEGORIES = ("deposit", "withdrawal", "internal_transfer", "interest", "fee", "tax")
 
 
 def cashflows(txs: list[Transaction], group_by: str = "year") -> dict:
+    """Money in and out per period.
+
+    `net_deposited` counts only money from/to outside Nordnet. Transfers between the user's
+    own Nordnet accounts are shown separately as `internal_transfer`; for a single account,
+    `net_into_account` = external + internal.
+    """
     table: dict[str, dict[str, float]] = defaultdict(lambda: {c: 0.0 for c in CASHFLOW_CATEGORIES})
     for t in active(txs):
         if t.category in CASHFLOW_CATEGORIES and t.amount is not None:
             table[_period_key(t.date, group_by)][t.category] += t.amount
-    rows = []
-    totals = {c: 0.0 for c in CASHFLOW_CATEGORIES}
-    for period in sorted(table):
-        vals = table[period]
-        for c in CASHFLOW_CATEGORIES:
-            totals[c] += vals[c]
-        rows.append({
-            "period": period,
+
+    def finish(vals: dict[str, float]) -> dict:
+        ext = vals["deposit"] + vals["withdrawal"]
+        return {
             **{c: round(vals[c], 2) for c in CASHFLOW_CATEGORIES},
-            "net_deposited": round(vals["deposit"] + vals["withdrawal"], 2),
-        })
-    return {
-        "group_by": group_by,
-        "totals": {**{c: round(v, 2) for c, v in totals.items()}, "net_deposited": round(totals["deposit"] + totals["withdrawal"], 2)},
-        "rows": rows,
-    }
+            "net_deposited": round(ext, 2),
+            "net_into_account": round(ext + vals["internal_transfer"], 2),
+        }
+
+    totals = {c: 0.0 for c in CASHFLOW_CATEGORIES}
+    rows = []
+    for period in sorted(table):
+        for c in CASHFLOW_CATEGORIES:
+            totals[c] += table[period][c]
+        rows.append({"period": period, **finish(table[period])})
+    return {"group_by": group_by, "totals": finish(totals), "rows": rows}
