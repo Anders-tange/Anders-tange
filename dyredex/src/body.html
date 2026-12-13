@@ -8,6 +8,7 @@
         <h1>Dyredex</h1>
         <p>Fotografér dyr, scan dem og fang dem alle.</p>
       </div>
+      <button class="legchip" id="c-leg" type="button"></button>
       <div class="counter" aria-live="polite">
         <span class="big" id="c-big">000<small>/000</small></span>
         <span class="meter"><i id="c-meter" style="width:0%"></i></span>
@@ -75,7 +76,7 @@
         <div class="badges" id="badges" hidden></div>
         <div class="battle" id="battle" hidden></div>
         <div class="trainers-view" id="trainers" hidden style="display:grid;gap:10px"></div>
-        <div id="view-dex" style="display:grid;gap:14px">
+        <div id="view-dex" style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
         <div class="care" id="care" hidden></div>
         <div class="missions" id="missions" hidden></div>
         <div class="keys" id="keys" role="group" aria-label="Vælg region"></div>
