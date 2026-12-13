@@ -272,15 +272,51 @@ Iberisk los|Lynx pardinus|m|🐈|eu|Var nede på under 100 dyr i 2002, nu langso
 Huleolm|Proteus anguinus|a|🦎|eu|En blind, hvid salamander, der lever i mørke huler på Balkan.
 Middelhavsmunkesæl|Monachus monachus|m|🦭|hav|En af verdens sjældneste sæler, gemmer sig i huler ved kysten.
 Vaquita|Phocoena sinus|m|🐬|hav|Verdens mest truede havpattedyr, kun en håndfuld tilbage.
-Kæmpeblæksprutte|Architeuthis dux|l|🦑|hav|Dybhavets kæmpe. Først fotograferet levende i 2004.
-Snæbel|Coregonus oxyrinchus|f|🐟|dk|En laksefisk, der næsten kun findes i nogle få vestjyske åer.
-Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark, sover det meste af året.`;
+Kæmpeblæksprutte|Architeuthis dux|l|🦑|hav|Dybhavets kæmpe. Først fotograferet levende i 2004.`;
   const LEGEND_HINT = new Map();
   for (const line of LEGENDS_RAW.trim().split("\n")) {
     const [name, latin, c, emoji, region, hint] = line.split("|").map(s => s.trim());
     const key = keyFor({ latin });
     LEGEND_HINT.set(key, hint);
     if (!BASE_CATALOG.some(e => e.key === key)) BASE_CATALOG.push({ no: BASE_CATALOG.length + 1, key, name, latin, cat: CODE[c] || "andet", emoji, region });
+  }
+  // Country legends: the most legendary animals of one country. Denmark's are fixed; a travel dex gets its own from the AI.
+  const DK_LEGENDS_RAW = `Ulv|Canis lupus|m|🐺|Kom tilbage til Danmark i 2012, mere end 200 år efter den sidste blev skudt.
+Kongeørn|Aquila chrysaetos|b|🦅|Har ynglet i Lille Vildmose siden 1999, men kun nogle få par.
+Havørn|Haliaeetus albicilla|b|🦅|Danmarks største rovfugl, der kom tilbage som ynglefugl i 1990'erne.
+Elg|Alces alces|m|🦌|Lever i Danmark kun i Lille Vildmose, hvor den er sat ud.
+Europæisk bæver|Castor fiber|m|🦫|Blev sat ud i Klosterheden i 1999 og er sjælden at få at se.
+Odder|Lutra lutra|m|🦦|Lever ved mange jyske åer, men er så sky, at de fleste aldrig ser den.
+Hvid stork|Ciconia ciconia|b|🐦|Kun en håndfuld par yngler i Danmark.
+Klokkefrø|Bombina bombina|a|🐸|En af Danmarks sjældneste frøer, der kun lever på få øer.
+Hasselmus|Muscardinus avellanarius|m|🐁|Lille, natlig og sjælden i Danmark, sover det meste af året.
+Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle få vestjyske åer.`;
+  const DK_LEGENDS = new Map();
+  for (const line of DK_LEGENDS_RAW.trim().split("\n")) {
+    const [name, latin, c, emoji, hint] = line.split("|").map(s => s.trim());
+    const key = keyFor({ latin });
+    DK_LEGENDS.set(key, hint);
+    if (!BASE_CATALOG.some(e => e.key === key)) BASE_CATALOG.push({ no: BASE_CATALOG.length + 1, key, name, latin, cat: CODE[c] || "andet", emoji, region: "dk" });
+  }
+  const countryLegendsCache = new Map();
+  function countryLegends(r) {
+    if (r === "dk") return DK_LEGENDS;
+    const d = String(r).startsWith("x:") ? state.dexes.find(x => x.id === r.slice(2)) : null;
+    if (!d?.legends?.length) return null;
+    const c = countryLegendsCache.get(d.id);
+    if (c && c.src === d.legends) return c.map;
+    const map = new Map(d.legends.map(l => [l.key, l.hint || ""]));
+    countryLegendsCache.set(d.id, { src: d.legends, map });
+    return map;
+  }
+  const countryName = r => (r === "dk" ? "Danmark" : state.dexes.find(x => "x:" + x.id === r)?.name || "");
+  const countryList = () => [{ r: "dk", name: "Danmark" }, ...state.dexes.filter(d => d.legends?.length).map(d => ({ r: "x:" + d.id, name: d.name }))].map(c => ({ ...c, map: countryLegends(c.r) }));
+  // The clue for a silhouette: the country's own legend while viewing that country, else the world list.
+  function legendHint(key) {
+    const c = countryLegends(state.region);
+    if (c?.has(key)) return { hint: c.get(key), where: countryName(state.region) };
+    if (LEGEND_HINT.has(key)) return { hint: LEGEND_HINT.get(key), where: "" };
+    return null;
   }
   // The legend list also holds every other animal you have caught that the AI rated legendary.
   const isLegend = e => LEGEND_HINT.has(e.key) || e.sp?.info?.rarity === "legendarisk";
@@ -376,8 +412,9 @@ Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark
 
   function visibleEntries() {
     const q = state.q.trim().toLowerCase();
+    const only = state.legOnly ? countryLegends(state.region) : null;
     const list = DEX.filter(e =>
-      inRegion(e, state.region) &&
+      (only ? only.has(e.key) : inRegion(e, state.region)) &&
       (state.show === "alle" || (state.show === "fanget" ? !!e.sp : state.show === "usikre" ? !!e.sp && spUnsure(e.sp) : !e.sp)) &&
       (!q || [e.name, e.latin].some(v => String(v || "").toLowerCase().includes(q))));
     if (state.sort === "nr") return list;
@@ -483,13 +520,30 @@ Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark
     const pct = list.length ? Math.round(got / list.length * 100) : 0;
     const name = regionLabel(state.region).toUpperCase();
     if (state.region === "leg") {
+      renderCountryBar(null);
       const lc = legendCount(DEX), lp = Math.round(lc.list / LEGEND_TOTAL * 100);
       $("#strip").innerHTML = `<span>👑 LEGENDER</span><span>${lc.list}/${LEGEND_TOTAL} PÅ LISTEN</span><span class="meter"><i style="width:${lp}%"></i></span><span>${lc.extra ? `+${lc.extra} EKSTRA` : `${lp}%`}</span>`;
       return;
     }
     const dex = dexOf(state.region);
+    renderCountryBar(dex);
     const del = dex && dex.by === state.me && isMine() ? (state.confirmDex ? `<button class="btn sm" data-dexdel="yes">Slet rejse-dex</button><button class="btn ghost-dark sm" data-dexdel="no">Behold</button>` : `<button class="btn ghost-dark sm" data-dexdel="ask">Slet</button>`) : "";
     $("#strip").innerHTML = `<span>${esc(name)}</span><span>${got} FANGET</span><span class="meter"><i style="width:${pct}%"></i></span><span>${list.length - got} TILBAGE · ${pct}%</span>${del}`;
+  }
+
+  function renderCountryBar(dex) {
+    const el = $("#cleg"), cl = countryLegends(state.region);
+    if (!cl) state.legOnly = false;
+    if (cl) {
+      const got = [...cl.keys()].filter(k => caughtMap().has(k)).length;
+      el.innerHTML = `<span class="cl-t">👑 Legender i ${esc(countryName(state.region))}</span><b class="cl-n">${got}/${cl.size}</b>
+        <button class="btn sm${state.legOnly ? "" : " ink"}" data-legonly="1" aria-pressed="${!!state.legOnly}">${state.legOnly ? "Vis alle dyr" : "Vis kun legender"}</button>`;
+    } else if (dex && isMine() && state.sample) {
+      const busy = state.findLeg === dex.id;
+      el.innerHTML = `<span class="cl-t">👑 Hvilke dyr er legendariske i ${esc(dex.name)}?</span>
+        <button class="btn sm" data-findleg="${esc(dex.id)}"${busy ? " disabled" : ""}>${busy ? "Finder legender…" : "Find legender"}</button>`;
+    }
+    el.hidden = !cl && !(dex && isMine() && state.sample);
   }
 
   function tileHtml(e) {
@@ -498,7 +552,7 @@ Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark
     const label = `Nummer ${e.no}, ${show ? e.name : "ukendt dyr"}${caught ? ", fanget" : ", ikke fanget"}`;
     const pw = caught ? speciesPower(e.sp, state.viewing) : null;
     const r = caught ? e.sp.info.rarity : "";
-    return `<button class="tile${caught ? ` caught r-${rIdx(r)}` : LEGEND_HINT.has(e.key) ? " legend" : ""}${pw?.shiny ? " shiny" : ""}${state.selected === e.key ? " sel" : ""}" data-key="${esc(e.key)}" aria-label="${esc(label)}${pw ? `, ${RARITY_LABEL[r] || ""}, kampkraft ${pw.kk}` : ""}" ${caught ? `style="--rc:${RARITY_COLOR[r] || "transparent"}"` : ""}>
+    return `<button class="tile${caught ? ` caught r-${rIdx(r)}` : legendHint(e.key) ? " legend" : ""}${pw?.shiny ? " shiny" : ""}${state.selected === e.key ? " sel" : ""}" data-key="${esc(e.key)}" aria-label="${esc(label)}${pw ? `, ${RARITY_LABEL[r] || ""}, kampkraft ${pw.kk}` : ""}" ${caught ? `style="--rc:${RARITY_COLOR[r] || "transparent"}"` : ""}>
       <span class="no">${pad(e.no)}</span>${caught ? '<span class="ball" aria-hidden="true"></span>' : ""}${e.bonus ? '<span class="bonus-tag" aria-hidden="true">B</span>' : ""}
       <span class="art">${caught && spUnsure(e.sp) ? '<span class="unsure" title="Usikker bestemmelse" aria-hidden="true">?</span>' : ""}${caught ? `<img src="${esc(thumbSrc(e.sp.photos[0]))}" alt="" loading="lazy" decoding="async"><span class="kkb">KK ${pw.kk}</span>${pw.shiny ? '<span class="shn" aria-hidden="true">✨</span>' : ""}` : `<span class="sil" aria-hidden="true">${e.emoji}</span>`}</span>
       <span class="nm">${show ? esc(e.name) : "???"}</span>
@@ -508,8 +562,12 @@ Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark
   function legendHall() {
     const got = DEX.filter(e => e.sp && isLegend(e));
     const head = `<div class="lh-head"><b>DIN LEGENDEHAL</b><span>${got.length} ${got.length === 1 ? "LEGENDE" : "LEGENDER"} FANGET</span></div>`;
-    if (!got.length) return `<div class="legend-hall">${head}<p>Ingen legender endnu. Mange af dem kan du møde i en zoo eller et akvarium; tryk på en silhuet for at få en ledetråd.</p></div>`;
-    return `<div class="legend-hall">${head}<div class="lh-row">${got.map(e => `<button class="lh-item" data-key="${esc(e.key)}" aria-label="${esc(e.name)}"><img src="${esc(thumbSrc(e.sp.photos[0]))}" alt="" loading="lazy"><span>${esc(e.name)}</span>${LEGEND_HINT.has(e.key) ? "" : '<em>Egen</em>'}</button>`).join("")}</div></div>`;
+    const lands = `<div class="lh-lands"><b>LEGENDER PR. LAND</b><div class="lh-chips">${countryList().map(c => {
+      const n = [...c.map.keys()].filter(k => caughtMap().has(k)).length;
+      return `<button class="cl-chip${n === c.map.size ? " full" : ""}" data-cl="${esc(c.r)}">${esc(c.name)} <b>${n}/${c.map.size}</b></button>`;
+    }).join("")}</div>${state.dexes.some(d => !d.legends?.length) || !state.dexes.length ? `<p class="small">Lav en rejse-dex for et land, så får landet sin egen liste over legender.</p>` : ""}</div>`;
+    if (!got.length) return `<div class="legend-hall">${head}<p>Ingen legender endnu. Mange af dem kan du møde i en zoo eller et akvarium; tryk på en silhuet for at få en ledetråd.</p>${lands}</div>`;
+    return `<div class="legend-hall">${head}<div class="lh-row">${got.map(e => `<button class="lh-item" data-key="${esc(e.key)}" aria-label="${esc(e.name)}"><img src="${esc(thumbSrc(e.sp.photos[0]))}" alt="" loading="lazy"><span>${esc(e.name)}</span>${LEGEND_HINT.has(e.key) ? "" : '<em>Egen</em>'}</button>`).join("")}</div>${lands}</div>`;
   }
 
   function renderDex() {
@@ -529,7 +587,7 @@ Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark
         <div class="v-art"><span class="sil" aria-hidden="true">${e.emoji}</span></div>
         <div><h2 class="v-name">${show ? esc(e.name) : "???"}</h2>${show ? `<p class="v-latin">${esc(e.latin)}</p>` : ""}</div>
         <div class="chips">${catHtml(e.cat)}<span class="type">${esc(reg)}</span></div>
-        ${LEGEND_HINT.has(e.key) ? `<p class="legend-hint"><b>👑 LEGENDE</b>${esc(LEGEND_HINT.get(e.key))}</p>` : ""}
+        ${(lh => lh ? `<p class="legend-hint"><b>👑 LEGENDE${lh.where ? ` I ${esc(lh.where.toUpperCase())}` : ""}</b>${esc(lh.hint)}</p>` : "")(legendHint(e.key))}
         <p class="small">Ikke fanget endnu. Find dyret i naturen, i en zoo eller et akvarium, og scan billedet for at registrere det.</p>
         <div class="actions">
           ${state.canAdd && isMine() ? `<button class="btn" data-act="pick">Scan et billede</button>` : ""}
@@ -787,6 +845,7 @@ Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark
       ...REGIONS.map(r => ({ id: "reg-" + r.id, icon: { dk: "🌳", eu: "🏔️", af: "🌍", as: "🌏", na: "🌎", sa: "🌴", au: "🦘", hav: "🌊" }[r.id], name: r.label,
         desc: "Fang 25 %, 50 % og alle regionens dyr.", region: r.id })),
       { id: "legends", icon: "👑", name: "Legendejæger", desc: "Fang 8, 16 og alle 32 dyr på listen over legender.", tiers: [8, 16, 32], value: () => legendCount(DEX).list },
+      { id: "countryleg", icon: "🏳️", name: "Landets legender", desc: "Fang alle legender i 1, 3 og 5 lande.", tiers: [1, 3, 5], value: () => countryList().filter(c => [...c.map.keys()].every(k => caughtMap().has(k))).length },
       { id: "world", icon: "🗺️", name: "Verdensborger", desc: "Mindst ét dyr fra hver region.", itemsFn: c => REGIONS.map(r => ({ label: r.label, done: c.caught.some(e => e.region === r.id) })) },
     ] },
     { group: "Rejser og tid", list: [
@@ -1610,8 +1669,48 @@ Regler:
 - Hvis en art står i dette katalog, så brug PRÆCIS samme navn og videnskabelige navn: ${BASE_CATALOG.map(c => `${c.name} (${c.latin})`).join("; ")}
 
 Svar KUN med JSON:
-{"name": "kort dansk navn på stedet, fx Indonesien", "species": [{"name": "dansk navn med stort forbogstav", "latin": "videnskabeligt navn", "cat": en af ${JSON.stringify(CATS.map(c => c.id))}, "region": en af ${JSON.stringify(REGIONS.map(r => r.id))} (verdensdelen arten lever i), "emoji": ét emoji fra denne liste, der ligner dyrets silhuet mest: ${ANIMAL_EMOJI}}]}
+{"name": "kort dansk navn på stedet, fx Indonesien", "species": [{"name": "dansk navn med stort forbogstav", "latin": "videnskabeligt navn", "cat": en af ${JSON.stringify(CATS.map(c => c.id))}, "region": en af ${JSON.stringify(REGIONS.map(r => r.id))} (verdensdelen arten lever i), "emoji": ét emoji fra denne liste, der ligner dyrets silhuet mest: ${ANIMAL_EMOJI}}], "legends": [{"latin": "videnskabeligt navn på en art fra species", "hint": "ledetråd"}]}
+${LEGEND_RULES}
 Hvis "${place.replace(/"/g, "'")}" ikke er et rigtigt sted, så svar {"name": "", "species": []}.`;
+  }
+
+  const LEGEND_RULES = `"legends" er stedets 8-10 legendariske dyr: de sjældneste, mest ikoniske og sværeste at få at se i naturen netop dér (fx truede, endemiske eller meget sky arter). Kun vildtlevende arter, der faktisk lever på stedet, og som også står i "species". "hint" er én kort ledetråd på dansk (højst 110 tegn), der IKKE nævner dyrets navn, fx hvor få der er tilbage, hvor de lever, eller hvad der gør dem særlige.`;
+  function cleanLegends(list, species) {
+    if (!Array.isArray(list)) return [];
+    const keys = new Set(species.map(x => x.key)), out = [], seen = new Set();
+    for (const x of list) {
+      const key = keyFor({ latin: String(x?.latin || "").trim() });
+      if (!keys.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ key, hint: String(x.hint || "").trim().slice(0, 140) });
+    }
+    return out.slice(0, 12);
+  }
+  function legendPrompt(dex) {
+    return `En Dyredex (en Pokédex for rigtige dyr) har en rejse-dex for "${String(dex.place || dex.name).replace(/"/g, "'")}". Find stedets legendariske dyr.
+${LEGEND_RULES}
+Hvis arten står i rejse-dexen, så brug PRÆCIS samme videnskabelige navn: ${dex.species.map(x => `${x.name} (${x.latin})`).join("; ")}
+
+Svar KUN med JSON: {"legends": [{"name": "dansk navn med stort forbogstav", "latin": "videnskabeligt navn", "cat": en af ${JSON.stringify(CATS.map(c => c.id))}, "region": en af ${JSON.stringify(REGIONS.map(r => r.id))}, "emoji": ét emoji fra denne liste: ${ANIMAL_EMOJI}, "hint": "ledetråd"}]}`;
+  }
+  async function findLegends(id) {
+    const dex = state.dexes.find(d => d.id === id);
+    if (!dex || state.findLeg || !state.sample) return;
+    state.findLeg = id; renderStrip();
+    try {
+      const r = await state.sample.json(legendPrompt(dex), { cache: false });
+      const add = cleanDexSpecies(r?.legends).filter(x => !dex.species.some(y => y.key === x.key));
+      const species = [...dex.species, ...add];
+      const legends = cleanLegends(r?.legends, species);
+      if (legends.length < 3) throw { code: "bad_dex" };
+      if (state.db && !state.memory) await state.db.collection("dexes").doc(id).update({ species, legends });
+      Object.assign(dex, { species, legends });
+      rebuildCatalog(); state.region = "x:" + id; state.legOnly = true;
+      toast(`${legends.length} legender i ${dex.name}`);
+    } catch (e) {
+      toast(e?.code === "bad_dex" ? "AI'en kunne ikke finde legender for det sted." : e?.code ? aiError(e.code) : "Legenderne kunne ikke gemmes. Prøv igen.");
+    }
+    state.findLeg = null; render();
   }
 
   function cleanDexSpecies(list) {
@@ -1643,11 +1742,11 @@ Hvis "${place.replace(/"/g, "'")}" ikke er et rigtigt sted, så svar {"name": ""
       const name = String(r.name || place).trim().slice(0, 40);
       let id = slug(name) || "dex";
       if (state.dexes.some(d => d.id === id)) id += "-" + Date.now().toString(36).slice(-4);
-      const doc = { name, place, by: state.me, createdAt: Date.now(), species };
+      const doc = { name, place, by: state.me, createdAt: Date.now(), species, legends: cleanLegends(r.legends, species) };
       if (state.db && !state.memory) await state.db.collection("dexes").doc(id).set(doc);
       if (!state.dexes.some(d => d.id === id)) state.dexes.push({ id, ...doc });
       rebuildCatalog();
-      state.dexForm = null; state.region = "x:" + id;
+      state.dexForm = null; state.region = "x:" + id; state.legOnly = false;
       render();
       const got = DEX.filter(e => inRegion(e, "x:" + id) && e.sp).length;
       toast(`Rejse-dex ${name}: ${species.length} dyr, du har allerede ${got}`);
@@ -2590,12 +2689,16 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
   $("#keys").addEventListener("click", e => {
     if (e.target.closest("[data-dexadd]")) { state.dexForm = { open: true, running: false, place: "", error: "" }; renderCare(); $("#dexplace")?.focus(); return; }
     const b = e.target.closest("[data-region]"); if (!b) return;
-    state.region = b.dataset.region; state.confirmDex = false; render();
+    state.region = b.dataset.region; state.confirmDex = false; state.legOnly = false; render();
   });
   $("#missions").addEventListener("click", e => {
     if (!e.target.closest("[data-mtoggle]")) return;
     const open = (store.get("dyredex-missions") ?? (isPhone() ? "0" : "1")) === "1";
     store.set("dyredex-missions", open ? "0" : "1"); renderMissions();
+  });
+  $("#cleg").addEventListener("click", e => {
+    if (e.target.closest("[data-legonly]")) { state.legOnly = !state.legOnly; render(); return; }
+    const f = e.target.closest("[data-findleg]"); if (f) findLegends(f.dataset.findleg);
   });
   $("#strip").addEventListener("click", e => {
     const b = e.target.closest("[data-dexdel]"); if (!b) return;
@@ -2624,7 +2727,10 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
   $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderDex(); });
   $("#shownames").checked = state.showNames;
   $("#shownames").addEventListener("change", e => { state.showNames = e.target.checked; store.set("dyredex-names", e.target.checked ? "1" : "0"); renderDex(); renderViewer(); });
-  $("#dex").addEventListener("click", e => { const t = e.target.closest(".tile, .lh-item"); if (t) select(t.dataset.key, true); });
+  $("#dex").addEventListener("click", e => {
+    const c = e.target.closest("[data-cl]");
+    if (c) { state.region = c.dataset.cl; state.legOnly = true; state.confirmDex = false; render(); $("#strip").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    const t = e.target.closest(".tile, .lh-item"); if (t) select(t.dataset.key, true); });
   document.querySelector(".dpad").addEventListener("click", e => { const b = e.target.closest("[data-nav]"); if (b) nav(b.dataset.nav); });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && document.body.classList.contains("sheet") && !$("#unlock-root").firstChild) { closeSheet(); return; }

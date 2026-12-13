@@ -377,6 +377,16 @@ button, input, select { font: inherit; color: inherit; }
 .lh-item em { position: absolute; top: 0; right: 2px; font-style: normal; font-size: 10px; background: #d99a00; color: #1d1406; border-radius: 4px; padding: 1px 4px; }
 .tr-leg { color: #d99a00; }
 .legend-won { margin: 0; font-family: var(--font-lcd); font-size: 22px; color: #a86f00; }
+.cleg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; border-radius: 8px; background: linear-gradient(160deg, #3a2a05, #1d1504); color: #ffe7a3; box-shadow: inset 0 0 0 2px #d99a00; }
+.cleg .cl-t { font-weight: 600; font-size: 14px; flex: 1 1 160px; min-width: 0; }
+.cleg .cl-n { font-family: var(--font-lcd); font-weight: 400; font-size: 22px; color: #ffd24a; line-height: 1; }
+.lh-lands { display: grid; gap: 6px; border-top: 1px solid rgb(217 154 0 / .4); padding-top: 8px; }
+.lh-lands > b { font-family: var(--font-lcd); font-weight: 400; font-size: 18px; color: #ffd24a; }
+.lh-lands .small { color: #f5e6bd; font-size: 13px; }
+.lh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-chip { border: 0; border-radius: 999px; padding: 6px 12px; background: rgb(255 231 163 / .12); color: #ffe7a3; box-shadow: inset 0 0 0 1.5px #a87600; font: inherit; font-size: 14px; cursor: pointer; min-height: 36px; }
+.cl-chip b { font-family: var(--font-lcd); font-weight: 400; font-size: 18px; color: #ffd24a; }
+.cl-chip.full { background: linear-gradient(160deg, #e2a614, #a86f00); color: #1d1406; } .cl-chip.full b { color: #1d1406; }
 .legend-hint { margin: 0; display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgb(217 154 0 / .18); box-shadow: inset 0 0 0 1.5px #a87600; font-size: 14px; color: var(--lcd-ink); }
 .legend-hint b { font-family: var(--font-lcd); font-size: 18px; font-weight: 400; line-height: 1; color: #6b4a00; }
 .tile.caught.r-3 { box-shadow: inset 0 -4px 0 var(--bezel-lo), 0 0 0 2px var(--rc), 0 0 14px rgb(139 63 201 / .6); }
