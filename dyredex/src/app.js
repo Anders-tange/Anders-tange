@@ -241,6 +241,49 @@ Sydkaper|Eubalaena australis|m|🐋`,
     const [name, latin, c, emoji] = line.split("|").map(s => s.trim());
     BASE_CATALOG.push({ no: BASE_CATALOG.length + 1, key: keyFor({ latin }), name, latin, cat: CODE[c] || "andet", emoji, region: r.id });
   }
+  // Legends: the rarest and hardest animals to meet. name | latin | group | emoji | region | clue shown with the silhouette.
+  // Species already in a region list are only marked; the rest are added to the catalogue.
+  const LEGENDS_RAW = `Amurleopard|Panthera pardus orientalis|m|🐆|as|Omkring 100 tilbage i naturen, i skovene mellem Rusland og Kina.
+Sumatratiger|Panthera tigris sumatrae|m|🐅|as|Den sidste tiger på Indonesiens øer, kritisk truet.
+Javanæsehorn|Rhinoceros sondaicus|m|🦏|as|Under 100 tilbage, og alle lever i én nationalpark på Java.
+Saola|Pseudoryx nghetinhensis|m|🦌|as|Først opdaget i 1992 og næsten aldrig set i live.
+Tapanuli-orangutang|Pongo tapanuliensis|m|🦧|as|Verdens sjældneste menneskeabe, under 800 tilbage.
+Filippinsk ørn|Pithecophaga jefferyi|b|🦅|as|En af verdens største ørne, kun få hundrede par tilbage.
+Sneleopard|Panthera uncia|m|🐆|as|Bjergenes spøgelse. Selv fotografer venter i ugevis.
+Komodovaran|Varanus komodoensis|r|🦎|as|Verdens største øgle, findes kun på nogle få indonesiske øer.
+Østlig gorilla|Gorilla beringei|m|🦍|af|Bjerggorillaerne lever kun i Virunga-bjergene og Bwindi-skoven.
+Okapi|Okapi johnstoni|m|🦒|af|Giraffens sky slægtning, gemt dybt i Congos regnskov.
+Spidsmundet næsehorn|Diceros bicornis|m|🦏|af|Kritisk truet og hårdt jaget for sit horn.
+Skonæb|Balaeniceps rex|b|🐦|af|En kæmpefugl fra Afrikas sumpe, der kan stå stille i timevis.
+Etiopisk ulv|Canis simensis|m|🐺|af|Verdens sjældneste hundedyr, omkring 500 tilbage i Etiopiens bjerge.
+Aye-aye|Daubentonia madagascariensis|m|🐒|af|Madagaskars natlige spøgelsesabe med en meget lang langfinger.
+Indri|Indri indri|m|🐒|af|Madagaskars største lemur. Den synger og kan ikke holdes i zoologiske haver.
+Kakapo|Strigops habroptilus|b|🦜|au|En flyveløs nattepapegøje fra New Zealand, kun omkring 250 tilbage.
+Tasmansk pungdjævel|Sarcophilus harrisii|m|🐻|au|Truet af en smitsom kræftsygdom, der næsten udryddede den.
+Næbdyr|Ornithorhynchus anatinus|m|🦆|au|Et pattedyr, der lægger æg. Sky og mest fremme i skumringen.
+Harpyørn|Harpia harpyja|b|🦅|sa|Regnskovens kæmpeørn, der fanger dovendyr og aber.
+Kæmpebæltedyr|Priodontes maximus|m|🦔|sa|Verdens største bæltedyr, så sky at selv forskere sjældent ser det.
+Spix-ara|Cyanopsitta spixii|b|🦜|sa|Uddød i naturen i år 2000 og sat ud igen i 2022.
+Gylden løvesilkeabe|Leontopithecus rosalia|m|🐒|sa|Var tæt på at uddø i 1970'erne og findes kun i Brasiliens kystskov.
+Californisk kondor|Gymnogyps californianus|b|🦅|na|Var nede på 27 fugle i 1987, da de sidste blev fanget ind for at redde arten.
+Axolotl|Ambystoma mexicanum|a|🦎|na|Næsten uddød i naturen, lever kun i kanalerne ved Mexico City.
+Sortfodet ilder|Mustela nigripes|m|🦦|na|Troedes uddød, indtil den blev fundet igen i 1981.
+Iberisk los|Lynx pardinus|m|🐈|eu|Var nede på under 100 dyr i 2002, nu langsomt på vej tilbage.
+Huleolm|Proteus anguinus|a|🦎|eu|En blind, hvid salamander, der lever i mørke huler på Balkan.
+Middelhavsmunkesæl|Monachus monachus|m|🦭|hav|En af verdens sjældneste sæler, gemmer sig i huler ved kysten.
+Vaquita|Phocoena sinus|m|🐬|hav|Verdens mest truede havpattedyr, kun en håndfuld tilbage.
+Kæmpeblæksprutte|Architeuthis dux|l|🦑|hav|Dybhavets kæmpe. Først fotograferet levende i 2004.
+Snæbel|Coregonus oxyrinchus|f|🐟|dk|En laksefisk, der næsten kun findes i nogle få vestjyske åer.
+Hasselmus|Muscardinus avellanarius|m|🐁|dk|Lille, natlig og sjælden i Danmark, sover det meste af året.`;
+  const LEGEND_HINT = new Map();
+  for (const line of LEGENDS_RAW.trim().split("\n")) {
+    const [name, latin, c, emoji, region, hint] = line.split("|").map(s => s.trim());
+    const key = keyFor({ latin });
+    LEGEND_HINT.set(key, hint);
+    if (!BASE_CATALOG.some(e => e.key === key)) BASE_CATALOG.push({ no: BASE_CATALOG.length + 1, key, name, latin, cat: CODE[c] || "andet", emoji, region });
+  }
+  // The legend list also holds every other animal you have caught that the AI rated legendary.
+  const isLegend = e => LEGEND_HINT.has(e.key) || e.sp?.info?.rarity === "legendarisk";
   // Travel dexes add their species after the built-in catalogue, so CATALOG is rebuilt whenever they change.
   let CATALOG = BASE_CATALOG.slice();
   let CATALOG_BY_KEY = new Map(CATALOG.map(c => [c.key, c]));
@@ -259,8 +302,8 @@ Sydkaper|Eubalaena australis|m|🐋`,
     dexKeySets = new Map(state.dexes.map(d => [d.id, new Set((d.species || []).map(sp => sp.key))]));
   }
   const dexOf = r => String(r).startsWith("x:") ? state.dexes.find(d => d.id === r.slice(2)) : null;
-  const inRegion = (e, r) => r === "alle" || (String(r).startsWith("x:") ? !!dexKeySets.get(r.slice(2))?.has(e.key) : e.region === r);
-  const regionLabel = r => r === "alle" ? "Nationaldex" : dexOf(r)?.name || REGION[r]?.label || "";
+  const inRegion = (e, r) => r === "alle" || (r === "leg" ? isLegend(e) : String(r).startsWith("x:") ? !!dexKeySets.get(r.slice(2))?.has(e.key) : e.region === r);
+  const regionLabel = r => r === "alle" ? "Nationaldex" : r === "leg" ? "Legender" : dexOf(r)?.name || REGION[r]?.label || "";
 
   /* ---------- state ---------- */
   const state = {
@@ -411,7 +454,7 @@ Sydkaper|Eubalaena australis|m|🐋`,
       return `<button class="key" data-region="${id}" aria-pressed="${state.region === id}"><b>${esc(label)}</b><span>${got}/${list.length}</span><span class="m"><i style="width:${pct}%"></i></span></button>`;
     };
     const keysEl = $("#keys"), keysScroll = keysEl.scrollLeft;
-    keysEl.innerHTML = key("alle", "Nationaldex", DEX) + REGIONS.map(r => key(r.id, r.label, DEX.filter(e => e.region === r.id))).join("")
+    keysEl.innerHTML = key("alle", "Nationaldex", DEX) + key("leg", "👑 Legender", DEX.filter(isLegend)).replace('class="key"', 'class="key legend"') + REGIONS.map(r => key(r.id, r.label, DEX.filter(e => e.region === r.id))).join("")
       + state.dexes.map(d => key("x:" + d.id, d.name, DEX.filter(e => inRegion(e, "x:" + d.id))).replace('class="key"', 'class="key trip"')).join("")
       + (state.sample && isMine() ? `<button class="key add" data-dexadd="1"><b>+ Rejse-dex</b><span>NYT STED</span></button>` : "");
     keysEl.scrollLeft = keysScroll;
@@ -433,7 +476,7 @@ Sydkaper|Eubalaena australis|m|🐋`,
     const label = `Nummer ${e.no}, ${show ? e.name : "ukendt dyr"}${caught ? ", fanget" : ", ikke fanget"}`;
     const pw = caught ? speciesPower(e.sp, state.viewing) : null;
     const r = caught ? e.sp.info.rarity : "";
-    return `<button class="tile${caught ? ` caught r-${rIdx(r)}` : ""}${pw?.shiny ? " shiny" : ""}${state.selected === e.key ? " sel" : ""}" data-key="${esc(e.key)}" aria-label="${esc(label)}${pw ? `, ${RARITY_LABEL[r] || ""}, kampkraft ${pw.kk}` : ""}" ${caught ? `style="--rc:${RARITY_COLOR[r] || "transparent"}"` : ""}>
+    return `<button class="tile${caught ? ` caught r-${rIdx(r)}` : LEGEND_HINT.has(e.key) ? " legend" : ""}${pw?.shiny ? " shiny" : ""}${state.selected === e.key ? " sel" : ""}" data-key="${esc(e.key)}" aria-label="${esc(label)}${pw ? `, ${RARITY_LABEL[r] || ""}, kampkraft ${pw.kk}` : ""}" ${caught ? `style="--rc:${RARITY_COLOR[r] || "transparent"}"` : ""}>
       <span class="no">${pad(e.no)}</span>${caught ? '<span class="ball" aria-hidden="true"></span>' : ""}${e.bonus ? '<span class="bonus-tag" aria-hidden="true">B</span>' : ""}
       <span class="art">${caught && spUnsure(e.sp) ? '<span class="unsure" title="Usikker bestemmelse" aria-hidden="true">?</span>' : ""}${caught ? `<img src="${esc(thumbSrc(e.sp.photos[0]))}" alt="" loading="lazy" decoding="async"><span class="kkb">KK ${pw.kk}</span>${pw.shiny ? '<span class="shn" aria-hidden="true">✨</span>' : ""}` : `<span class="sil" aria-hidden="true">${e.emoji}</span>`}</span>
       <span class="nm">${show ? esc(e.name) : "???"}</span>
@@ -457,6 +500,7 @@ Sydkaper|Eubalaena australis|m|🐋`,
         <div class="v-art"><span class="sil" aria-hidden="true">${e.emoji}</span></div>
         <div><h2 class="v-name">${show ? esc(e.name) : "???"}</h2>${show ? `<p class="v-latin">${esc(e.latin)}</p>` : ""}</div>
         <div class="chips">${catHtml(e.cat)}<span class="type">${esc(reg)}</span></div>
+        ${LEGEND_HINT.has(e.key) ? `<p class="legend-hint"><b>👑 LEGENDE</b>${esc(LEGEND_HINT.get(e.key))}</p>` : ""}
         <p class="small">Ikke fanget endnu. Find dyret i naturen, i en zoo eller et akvarium, og scan billedet for at registrere det.</p>
         <div class="actions">
           ${state.canAdd && isMine() ? `<button class="btn" data-act="pick">Scan et billede</button>` : ""}
@@ -713,6 +757,7 @@ Sydkaper|Eubalaena australis|m|🐋`,
     { group: "Regioner", list: [
       ...REGIONS.map(r => ({ id: "reg-" + r.id, icon: { dk: "🌳", eu: "🏔️", af: "🌍", as: "🌏", na: "🌎", sa: "🌴", au: "🦘", hav: "🌊" }[r.id], name: r.label,
         desc: "Fang 25 %, 50 % og alle regionens dyr.", region: r.id })),
+      { id: "legends", icon: "👑", name: "Legendejæger", desc: "Fang 25 %, 50 % og alle dyrene på listen over legender.", region: "leg" },
       { id: "world", icon: "🗺️", name: "Verdensborger", desc: "Mindst ét dyr fra hver region.", itemsFn: c => REGIONS.map(r => ({ label: r.label, done: c.caught.some(e => e.region === r.id) })) },
     ] },
     { group: "Rejser og tid", list: [

@@ -355,6 +355,11 @@ button, input, select { font: inherit; color: inherit; }
 .tile .kkb { position: absolute; left: 3px; bottom: 3px; font-family: var(--font-lcd); font-size: 14px; line-height: 1; background: rgb(10 14 18 / .72); color: #fff; padding: 1px 4px; border-radius: 4px; }
 .tile .shn { position: absolute; right: 3px; bottom: 2px; font-size: 15px; font-family: var(--font-emoji); text-shadow: 0 0 4px #fff; }
 .tile.caught { box-shadow: inset 0 -4px 0 var(--bezel-lo), 0 0 0 2px var(--rc, transparent); }
+.tile.legend { box-shadow: inset 0 -4px 0 var(--bezel-lo), 0 0 0 2px #d99a00; }
+.tile.legend.sel { box-shadow: inset 0 -4px 0 var(--bezel-lo), 0 0 0 3px var(--yellow); }
+.tile.legend .no::after { content: " 👑"; font-family: var(--font-emoji); font-size: 11px; }
+.legend-hint { margin: 0; display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgb(217 154 0 / .18); box-shadow: inset 0 0 0 1.5px #a87600; font-size: 14px; color: var(--lcd-ink); }
+.legend-hint b { font-family: var(--font-lcd); font-size: 18px; font-weight: 400; line-height: 1; color: #6b4a00; }
 .tile.caught.r-3 { box-shadow: inset 0 -4px 0 var(--bezel-lo), 0 0 0 2px var(--rc), 0 0 14px rgb(139 63 201 / .6); }
 .tile.caught.r-4 { box-shadow: inset 0 -4px 0 var(--bezel-lo), 0 0 0 3px var(--rc), 0 0 18px rgb(255 196 50 / .75); }
 .tile.caught.r-4::after, .tile.caught.shiny::after {
@@ -366,6 +371,9 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes shimmer { from { background-position: 160% 0; } to { background-position: -160% 0; } }
 .key.add { background: transparent; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55); border-style: none; }
 .key.add span { opacity: .8; }
+.key.legend { background: linear-gradient(160deg, #e2a614, #a86f00); color: #1d1406; box-shadow: inset 0 -4px 0 #6e4800, inset 0 0 0 1px rgb(255 255 255 / .25); }
+.key.legend .m { background: #6e4800; } .key.legend .m i { background: #fff3c4; }
+.key.legend[aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 -4px 0 #b48a12, 0 0 0 2px #fff3c4; }
 .key.trip { background: #0f7a6c; box-shadow: inset 0 -4px 0 #084a41, inset 0 0 0 1px rgb(255 255 255 / .12); }
 .key.trip .m { background: #084a41; }
 .key.trip[aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 -4px 0 #b48a12; }
