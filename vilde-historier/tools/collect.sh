@@ -3,7 +3,7 @@
 # Kører på brugerens Mac (TikTok blokerer cloud-servere). Kræver yt-dlp.
 #   tools/collect.sh [tiktok-brugernavn]
 USER_TT=${1:-vildehistorier}
-OUT="$HOME/Desktop/vilde-historier/stats"
+OUT="$HOME/vilde-historier/stats"
 mkdir -p "$OUT"
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 YTDLP=$(command -v yt-dlp || echo "$HOME/.local/bin/yt-dlp")

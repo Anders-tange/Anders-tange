@@ -6,7 +6,7 @@ skærmbillede fra TikTok Studio.
 ## Loopet
 1. **Post** videoen (registreret i `data/videos.json` med de knapper, den tester).
 2. **Mål automatisk**: `tools/collect.sh` kører på brugerens Mac 2 gange i døgnet og henter offentlige tal
-   (visninger, likes, kommentarer, delinger) for alle videoer på profilen → `~/Desktop/vilde-historier/stats/`.
+   (visninger, likes, kommentarer, delinger) for alle videoer på profilen → `~/vilde-historier/stats/`.
 3. **Mål manuelt** (1 gang om ugen): skærmbillede af *TikTok Studio → video → Analyse* (fastholdelseskurve,
    gns. visningstid, % der ser hele, nye følgere). Claude læser billedet og indtaster med `stats.py manual`.
 4. **Analysér**: `python3 tools/stats.py ingest tiktok <filer>` og `python3 tools/stats.py report` → `data/RAPPORT.md`.

@@ -44,7 +44,7 @@ nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–E (E = ov
 ## 5. Mål og lær
 - Registrér hver ny video i `data/videos.json` med de knapper, den tester (`vars`), og et `match`-ord fra opslagsteksten.
 - Tempo: `window.VO_SPEED=1.15;` øverst i `story.js` gør speak, undertekster og animation hurtigere.
-- Når brugerens Mac er tilsluttet: læs nye filer i `~/Desktop/vilde-historier/stats/` (Read med `_host`), kopiér dem til
+- Når brugerens Mac er tilsluttet: læs nye filer i `~/vilde-historier/stats/` (Read med `_host`), kopiér dem til
   `data/raw/`, og kør `python3 tools/stats.py ingest tiktok data/raw/*.jsonl` og derefter `report`.
 - Skærmbilleder fra TikTok Studio → `python3 tools/stats.py manual <slug> tiktok views likes comments shares gns_sek pct_hele`.
 - Skriv hver beslutning i loggen nederst i `EKSPERIMENTER.md`.
