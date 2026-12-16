@@ -1,0 +1,18 @@
+{
+  "title": "Titel på historien",
+  "cover_time": 3.0,
+  "tiktok": {
+    "caption": "Hook-sætning der gentager videoens første linje 👀 Én sætning om hvad historien handler om. Følg for flere vilde historier!",
+    "hashtags": ["vildehistorier", "historie", "truecrime", "fypdk"]
+  },
+  "youtube": {
+    "title": "Kort, nysgerrig titel under 90 tegn",
+    "description": "2–3 sætninger der opsummerer historien.\n\nFølg kanalen for flere vilde historier.",
+    "hashtags": ["Shorts", "VildeHistorier"]
+  },
+  "instagram": {
+    "caption": "Hook-sætning 👀\n\nKort opsummering i 2–3 linjer 👇\n\nFølg for flere vilde historier.",
+    "hashtags": ["vildehistorier", "historie", "reelsdk"]
+  },
+  "facts": ["Fakta 1 med årstal", "Fakta 2"]
+}

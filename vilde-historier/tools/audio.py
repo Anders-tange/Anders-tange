@@ -1,15 +1,16 @@
 """Synthesise an original trap-style beat + sound effects for the video.
 
-usage: python3 audio.py build/sound.json build/audio.wav
+usage: python3 tools/audio.py <story_dir>   (reads build/sound.json, writes build/audio.wav)
 Everything is generated from scratch with numpy (no samples).
 """
-import json, sys
+import json, os, sys
 import numpy as np
 from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 SR = 44100
-cue = json.load(open(sys.argv[1]))
+STORY = sys.argv[1]
+cue = json.load(open(os.path.join(STORY, 'build', 'sound.json')))
 TOTAL = cue['total']
 N = int((TOTAL + 0.6) * SR)
 rng = np.random.default_rng(7)
@@ -277,7 +278,7 @@ voice = np.zeros(N)
 for sc in cue['scenes']:
     if not sc.get('vo'):
         continue
-    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', sc['vo'], '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(STORY, sc['vo']), '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
                          capture_output=True, check=True).stdout
     v = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
     v = hp(v, 80)
@@ -292,5 +293,5 @@ mix = (0.5 * music + 0.6 * sfx + 1.0 * voice) if has_voice else (0.55 * music + 
 mix = np.tanh(mix * 1.3) / np.tanh(1.3)
 mix /= max(1e-9, np.max(np.abs(mix))) / 0.95
 st = np.stack([mix, mix], axis=1)
-wavfile.write(sys.argv[2], SR, (st * 32767).astype(np.int16))
+wavfile.write(os.path.join(STORY, 'build', 'audio.wav'), SR, (st * 32767).astype(np.int16))
 print('audio seconds', len(mix) / SR)

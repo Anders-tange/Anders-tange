@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Vilde Historier – player</title>
+<style>
+@font-face{font-family:'Anton';src:url('fonts/Anton.woff2') format('woff2');}
+@font-face{font-family:'Mont';src:url('fonts/Montserrat.woff2') format('woff2');font-weight:100 900;}
+html,body{margin:0;background:#000;}
+canvas{display:block;width:1080px;height:1920px;}
+</style>
+</head>
+<body>
+<!-- Open as player.html?story=<slug> (e.g. ?story=el-chapo). -->
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+const slug=new URLSearchParams(location.search).get('story')||'el-chapo';
+const load=(src,optional)=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>optional?res():rej(new Error('missing '+src));document.head.appendChild(s);});
+window.ready=(async()=>{
+  await load(`../stories/${slug}/vo/vo.js`,true);   // voiceover word timings (optional)
+  await load(`../stories/${slug}/story.js`);
+  return window.initStory();
+})();
+// live preview loop when opened in a normal browser (not during rendering)
+if(!navigator.webdriver){window.ready.then(T=>{const t0=performance.now();const loop=()=>{renderFrame(((performance.now()-t0)/1000)%T);requestAnimationFrame(loop);};loop();});}
+</script>
+</body>
+</html>
