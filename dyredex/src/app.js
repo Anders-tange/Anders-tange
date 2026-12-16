@@ -2139,17 +2139,18 @@ Svar KUN med JSON: {"legends": [{"name": "dansk navn med stort forbogstav", "lat
     const el = $("#trainers");
     if (state.tab !== "trainers") return;
     const mineSpecies = speciesOf(state.mine).size;
+    const mineGroups = new Set([...speciesOf(state.mine).values()].map(sp => groupKeyFor(sp.photos.find(p => p.group || p.groupLatin) || sp.info))).size;
     const mineLegends = [...speciesOf(state.mine).values()].filter(sp => LEGEND_HINT.has(sp.key) || sp.info.rarity === "legendarisk").length;
     const rows = trainerIds().map(id => {
       const p = state.players.get(id) || {};
-      return { id, legends: id === state.me ? mineLegends : (p.legends || 0), species: id === state.me ? mineSpecies : (p.species || 0), photos: id === state.me ? state.mine.length : (p.photos || 0), badges: p.badges || 0, wins: p.wins || 0 };
+      return { id, groups: id === state.me ? mineGroups : p.groups, legends: id === state.me ? mineLegends : (p.legends || 0), species: id === state.me ? mineSpecies : (p.species || 0), photos: id === state.me ? state.mine.length : (p.photos || 0), badges: p.badges || 0, wins: p.wins || 0 };
     }).sort((x, y) => y.species - x.species || y.badges - x.badges || y.wins - x.wins);
     const nick = state.players.get(state.me)?.nick || "";
     el.innerHTML = `${state.db ? `<div class="panel"><h3>Dit trænernavn</h3><div class="row-flex"><input id="nick" maxlength="24" value="${esc(nick)}" placeholder="${esc(state.names.get(state.me) || "Fx Ash")}" style="flex:1 1 180px;min-width:0" aria-label="Trænernavn"><button class="btn sm" data-tact="nick">Gem</button></div></div>` : ""}
       <div class="trainers">${rows.map((r, i) => `<div class="tr-row${r.id === state.me ? " me" : ""}">
         <span class="tr-rank">${i + 1}</span>
         <div style="min-width:0"><div class="tr-name">${esc(trainerName(r.id))}${r.id === state.me ? " (dig)" : ""}</div>
-          <div class="tr-stats"><span>${r.species}/${CATALOG.length} ARTER</span><span>${r.photos} BILLEDER</span><span>${r.badges} BADGES</span><span>${r.wins} SEJRE</span><span class="tr-leg">👑 ${r.legends}</span></div></div>
+          <div class="tr-stats">${r.groups ? `<span>${r.groups} DYR</span>` : ""}<span>${r.species} ARTER</span><span>${r.photos} BILLEDER</span><span>${r.badges} BADGES</span><span>${r.wins} SEJRE</span><span class="tr-leg">👑 ${r.legends}</span></div></div>
         <button class="btn ink sm" data-tact="view" data-id="${esc(r.id)}">Se Dyredex</button>
       </div>`).join("")}</div>
       ${P?.kind === "local"
@@ -2244,7 +2245,7 @@ Svar KUN med JSON: {"legends": [{"name": "dansk navn med stort forbogstav", "lat
     if (!state.db || state.memory || !state.me || !isMine() || !state.loaded) return;
     let badges = 0;
     for (const g of groups) for (const a of g.list) badges += a.level;
-    const sum = { species: DEX.filter(e => e.sp).length, photos: state.sightings.length, badges, legends: legendCount(DEX).total };
+    const sum = { species: DEX.filter(e => e.sp).length, groups: tileCount(DEX).got, photos: state.sightings.length, badges, legends: legendCount(DEX).total };
     const key = JSON.stringify(sum);
     if (key === lastSummary) return;
     lastSummary = key;
@@ -2732,6 +2733,7 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
     const label = e.shinyNew ? "✨ Shiny fundet! ✨" : inGroup && gb.caught && !loose ? (got === total && total > 1 ? "Gruppen er komplet!" : "Ny art i gruppen!") : ["Nyt dyr registreret!", "Usædvanligt fund!", "Sjældent fund!", "Episk fund!", "Legendarisk fund!"][ri];
     const color = e.shinyNew ? "#c22aa8" : RARITY_COLOR[r];
     const confetti = e.shinyNew ? confettiHtml(46, ["#ff7ad9", "#7ad7ff", "#fff27a", "#ffffff"]) : confettiHtml([0, 0, 18, 32, 50][ri], [RARITY_COLOR[r], "#f7c843", "#ffffff"]);
+    sfx(ri === 4 ? "legend" : inGroup && got === total && total > 1 && !loose ? "group" : "catch");
     showOverlay(overlayHtml(label, `<img src="${esc(src)}" alt="">
       <div class="ub">
         <span class="lcdfont" style="font-size:22px">No.${pad(e.no)}${e.region ? ` · ${esc(REGION[e.region].label.toUpperCase())}` : ""}</span>
@@ -2744,6 +2746,7 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
       </div>`, { color, confetti }));
   }
   function celebrateBadges(list) {
+    sfx("badge");
     showOverlay(overlayHtml(list.length > 1 ? `${list.length} achievements låst op!` : "Achievement låst op!", `<div class="ub">
       ${list.map(a => `<div class="won"><div class="b-icon" style="background:${medalOf(a)}">${a.icon}</div><div><h3>${esc(a.name)}${tierName(a) ? ` · ${tierName(a)}` : ""}</h3><p class="small">${esc(a.desc)}</p></div></div>`).join("")}
       <button class="btn" id="unlock-ok">Fedt!</button>
@@ -2756,6 +2759,309 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
       <button class="btn" id="unlock-ok">Fedt!</button>
     </div>`));
   }
+
+  /* ---------- fun extras: Pokédex sounds, "Hvem er dyret?", the animal diary and "Dit dyreår" ---------- */
+  const SFX = { on: store.get("dyredex-sound") !== "0", ctx: null };
+  const TUNES = {
+    catch: [[660, .08], [880, .08], [1320, .18]], legend: [[523, .11], [659, .11], [784, .11], [1047, .34]],
+    group: [[784, .08], [988, .08], [1175, .08], [1568, .26]], ok: [[880, .07], [1320, .14]], bad: [[196, .22]],
+    tick: [[1400, .025]], open: [[520, .05], [780, .08]], badge: [[1047, .07], [1319, .07], [1568, .2]],
+  };
+  function sfx(kind) {
+    if (!SFX.on || !TUNES[kind]) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = SFX.ctx || (SFX.ctx = new AC());
+      if (ctx.state === "suspended") ctx.resume();
+      let t = ctx.currentTime + .02;
+      for (const [f, d] of TUNES[kind]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = kind === "bad" ? "sawtooth" : "square"; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.06, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + .03);
+        t += d * .92;
+      }
+    } catch {}
+  }
+  function renderFunrow() {
+    const b = $("#funrow .snd");
+    b.textContent = SFX.on ? "🔊" : "🔇";
+    b.setAttribute("aria-label", SFX.on ? "Lyd er tændt. Slå lyd fra" : "Lyd er slukket. Slå lyd til");
+  }
+
+  // A full-screen sheet for the extras; the phone's back button closes it.
+  const X = { open: null };
+  function openX(kind) {
+    X.open = kind;
+    document.body.classList.add("xopen");
+    $("#xsheet").hidden = false;
+    try { if (location.hash !== "#x") location.hash = "x"; } catch {}
+    if (kind === "quiz") startQuiz(); else if (kind === "year") startYear(); else renderX();
+    sfx("open");
+  }
+  function closeX(fromHash) {
+    if (!X.open) return;
+    clearInterval(Q.timer); X.open = null;
+    $("#xsheet").hidden = true; $("#xsheet").innerHTML = "";
+    document.body.classList.remove("xopen");
+    if (!fromHash) try { if (location.hash === "#x") history.replaceState(null, "", location.pathname + location.search); } catch {}
+  }
+  window.addEventListener("hashchange", () => { if (location.hash !== "#x" && X.open) closeX(true); });
+  function renderX() {
+    const el = $("#xsheet");
+    const title = { quiz: "Hvem er dyret?", diary: "Dyredagbog", year: "Dit dyreår" }[X.open];
+    const body = X.open === "quiz" ? quizHtml() : X.open === "diary" ? diaryHtml() : yearHtml();
+    el.innerHTML = `<div class="x-panel x-${X.open}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="x-head"><b>${esc(title)}</b><button class="btn ink sm" data-xact="close">✕ Luk</button></div>
+      <div class="x-body">${body}</div></div>`;
+    if (X.open === "quiz") drawQuiz();
+  }
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const timeOf = p => p.takenAt || p.createdAt || 0;
+  const imgCache = new Map();
+  function loadImg(src) {
+    if (!imgCache.has(src)) imgCache.set(src, new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; }));
+    return imgCache.get(src);
+  }
+
+  /* "Hvem er dyret?": your own photos start as big pixels and get sharper; guess early for more points. */
+  const Q = { list: [], round: 0, score: 0, cur: null, choices: [], level: 0, timer: 0, answered: null, streak: 0, bestStreak: 0, done: false };
+  const Q_STEPS = [5, 8, 12, 18, 28, 0];
+  const Q_ROUNDS = 10;
+  const quizPool = () => DEX.filter(e => e.sp && e.sp.photos.some(p => photoSrc(p)));
+  function startQuiz() {
+    const pool = quizPool();
+    Object.assign(Q, { list: shuffle(pool).slice(0, Q_ROUNDS), round: 0, score: 0, streak: 0, bestStreak: 0, done: false });
+    if (pool.length < 4) { Q.list = []; renderX(); return; }
+    nextQ();
+  }
+  function nextQ() {
+    clearInterval(Q.timer);
+    if (Q.round >= Q.list.length) { finishQuiz(); return; }
+    const e = Q.cur = Q.list[Q.round];
+    const photos = e.sp.photos.filter(p => photoSrc(p));
+    Q.photo = photos[Math.floor(Math.random() * photos.length)];
+    const others = quizPool().filter(x => x.key !== e.key);
+    const same = shuffle(others.filter(x => x.cat === e.cat)), rest = shuffle(others.filter(x => x.cat !== e.cat));
+    let fill = [...same, ...rest];
+    if (fill.length < 3) fill = [...fill, ...shuffle(DEX.filter(x => !x.sp && x.cat === e.cat))];
+    Q.choices = shuffle([e, ...fill.slice(0, 3)]);
+    Q.level = 0; Q.answered = null;
+    renderX();
+    Q.timer = setInterval(() => {
+      if (Q.answered || !X.open) { clearInterval(Q.timer); return; }
+      Q.level++;
+      if (Q.level >= Q_STEPS.length - 1) { clearInterval(Q.timer); answerQ(null); return; }
+      sfx("tick"); drawQuiz(); updateQuizPts();
+    }, 1700);
+  }
+  const qPoints = () => Math.max(1, 5 - Q.level);
+  function answerQ(key) {
+    if (Q.answered) return;
+    clearInterval(Q.timer);
+    const right = key === Q.cur.key;
+    Q.answered = { key, right, pts: right ? qPoints() : 0 };
+    if (right) { Q.score += Q.answered.pts; Q.streak++; Q.bestStreak = Math.max(Q.bestStreak, Q.streak); } else Q.streak = 0;
+    Q.level = Q_STEPS.length - 1;
+    sfx(right ? "ok" : "bad");
+    renderX();
+  }
+  function finishQuiz() {
+    Q.done = true;
+    const best = Number(store.get("dyredex-quiz") || 0);
+    Q.newBest = Q.score > best;
+    if (Q.newBest) store.set("dyredex-quiz", String(Q.score));
+    Q.best = Math.max(best, Q.score);
+    sfx(Q.newBest ? "group" : "badge");
+    renderX();
+  }
+  function updateQuizPts() { const el = $("#q-pts"); if (el) el.textContent = `+${qPoints()}`; }
+  async function drawQuiz() {
+    const cv = $("#q-cv");
+    if (!cv || !Q.photo) return;
+    const my = Q.photo;
+    let img;
+    try { img = await loadImg(photoSrc(my)); } catch { return; }
+    if (Q.photo !== my || !cv.isConnected) return;
+    const S = cv.width, b = my.box && Q.level < Q_STEPS.length - 1 ? my.box : null;
+    let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+    if (b) { sx = b[0] * sw; sy = b[1] * sh; const w = (b[2] - b[0]) * sw, h = (b[3] - b[1]) * sh; sw = w; sh = h; }
+    const side = Math.min(sw, sh); sx += (sw - side) / 2; sy += (sh - side) / 2;
+    const c = cv.getContext("2d"), n = Q_STEPS[Q.level];
+    c.imageSmoothingEnabled = !n;
+    if (n) {
+      const off = document.createElement("canvas"); off.width = off.height = n;
+      const oc = off.getContext("2d"); oc.drawImage(img, sx, sy, side, side, 0, 0, n, n);
+      c.clearRect(0, 0, S, S); c.drawImage(off, 0, 0, n, n, 0, 0, S, S);
+    } else { c.clearRect(0, 0, S, S); c.drawImage(img, sx, sy, side, side, 0, 0, S, S); }
+  }
+  function quizHtml() {
+    if (!Q.list.length) return `<div class="q-empty"><div class="q-big">❓</div><p>Fang mindst 4 dyr, så kan du spille "Hvem er dyret?" med dine egne billeder.</p></div>`;
+    if (Q.done) {
+      const max = Q.list.length * 5, pct = Q.score / max;
+      const title = pct >= .8 ? "Dyremester!" : pct >= .5 ? "Skarpt øje!" : pct > 0 ? "Godt forsøg!" : "Øv!";
+      return `<div class="q-end"><div class="q-big">${pct >= .8 ? "🏆" : pct >= .5 ? "🥈" : "🐾"}</div><h2>${title}</h2>
+        <p class="q-score">${Q.score}<small>/${max} POINT</small></p>
+        ${Q.newBest ? `<p class="q-best new">NY REKORD!</p>` : `<p class="q-best">Rekord: ${Q.best} point</p>`}
+        ${Q.bestStreak > 1 ? `<p class="small">Længste stime: ${Q.bestStreak} rigtige i træk</p>` : ""}
+        <div class="actions"><button class="btn" data-xact="quiz-again">Spil igen</button><button class="btn ghost-dark" data-xact="close">Luk</button></div></div>`;
+    }
+    const a = Q.answered, e = Q.cur;
+    return `<div class="q-top"><span>RUNDE ${Q.round + 1}/${Q.list.length}</span><span>${Q.streak > 1 ? `🔥 ${Q.streak} · ` : ""}${Q.score} POINT</span></div>
+      <div class="q-stage${a ? (a.right ? " right" : " wrong") : ""}"><div class="q-rays" aria-hidden="true"></div>
+        <canvas id="q-cv" width="320" height="320" role="img" aria-label="${a ? esc(e.name) : "Pixeleret billede af et af dine dyr"}"></canvas>
+        ${a ? `<div class="q-reveal">${a.right ? `RIGTIGT! +${a.pts}` : a.key ? "FORKERT!" : "TIDEN ER GÅET!"}</div>` : `<div class="q-pts" id="q-pts">+${qPoints()}</div>`}
+      </div>
+      ${a ? `<p class="q-name">Det er <b>${esc(e.name)}</b>!</p>` : `<p class="q-ask">Gæt hurtigt, så får du flere point.</p>`}
+      <div class="q-choices">${Q.choices.map(c => `<button class="q-ch${a ? (c.key === e.key ? " ok" : c.key === a.key ? " no" : " off") : ""}" data-qa="${esc(c.key)}"${a ? " disabled" : ""}>${esc(c.name)}</button>`).join("")}</div>
+      ${a ? `<div class="actions"><button class="btn" data-xact="quiz-next">${Q.round + 1 >= Q.list.length ? "Se resultat" : "Næste dyr"}</button></div>` : ""}`;
+  }
+
+  /* Dyredagbog: every photo, day by day, with where it was taken and which animals were new. */
+  const DIARY = { days: 30 };
+  function diaryHtml() {
+    const photos = [...state.sightings].sort((a, b) => timeOf(b) - timeOf(a));
+    if (!photos.length) return `<div class="q-empty"><div class="q-big">📖</div><p>Din dagbog er tom. Scan dit første dyr, så begynder den her.</p></div>`;
+    const first = new Map();
+    for (const p of photos) if (!first.has(p.key) || timeOf(p) < timeOf(first.get(p.key))) first.set(p.key, p);
+    const days = new Map();
+    for (const p of photos) { const k = dayKeyOf(timeOf(p)); if (!days.has(k)) days.set(k, []); days.get(k).push(p); }
+    const places = new Set(photos.map(p => String(p.place || "").split(",")[0].trim()).filter(Boolean));
+    const list = [...days.entries()];
+    const stat = (n, l) => `<div><b>${n}</b><span>${l}</span></div>`;
+    return `<div class="dy-stats">${stat(photos.length, "billeder")}${stat(first.size, "arter")}${stat(days.size, "dage")}${stat(places.size, "steder")}</div>
+      ${list.slice(0, DIARY.days).map(([, ps]) => {
+        const where = [...new Set(ps.map(p => String(p.place || "").split(",").slice(0, 2).join(",").trim()).filter(Boolean))].slice(0, 2).join(" · ");
+        const news = ps.filter(p => first.get(p.key) === p).length;
+        return `<section class="dy-day"><div class="dy-h"><b>${esc(fmtDate(timeOf(ps[0])))}</b>${news ? `<em>+${news} ${news === 1 ? "ny art" : "nye arter"}</em>` : ""}</div>
+          ${where ? `<p class="dy-where">📍 ${esc(where)}</p>` : ""}
+          <div class="dy-row">${ps.map(p => { const e = entryByKey(p.key); return `<button class="dy-ph" data-xkey="${esc(p.key)}"><img src="${esc(thumbSrc(p))}" alt="" loading="lazy">${first.get(p.key) === p ? "<i>NY</i>" : ""}${p.shiny ? "<u aria-hidden=\"true\">✨</u>" : ""}<span>${esc(e?.name || p.name)}</span></button>`; }).join("")}</div></section>`;
+      }).join("")}
+      ${list.length > DIARY.days ? `<div class="actions"><button class="btn ghost-dark" data-xact="diary-more">Vis flere dage (${list.length - DIARY.days})</button></div>` : ""}`;
+  }
+
+  /* Dit dyreår: a story of the year's finds, ending in a card you can save and share. */
+  const YR = { year: 0, slide: 0, saving: false };
+  const yearsWithFinds = () => [...new Set(state.sightings.map(p => new Date(timeOf(p)).getFullYear()))].sort((a, b) => b - a);
+  function startYear() { YR.year = yearsWithFinds()[0] || new Date().getFullYear(); YR.slide = 0; renderX(); }
+  function yearStats(y) {
+    const ph = state.sightings.filter(p => new Date(timeOf(p)).getFullYear() === y);
+    const keys = [...new Set(ph.map(p => p.key))];
+    const entries = keys.map(entryByKey).filter(e => e?.sp);
+    const before = new Set(state.sightings.filter(p => new Date(timeOf(p)).getFullYear() < y).map(p => p.key));
+    const fresh = entries.filter(e => !before.has(e.key));
+    const days = new Map();
+    for (const p of ph) { const k = dayKeyOf(timeOf(p)); if (!days.has(k)) days.set(k, { t: timeOf(p), keys: new Set(), place: "" }); const d = days.get(k); d.keys.add(p.key); if (!d.place && p.place) d.place = String(p.place).split(",")[0]; }
+    const bestDay = [...days.values()].sort((a, b) => b.keys.size - a.keys.size)[0];
+    const rarest = [...entries].sort((a, b) => rIdx(b.sp.info.rarity) - rIdx(a.sp.info.rarity) || (b.sp.photos.some(p => p.shiny) - a.sp.photos.some(p => p.shiny)))[0];
+    const count = new Map(); for (const p of ph) count.set(p.key, (count.get(p.key) || 0) + 1);
+    const favKey = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+    const strongest = [...entries].sort((a, b) => speciesPower(b.sp, state.viewing).kk - speciesPower(a.sp, state.viewing).kk)[0];
+    const geo = ph.filter(p => p.geo).slice(0, 300);
+    let far = 0; for (let a = 0; a < geo.length; a++) for (let b = a + 1; b < geo.length; b++) far = Math.max(far, km(geo[a].geo, geo[b].geo));
+    const places = new Set(ph.map(p => String(p.place || "").split(",").pop().trim()).filter(Boolean));
+    const groups = new Set(entries.map(e => e.g));
+    const cats = new Map(); for (const e of entries) cats.set(e.cat, (cats.get(e.cat) || 0) + 1);
+    const topCat = [...cats.entries()].sort((a, b) => b[1] - a[1])[0];
+    return { ph, entries, fresh, days, bestDay, rarest, fav: favKey && { e: entryByKey(favKey[0]), n: favKey[1] }, strongest, far: Math.round(far), places, groups,
+      topCat, legends: entries.filter(isLegend).length, shiny: entries.filter(e => e.sp.photos.some(p => p.shiny)).length };
+  }
+  function yearSlides(s, y) {
+    const pic = e => e ? `<img src="${esc(thumbSrc(e.sp.photos[0]))}" alt="">` : "";
+    const out = [{ c: "#d11f2c", html: `<p class="yr-k">DIT DYREÅR</p><p class="yr-huge">${y}</p><p class="yr-t">Du fandt <b>${s.entries.length}</b> ${s.entries.length === 1 ? "art" : "arter"} på <b>${s.days.size}</b> ${s.days.size === 1 ? "dag" : "dage"}.</p><p class="yr-s">Tryk for at se dit år →</p>` }];
+    out.push({ c: "#2765b0", html: `<p class="yr-k">NYE I DEX'EN</p><p class="yr-huge">${s.fresh.length}</p><p class="yr-t">helt nye arter${s.groups.size > 1 ? ` i <b>${s.groups.size}</b> dyregrupper` : ""}.</p>${s.topCat ? `<p class="yr-s">Mest ${esc((CAT[s.topCat[0]] || CAT.andet).label.toLowerCase())}: ${s.topCat[1]} arter</p>` : ""}` });
+    if (s.rarest) out.push({ c: RARITY_COLOR[s.rarest.sp.info.rarity] || "#8b3fc9", html: `<p class="yr-k">DIT SJÆLDNESTE FUND</p><div class="yr-pic">${pic(s.rarest)}</div><p class="yr-n">${esc(s.rarest.name)}</p><p class="yr-s">${esc((RARITY_LABEL[s.rarest.sp.info.rarity] || "").toUpperCase())}${s.rarest.sp.info.rarityWhy ? ` · ${esc(s.rarest.sp.info.rarityWhy)}` : ""}</p>` });
+    if (s.bestDay && s.bestDay.keys.size > 1) out.push({ c: "#2f9e55", html: `<p class="yr-k">DIN VILDESTE DAG</p><p class="yr-huge">${s.bestDay.keys.size}</p><p class="yr-t">arter på én dag</p><p class="yr-s">${esc(fmtDate(s.bestDay.t))}${s.bestDay.place ? ` · ${esc(s.bestDay.place)}` : ""}</p>` });
+    if (s.fav && s.fav.n > 1) out.push({ c: "#a33c70", html: `<p class="yr-k">DIN FAVORIT</p><div class="yr-pic">${pic(s.fav.e)}</div><p class="yr-n">${esc(s.fav.e.name)}</p><p class="yr-s">Du tog ${s.fav.n} billeder af den</p>` });
+    if (s.strongest) out.push({ c: "#14161a", html: `<p class="yr-k">DIN STÆRKESTE KÆMPER</p><div class="yr-pic">${pic(s.strongest)}</div><p class="yr-n">${esc(s.strongest.name)}</p><p class="yr-s">${speciesPower(s.strongest.sp, state.viewing).kk} KAMPKRAFT</p>` });
+    if (s.far > 50) out.push({ c: "#127a74", html: `<p class="yr-k">PÅ EKSPEDITION</p><p class="yr-huge">${s.far.toLocaleString("da-DK")}</p><p class="yr-t">km mellem dine fund</p><p class="yr-s">${s.places.size} ${s.places.size === 1 ? "land eller sted" : "lande og steder"}: ${esc([...s.places].slice(0, 4).join(", "))}</p>` });
+    out.push({ c: "#d99a00", final: true, html: `<p class="yr-k">${y} I DYREDEX</p><div class="yr-grid">${[[s.entries.length, "arter"], [s.ph.length, "billeder"], [s.days.size, "dage"], [s.legends, "legender"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+      <div class="yr-mosaic">${s.entries.slice().sort((a, b) => rIdx(b.sp.info.rarity) - rIdx(a.sp.info.rarity)).slice(0, 9).map(pic).join("")}</div>
+      <div class="actions"><button class="btn ink" data-xact="year-save"${YR.saving ? " disabled" : ""}>${YR.saving ? "Laver billede…" : "Gem som billede"}</button></div>` });
+    return out;
+  }
+  function yearHtml() {
+    const years = yearsWithFinds();
+    if (!years.length) return `<div class="q-empty"><div class="q-big">🎁</div><p>Når du har fanget dine første dyr, kan du se dit dyreår her.</p></div>`;
+    const s = yearStats(YR.year), slides = yearSlides(s, YR.year);
+    YR.count = slides.length; YR.slide = Math.min(YR.slide, slides.length - 1);
+    const sl = slides[YR.slide];
+    return `${years.length > 1 ? `<div class="yr-years">${years.map(y => `<button class="btn sm${y === YR.year ? "" : " ghost-dark"}" data-yr="${y}">${y}</button>`).join("")}</div>` : ""}
+      <div class="yr-bars" aria-hidden="true">${slides.map((_, i) => `<i class="${i < YR.slide ? "done" : i === YR.slide ? "now" : ""}"></i>`).join("")}</div>
+      <div class="yr-card${sl.final ? " final" : ""}" style="--yc:${sl.c}" data-yrnav="1" aria-live="polite">${sl.html}${sl.final ? "" : `<span class="yr-tap" aria-hidden="true"></span>`}</div>
+      <div class="yr-nav"><button class="btn ghost-dark sm" data-yrstep="-1"${YR.slide ? "" : " disabled"}>← Forrige</button><span>${YR.slide + 1}/${slides.length}</span><button class="btn ghost-dark sm" data-yrstep="1"${YR.slide < slides.length - 1 ? "" : " disabled"}>Næste →</button></div>`;
+  }
+  async function saveYearCard() {
+    if (YR.saving) return;
+    YR.saving = true; renderX();
+    try {
+      const y = YR.year, s = yearStats(y), W = 1080, H = 1350;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const c = cv.getContext("2d");
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#e0303c"); g.addColorStop(1, "#8f101b");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(110, 110, 52, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#2a7de1"; c.beginPath(); c.arc(110, 110, 40, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff"; c.font = "800 64px system-ui, sans-serif"; c.textBaseline = "middle"; c.fillText("DYREDEX", 190, 96);
+      c.font = "600 34px system-ui, sans-serif"; c.globalAlpha = .85; c.fillText(`Mit dyreår ${y}`, 192, 148); c.globalAlpha = 1;
+      const nums = [[s.entries.length, "arter"], [s.ph.length, "billeder"], [s.days.size, "dage"], [s.legends, "legender"]];
+      nums.forEach(([n, l], i) => {
+        const x = 60 + i * 245, yy = 220;
+        c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.roundRect(x, yy, 225, 170, 26); c.fill();
+        c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "800 76px system-ui, sans-serif"; c.fillText(String(n), x + 112, yy + 72);
+        c.font = "600 30px system-ui, sans-serif"; c.globalAlpha = .8; c.fillText(l, x + 112, yy + 135); c.globalAlpha = 1; c.textAlign = "left";
+      });
+      const top = s.entries.slice().sort((a, b) => rIdx(b.sp.info.rarity) - rIdx(a.sp.info.rarity)).slice(0, 9);
+      const T = 270, gap = 24, ox = (W - 3 * T - 2 * gap) / 2, oy = 420;
+      for (const [i, e] of top.entries()) {
+        const x = ox + (i % 3) * (T + gap), yy = oy + Math.floor(i / 3) * (T + gap);
+        c.save(); c.beginPath(); c.roundRect(x, yy, T, T, 28); c.clip();
+        c.fillStyle = "#f4f3ed"; c.fillRect(x, yy, T, T);
+        try { const im = await loadImg(thumbSrc(e.sp.photos[0])); const sd = Math.min(im.naturalWidth, im.naturalHeight); c.drawImage(im, (im.naturalWidth - sd) / 2, (im.naturalHeight - sd) / 2, sd, sd, x, yy, T, T); } catch {}
+        const gr = c.createLinearGradient(0, yy + T * .55, 0, yy + T); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.75)");
+        c.fillStyle = gr; c.fillRect(x, yy, T, T);
+        c.fillStyle = "#fff"; c.font = "700 28px system-ui, sans-serif"; let nm = e.name; while (c.measureText(nm).width > T - 30 && nm.length > 3) nm = nm.slice(0, -2) + "…"; c.fillText(nm, x + 16, yy + T - 30);
+        c.restore();
+        c.strokeStyle = RARITY_COLOR[e.sp.info.rarity] || "#fff"; c.lineWidth = 8; c.beginPath(); c.roundRect(x, yy, T, T, 28); c.stroke();
+      }
+      c.fillStyle = "#fff"; c.globalAlpha = .75; c.font = "600 30px system-ui, sans-serif"; c.textAlign = "center";
+      c.fillText(s.rarest ? `Sjældneste fund: ${s.rarest.name}` : "Fang dem alle!", W / 2, H - 34); c.globalAlpha = 1;
+      const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+      const file = `dyredex-${y}.png`;
+      let shared = false;
+      try { const f = new File([blob], file, { type: "image/png" }); if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: `Mit dyreår ${y}` }); shared = true; } } catch (e) { if (e?.name === "AbortError") shared = true; }
+      if (!shared) { const ok = await P.save(file, blob); toast(ok ? "Billedet er gemt" : "Billedet kan ikke gemmes i denne visning."); }
+    } catch { toast("Billedet kunne ikke laves. Prøv igen."); }
+    YR.saving = false; if (X.open === "year") renderX();
+  }
+
+  $("#funrow").addEventListener("click", e => {
+    const b = e.target.closest("[data-x]"); if (!b) return;
+    if (b.dataset.x === "sound") { SFX.on = !SFX.on; store.set("dyredex-sound", SFX.on ? "1" : "0"); renderFunrow(); sfx("ok"); return; }
+    openX(b.dataset.x);
+  });
+  $("#xsheet").addEventListener("click", e => {
+    const t = e.target;
+    const act = t.closest("[data-xact]")?.dataset.xact;
+    if (act === "close") { closeX(); return; }
+    if (act === "quiz-next") { Q.round++; nextQ(); return; }
+    if (act === "quiz-again") { startQuiz(); return; }
+    if (act === "diary-more") { DIARY.days += 30; renderX(); return; }
+    if (act === "year-save") { saveYearCard(); return; }
+    const qa = t.closest("[data-qa]"); if (qa) { answerQ(qa.dataset.qa); return; }
+    const dk = t.closest("[data-xkey]"); if (dk) { const key = dk.dataset.xkey; closeX(); if (state.tab !== "dex") setTab("dex"); select(key, true); return; }
+    const yb = t.closest("[data-yr]"); if (yb) { YR.year = Number(yb.dataset.yr); YR.slide = 0; renderX(); return; }
+    const st = t.closest("[data-yrstep]"); if (st) { YR.slide = Math.max(0, Math.min(YR.count - 1, YR.slide + Number(st.dataset.yrstep))); renderX(); return; }
+    const card = t.closest("[data-yrnav]");
+    if (card && !t.closest("button")) {
+      const r = card.getBoundingClientRect(), back = e.clientX < r.left + r.width * .3;
+      const next = Math.max(0, Math.min(YR.count - 1, YR.slide + (back ? -1 : 1)));
+      if (next !== YR.slide) { YR.slide = next; sfx("tick"); renderX(); }
+    }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && X.open && !$("#unlock-root").firstChild) closeX(); });
+  renderFunrow();
 
   /* ---------- misc UI ---------- */
   let toastTimer;

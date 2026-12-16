@@ -79,6 +79,12 @@
         <div id="view-dex" style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
         <div class="care" id="care" hidden></div>
         <div class="missions" id="missions" hidden></div>
+        <div class="funrow" id="funrow" role="group" aria-label="Sjove ting">
+          <button data-x="quiz"><span aria-hidden="true">❓</span><b>Hvem er dyret?</b></button>
+          <button data-x="diary"><span aria-hidden="true">📖</span><b>Dagbog</b></button>
+          <button data-x="year"><span aria-hidden="true">🎁</span><b>Dit dyreår</b></button>
+          <button data-x="sound" class="snd" aria-label="Lyd"></button>
+        </div>
         <div class="keys" id="keys" role="group" aria-label="Vælg region"></div>
         <div class="stripbar" id="strip"></div>
         <div class="cleg" id="cleg" hidden></div>
@@ -117,5 +123,6 @@
     <button class="btn ghost-dark" id="sheetcancel">Luk</button>
   </div>
 </div>
+<div class="xsheet" id="xsheet" hidden></div>
 <div id="unlock-root"></div>
 <div class="toast" id="toast" role="status" hidden></div>
