@@ -62,6 +62,25 @@
         "youtube": null,
         "instagram": null
       }
+    },
+    {
+      "slug": "hulen",
+      "match": "bjerg",
+      "vars": {
+        "format": "E",
+        "emne": "overlevelse",
+        "hook": "absurd-detalje",
+        "cta": "følg",
+        "laengde_s": 62.5,
+        "ord_pr_min": 172,
+        "vo_speed": 1.15,
+        "musik": "trap-140"
+      },
+      "postet": {
+        "tiktok": null,
+        "youtube": null,
+        "instagram": null
+      }
     }
   ]
 }

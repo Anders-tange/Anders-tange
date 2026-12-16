@@ -21,7 +21,7 @@ Alle tal og datoer tjekkes igen ved produktion.
 
 | # | Historie | Hook | Bemærkning | Fakta |
 |---|---|---|---|---|
-| E1 | **Hulereddningen i Thailand (2018)** | 12 drenge og deres træner sad fanget i en oversvømmet hule i 18 dage | Verdenshistorie, meget visuel (dykkerruten). Nævn den dykker, der døde, med respekt | ◻ |
+| ✅ E1 | **Hulereddningen i Thailand (2018)** – lavet 16.12.2026 (tempo 1.15) | 12 drenge og deres træner sad fanget i en oversvømmet hule i 18 dage | Verdenshistorie, meget visuel (dykkerruten). Nævn den dykker, der døde, med respekt | ✔ |
 | E2 | **Juliane Koepcke (1971)** | En 17-årig faldt ud af et fly over regnskoven… og gik ud af junglen alene | Utrolig og brand-sikker | ◻ |
 | E3 | **Shackletons Endurance (1914–16)** | Skibet blev knust af isen, men alle 28 mand kom hjem | Vraget blev fundet i 2022: en god twist til slut | ◻ |
 | E4 | **Minearbejderne i Chile (2010)** | 33 mand sad fanget 700 meter under jorden i 69 dage | Kapslen der hentede dem op = stærkt billede | ◻ |

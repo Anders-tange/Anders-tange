@@ -48,3 +48,4 @@ Sammenlign altid **visninger efter 24 timer** (ikke totalen, fordi ældre videoe
 | Dato | Data | Beslutning |
 |---|---|---|
 | 16.12.2026 | Ingen endnu (første video lige postet) | Baseline: El Chapo, Brøndby og Louvre. Næste: hulereddningen med VO_SPEED 1.15 |
+| 16.12.2026 | El Chapo 4 visn., Brøndby 1 (første timer – ingen konklusion) | Hulereddningen lavet med VO_SPEED 1.15 (172 ord/min mod 134–151). NB: også kortere (62 s) og første E-format, så tempo-effekten kræver én video mere med 1.15 i A-format. |

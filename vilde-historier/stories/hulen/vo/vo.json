@@ -1,0 +1,911 @@
+[
+ {
+  "file": "vo/s01.mp3",
+  "prompt": "Tretten mennesker sad fanget fire kilometer inde i et bjerg… og vandet steg.",
+  "dur": 5.28,
+  "words": [
+   {
+    "text": "Tretten",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "mennesker",
+    "start": 0.48,
+    "end": 0.88
+   },
+   {
+    "text": "sad",
+    "start": 1,
+    "end": 1.12
+   },
+   {
+    "text": "fanget",
+    "start": 1.2,
+    "end": 1.6
+   },
+   {
+    "text": "fire",
+    "start": 1.76,
+    "end": 1.92
+   },
+   {
+    "text": "kilometer",
+    "start": 2.08,
+    "end": 2.56
+   },
+   {
+    "text": "inde",
+    "start": 2.64,
+    "end": 2.88
+   },
+   {
+    "text": "i",
+    "start": 2.92,
+    "end": 2.96
+   },
+   {
+    "text": "et",
+    "start": 3.04,
+    "end": 3.12
+   },
+   {
+    "text": "bjerg…",
+    "start": 3.32,
+    "end": 4.08
+   },
+   {
+    "text": "og",
+    "start": 4.16,
+    "end": 4.24
+   },
+   {
+    "text": "vandet",
+    "start": 4.32,
+    "end": 4.64
+   },
+   {
+    "text": "steg.",
+    "start": 4.72,
+    "end": 5.28
+   }
+  ]
+ },
+ {
+  "file": "vo/s02.mp3",
+  "prompt": "Juni 2018. Tolv drenge fra et fodboldhold og deres træner går ind i en grotte i Thailand.",
+  "dur": 7.04,
+  "words": [
+   {
+    "text": "Juni",
+    "start": 0,
+    "end": 0.48
+   },
+   {
+    "text": "2018.",
+    "start": 0.64,
+    "end": 2.24
+   },
+   {
+    "text": "Tolv",
+    "start": 2.32,
+    "end": 2.48
+   },
+   {
+    "text": "drenge",
+    "start": 2.64,
+    "end": 2.96
+   },
+   {
+    "text": "fra",
+    "start": 3.04,
+    "end": 3.12
+   },
+   {
+    "text": "et",
+    "start": 3.2,
+    "end": 3.28
+   },
+   {
+    "text": "fodboldhold",
+    "start": 3.32,
+    "end": 3.92
+   },
+   {
+    "text": "og",
+    "start": 4,
+    "end": 4.08
+   },
+   {
+    "text": "deres",
+    "start": 4.16,
+    "end": 4.4
+   },
+   {
+    "text": "træner",
+    "start": 4.48,
+    "end": 4.8
+   },
+   {
+    "text": "går",
+    "start": 5.12,
+    "end": 5.28
+   },
+   {
+    "text": "ind",
+    "start": 5.36,
+    "end": 5.44
+   },
+   {
+    "text": "i",
+    "start": 5.52,
+    "end": 5.56
+   },
+   {
+    "text": "en",
+    "start": 5.6,
+    "end": 5.76
+   },
+   {
+    "text": "grotte",
+    "start": 5.84,
+    "end": 6.16
+   },
+   {
+    "text": "i",
+    "start": 6.24,
+    "end": 6.32
+   },
+   {
+    "text": "Thailand.",
+    "start": 6.36,
+    "end": 7.12
+   }
+  ]
+ },
+ {
+  "file": "vo/s03.mp3",
+  "prompt": "Mens de er derinde, begynder monsunregnen. Grotten fyldes med vand bag dem.",
+  "dur": 5.12,
+  "words": [
+   {
+    "text": "Mens",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "de",
+    "start": 0.4,
+    "end": 0.48
+   },
+   {
+    "text": "er",
+    "start": 0.52,
+    "end": 0.56
+   },
+   {
+    "text": "derinde,",
+    "start": 0.64,
+    "end": 1.2
+   },
+   {
+    "text": "begynder",
+    "start": 1.28,
+    "end": 1.6
+   },
+   {
+    "text": "monsunregnen.",
+    "start": 1.76,
+    "end": 3.04
+   },
+   {
+    "text": "Grotten",
+    "start": 3.08,
+    "end": 3.52
+   },
+   {
+    "text": "fyldes",
+    "start": 3.6,
+    "end": 3.92
+   },
+   {
+    "text": "med",
+    "start": 4,
+    "end": 4.08
+   },
+   {
+    "text": "vand",
+    "start": 4.16,
+    "end": 4.4
+   },
+   {
+    "text": "bag",
+    "start": 4.48,
+    "end": 4.64
+   },
+   {
+    "text": "dem.",
+    "start": 4.76,
+    "end": 5.2
+   }
+  ]
+ },
+ {
+  "file": "vo/s04.mp3",
+  "prompt": "Udgangen er væk. De kravler længere ind og finder en lille klippehylde over vandet.",
+  "dur": 5.44,
+  "words": [
+   {
+    "text": "Udgangen",
+    "start": 0,
+    "end": 0.48
+   },
+   {
+    "text": "er",
+    "start": 0.56,
+    "end": 0.64
+   },
+   {
+    "text": "væk.",
+    "start": 0.72,
+    "end": 1.6
+   },
+   {
+    "text": "De",
+    "start": 1.68,
+    "end": 1.76
+   },
+   {
+    "text": "kravler",
+    "start": 1.8,
+    "end": 2.16
+   },
+   {
+    "text": "længere",
+    "start": 2.2,
+    "end": 2.56
+   },
+   {
+    "text": "ind",
+    "start": 2.68,
+    "end": 2.8
+   },
+   {
+    "text": "og",
+    "start": 2.96,
+    "end": 3.12
+   },
+   {
+    "text": "finder",
+    "start": 3.24,
+    "end": 3.36
+   },
+   {
+    "text": "en",
+    "start": 3.44,
+    "end": 3.52
+   },
+   {
+    "text": "lille",
+    "start": 3.6,
+    "end": 3.84
+   },
+   {
+    "text": "klippehylde",
+    "start": 3.92,
+    "end": 4.64
+   },
+   {
+    "text": "over",
+    "start": 4.76,
+    "end": 4.88
+   },
+   {
+    "text": "vandet.",
+    "start": 4.92,
+    "end": 5.52
+   }
+  ]
+ },
+ {
+  "file": "vo/s05.mp3",
+  "prompt": "Ingen mad. Kun vand, der drypper fra loftet. Træneren lærer dem at meditere for at spare på kræfterne.",
+  "dur": 6.72,
+  "words": [
+   {
+    "text": "Ingen",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "mad.",
+    "start": 0.32,
+    "end": 1.12
+   },
+   {
+    "text": "Kun",
+    "start": 1.16,
+    "end": 1.36
+   },
+   {
+    "text": "vand,",
+    "start": 1.44,
+    "end": 1.8
+   },
+   {
+    "text": "der",
+    "start": 1.84,
+    "end": 1.92
+   },
+   {
+    "text": "drypper",
+    "start": 2,
+    "end": 2.32
+   },
+   {
+    "text": "fra",
+    "start": 2.4,
+    "end": 2.48
+   },
+   {
+    "text": "loftet.",
+    "start": 2.56,
+    "end": 3.52
+   },
+   {
+    "text": "Træneren",
+    "start": 3.6,
+    "end": 4
+   },
+   {
+    "text": "lærer",
+    "start": 4.08,
+    "end": 4.293
+   },
+   {
+    "text": "dem",
+    "start": 4.347,
+    "end": 4.4
+   },
+   {
+    "text": "at",
+    "start": 4.48,
+    "end": 4.56
+   },
+   {
+    "text": "meditere",
+    "start": 4.64,
+    "end": 5.2
+   },
+   {
+    "text": "for",
+    "start": 5.36,
+    "end": 5.44
+   },
+   {
+    "text": "at",
+    "start": 5.48,
+    "end": 5.52
+   },
+   {
+    "text": "spare",
+    "start": 5.6,
+    "end": 5.84
+   },
+   {
+    "text": "på",
+    "start": 5.88,
+    "end": 6
+   },
+   {
+    "text": "kræfterne.",
+    "start": 6.08,
+    "end": 6.8
+   }
+  ]
+ },
+ {
+  "file": "vo/s06.mp3",
+  "prompt": "Udenfor leder over ti tusind mennesker. Dykkere fra hele verden flyver til Thailand.",
+  "dur": 5.84,
+  "words": [
+   {
+    "text": "Udenfor",
+    "start": 0,
+    "end": 0.48
+   },
+   {
+    "text": "leder",
+    "start": 0.64,
+    "end": 0.96
+   },
+   {
+    "text": "over",
+    "start": 1.04,
+    "end": 1.36
+   },
+   {
+    "text": "ti",
+    "start": 1.44,
+    "end": 1.52
+   },
+   {
+    "text": "tusind",
+    "start": 1.76,
+    "end": 2.16
+   },
+   {
+    "text": "mennesker.",
+    "start": 2.24,
+    "end": 3.28
+   },
+   {
+    "text": "Dykkere",
+    "start": 3.32,
+    "end": 3.68
+   },
+   {
+    "text": "fra",
+    "start": 3.8,
+    "end": 3.92
+   },
+   {
+    "text": "hele",
+    "start": 4,
+    "end": 4.24
+   },
+   {
+    "text": "verden",
+    "start": 4.32,
+    "end": 4.72
+   },
+   {
+    "text": "flyver",
+    "start": 4.8,
+    "end": 5.04
+   },
+   {
+    "text": "til",
+    "start": 5.12,
+    "end": 5.2
+   },
+   {
+    "text": "Thailand.",
+    "start": 5.24,
+    "end": 5.92
+   }
+  ]
+ },
+ {
+  "file": "vo/s07.mp3",
+  "prompt": "Efter ni dage dukker to britiske dykkere op af det mørke vand. Alle tretten lever.",
+  "dur": 5.68,
+  "words": [
+   {
+    "text": "Efter",
+    "start": 0,
+    "end": 0.4
+   },
+   {
+    "text": "ni",
+    "start": 0.48,
+    "end": 0.56
+   },
+   {
+    "text": "dage",
+    "start": 0.64,
+    "end": 0.96
+   },
+   {
+    "text": "dukker",
+    "start": 1.04,
+    "end": 1.36
+   },
+   {
+    "text": "to",
+    "start": 1.48,
+    "end": 1.6
+   },
+   {
+    "text": "britiske",
+    "start": 1.68,
+    "end": 2.08
+   },
+   {
+    "text": "dykkere",
+    "start": 2.16,
+    "end": 2.56
+   },
+   {
+    "text": "op",
+    "start": 2.68,
+    "end": 2.8
+   },
+   {
+    "text": "af",
+    "start": 2.84,
+    "end": 2.88
+   },
+   {
+    "text": "det",
+    "start": 2.96,
+    "end": 3.04
+   },
+   {
+    "text": "mørke",
+    "start": 3.08,
+    "end": 3.36
+   },
+   {
+    "text": "vand.",
+    "start": 3.4,
+    "end": 4.16
+   },
+   {
+    "text": "Alle",
+    "start": 4.32,
+    "end": 4.48
+   },
+   {
+    "text": "tretten",
+    "start": 4.56,
+    "end": 4.88
+   },
+   {
+    "text": "lever.",
+    "start": 5.04,
+    "end": 5.76
+   }
+  ]
+ },
+ {
+  "file": "vo/s08.mp3",
+  "prompt": "Men hvordan får man børn, der ikke kan dykke, ud gennem kilometervis af oversvømmede gange?",
+  "dur": 5.52,
+  "words": [
+   {
+    "text": "Men",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "hvordan",
+    "start": 0.2,
+    "end": 0.48
+   },
+   {
+    "text": "får",
+    "start": 0.56,
+    "end": 0.64
+   },
+   {
+    "text": "man",
+    "start": 0.72,
+    "end": 0.88
+   },
+   {
+    "text": "børn,",
+    "start": 0.96,
+    "end": 1.28
+   },
+   {
+    "text": "der",
+    "start": 1.36,
+    "end": 1.44
+   },
+   {
+    "text": "ikke",
+    "start": 1.48,
+    "end": 1.6
+   },
+   {
+    "text": "kan",
+    "start": 1.68,
+    "end": 1.84
+   },
+   {
+    "text": "dykke,",
+    "start": 1.92,
+    "end": 2.4
+   },
+   {
+    "text": "ud",
+    "start": 2.48,
+    "end": 2.56
+   },
+   {
+    "text": "gennem",
+    "start": 2.64,
+    "end": 2.88
+   },
+   {
+    "text": "kilometervis",
+    "start": 2.96,
+    "end": 4
+   },
+   {
+    "text": "af",
+    "start": 4.08,
+    "end": 4.24
+   },
+   {
+    "text": "oversvømmede",
+    "start": 4.4,
+    "end": 4.88
+   },
+   {
+    "text": "gange?",
+    "start": 4.96,
+    "end": 5.6
+   }
+  ]
+ },
+ {
+  "file": "vo/s09.mp3",
+  "prompt": "Svaret var vildt. Drengene blev bedøvet og trukket ud af dykkerne. Én ad gangen.",
+  "dur": 6,
+  "words": [
+   {
+    "text": "Svaret",
+    "start": 0,
+    "end": 0.4
+   },
+   {
+    "text": "var",
+    "start": 0.48,
+    "end": 0.64
+   },
+   {
+    "text": "vildt.",
+    "start": 0.96,
+    "end": 1.92
+   },
+   {
+    "text": "Drengene",
+    "start": 2,
+    "end": 2.32
+   },
+   {
+    "text": "blev",
+    "start": 2.4,
+    "end": 2.56
+   },
+   {
+    "text": "bedøvet",
+    "start": 2.68,
+    "end": 3.12
+   },
+   {
+    "text": "og",
+    "start": 3.2,
+    "end": 3.36
+   },
+   {
+    "text": "trukket",
+    "start": 3.4,
+    "end": 3.76
+   },
+   {
+    "text": "ud",
+    "start": 3.84,
+    "end": 3.92
+   },
+   {
+    "text": "af",
+    "start": 4,
+    "end": 4.08
+   },
+   {
+    "text": "dykkerne.",
+    "start": 4.12,
+    "end": 4.96
+   },
+   {
+    "text": "Én",
+    "start": 5.04,
+    "end": 5.2
+   },
+   {
+    "text": "ad",
+    "start": 5.36,
+    "end": 5.44
+   },
+   {
+    "text": "gangen.",
+    "start": 5.56,
+    "end": 6.08
+   }
+  ]
+ },
+ {
+  "file": "vo/s10.mp3",
+  "prompt": "Det kostede et liv. Den tidligere marinedykker Saman Kunan døde, mens han bragte ilt ind til dem.",
+  "dur": 6.72,
+  "words": [
+   {
+    "text": "Det",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "kostede",
+    "start": 0.2,
+    "end": 0.72
+   },
+   {
+    "text": "et",
+    "start": 0.8,
+    "end": 0.88
+   },
+   {
+    "text": "liv.",
+    "start": 0.96,
+    "end": 1.76
+   },
+   {
+    "text": "Den",
+    "start": 1.84,
+    "end": 2
+   },
+   {
+    "text": "tidligere",
+    "start": 2.12,
+    "end": 2.48
+   },
+   {
+    "text": "marinedykker",
+    "start": 2.56,
+    "end": 3.28
+   },
+   {
+    "text": "Saman",
+    "start": 3.36,
+    "end": 3.68
+   },
+   {
+    "text": "Kunan",
+    "start": 3.76,
+    "end": 4.16
+   },
+   {
+    "text": "døde,",
+    "start": 4.4,
+    "end": 4.88
+   },
+   {
+    "text": "mens",
+    "start": 5,
+    "end": 5.12
+   },
+   {
+    "text": "han",
+    "start": 5.2,
+    "end": 5.28
+   },
+   {
+    "text": "bragte",
+    "start": 5.32,
+    "end": 5.68
+   },
+   {
+    "text": "ilt",
+    "start": 5.8,
+    "end": 5.92
+   },
+   {
+    "text": "ind",
+    "start": 6.04,
+    "end": 6.16
+   },
+   {
+    "text": "til",
+    "start": 6.24,
+    "end": 6.32
+   },
+   {
+    "text": "dem.",
+    "start": 6.4,
+    "end": 6.8
+   }
+  ]
+ },
+ {
+  "file": "vo/s11.mp3",
+  "prompt": "Men den tiende juli var alle tretten ude af bjerget. I live.",
+  "dur": 4.4,
+  "words": [
+   {
+    "text": "Men",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "den",
+    "start": 0.28,
+    "end": 0.4
+   },
+   {
+    "text": "tiende",
+    "start": 0.48,
+    "end": 0.72
+   },
+   {
+    "text": "juli",
+    "start": 0.88,
+    "end": 1.2
+   },
+   {
+    "text": "var",
+    "start": 1.28,
+    "end": 1.6
+   },
+   {
+    "text": "alle",
+    "start": 1.76,
+    "end": 1.92
+   },
+   {
+    "text": "tretten",
+    "start": 2,
+    "end": 2.32
+   },
+   {
+    "text": "ude",
+    "start": 2.48,
+    "end": 2.64
+   },
+   {
+    "text": "af",
+    "start": 2.68,
+    "end": 2.72
+   },
+   {
+    "text": "bjerget.",
+    "start": 2.76,
+    "end": 3.6
+   },
+   {
+    "text": "I",
+    "start": 3.64,
+    "end": 3.68
+   },
+   {
+    "text": "live.",
+    "start": 3.76,
+    "end": 4.48
+   }
+  ]
+ },
+ {
+  "file": "vo/s12.mp3",
+  "prompt": "Følg for flere vilde historier!",
+  "dur": 2.4,
+  "words": [
+   {
+    "text": "Følg",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "for",
+    "start": 0.44,
+    "end": 0.56
+   },
+   {
+    "text": "flere",
+    "start": 0.64,
+    "end": 0.96
+   },
+   {
+    "text": "vilde",
+    "start": 1.12,
+    "end": 1.44
+   },
+   {
+    "text": "historier!",
+    "start": 1.64,
+    "end": 2.4
+   }
+  ]
+ }
+]
