@@ -4,6 +4,11 @@ Brugeren laver en fast serie korte, animerede true-story-explainers på dansk (9
 via Buffer på TikTok, YouTube Shorts og Instagram Reels. "Lav næste video om X" betyder hele
 forløbet nedenfor. Svar brugeren på dansk.
 
+## 0. Strategi
+Læs `STRATEGI.md` og `IDEER.md` først. Kun short-form. Brand-sikkert (kup, flugter, svindel, mysterier, ingen gore og ingen
+nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–D. Hver video skal have unik grafik
+(YouTubes regel mod skabelon-indhold). Sidste replik bør loope tilbage til hooket.
+
 ## 1. Manuskript
 - Tjek fakta, inden du skriver (årstal, tal, navne). Brug kun det, der er godt dokumenteret.
 - 10–12 replikker, i alt 60–90 sek. Replik 1 er en hook (det mest overraskende først).
