@@ -12,7 +12,7 @@ Alle tal og datoer tjekkes igen ved produktion.
 |---|---|---|---|---|---|
 | ✅ 1 | El Chapos flugt fra Altiplano (2015) | A | Han slap ud gennem sit eget brusebad | Lavet: El Chapo-videoen | ✔ |
 | ✅ 2 | **Brøndby-røveriet (2008)**: Danmarks største røveri | A | En gummiged kørte gennem muren… og bag den lå 60 millioner | Lavet (`stories/broendby`) | ✔ DR, Wikipedia, TV 2 Kosmopol |
-| 3 | **Louvre-kuppet (2025)** | A/D | De stjal kronjuvelerne fra verdens mest besøgte museum… med en møbellift | Kæmpe historie, stadig aktuel; retssag kan give en ny nyhedsvinkel | ✔ dato, lift, anholdelser · ◻ værdi og antal genstande |
+| ✅ 3 | **Louvre-kuppet (2025)** – lavet 16.12.2026 | A/D | De stjal kronjuvelerne fra verdens mest besøgte museum… med en møbellift | Kæmpe historie, stadig aktuel; retssag kan give en ny nyhedsvinkel | ✔ alt tjekket (8 smykker, ca. 88 mio. €) |
 | 4 | **Stein Bagger / IT Factory (2008)** | B | Danmarks "Årets iværksætter" svindlede for næsten en milliard og forsvandt i Dubai | Dansk, absurd og godt fortalt | ✔ meldte sig i LA 6/12-2008, 7 års fængsel |
 | 5 | **Carlos Ghosns flugt (2019)** | A | En af verdens rigeste topchefer flygtede ud af Japan i en kasse til musikudstyr | Visuelt perfekt (kassen, privatflyet) | ◻ |
 | 6 | **Alcatraz (1962)** | A/D | De gravede sig ud med skeer og efterlod falske hoveder i sengene | Klassiker. **65-års dag 11. juni 2027** (gem til den dag) | ◻ |

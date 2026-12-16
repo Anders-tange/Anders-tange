@@ -1,0 +1,906 @@
+[
+ {
+  "file": "vo/s01.mp3",
+  "prompt": "Fire mænd stjal kronjuvelerne fra verdens mest besøgte museum… med en møbellift.",
+  "dur": 6,
+  "words": [
+   {
+    "text": "Fire",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "mænd",
+    "start": 0.4,
+    "end": 0.64
+   },
+   {
+    "text": "stjal",
+    "start": 0.72,
+    "end": 0.96
+   },
+   {
+    "text": "kronjuvelerne",
+    "start": 1.04,
+    "end": 1.84
+   },
+   {
+    "text": "fra",
+    "start": 1.92,
+    "end": 2
+   },
+   {
+    "text": "verdens",
+    "start": 2.08,
+    "end": 2.56
+   },
+   {
+    "text": "mest",
+    "start": 2.64,
+    "end": 2.96
+   },
+   {
+    "text": "besøgte",
+    "start": 3.04,
+    "end": 3.44
+   },
+   {
+    "text": "museum…",
+    "start": 3.52,
+    "end": 4.64
+   },
+   {
+    "text": "med",
+    "start": 4.72,
+    "end": 4.8
+   },
+   {
+    "text": "en",
+    "start": 4.88,
+    "end": 4.96
+   },
+   {
+    "text": "møbellift.",
+    "start": 5.04,
+    "end": 6.08
+   }
+  ]
+ },
+ {
+  "file": "vo/s02.mp3",
+  "prompt": "Søndag den nittende oktober 2025. Louvre i Paris har lige åbnet, og der er fyldt med turister.",
+  "dur": 7.68,
+  "words": [
+   {
+    "text": "Søndag",
+    "start": 0,
+    "end": 0.4
+   },
+   {
+    "text": "den",
+    "start": 0.48,
+    "end": 0.56
+   },
+   {
+    "text": "nittende",
+    "start": 0.64,
+    "end": 0.88
+   },
+   {
+    "text": "oktober",
+    "start": 0.96,
+    "end": 1.44
+   },
+   {
+    "text": "2025.",
+    "start": 1.68,
+    "end": 3.6
+   },
+   {
+    "text": "Louvre",
+    "start": 3.68,
+    "end": 4.08
+   },
+   {
+    "text": "i",
+    "start": 4.16,
+    "end": 4.24
+   },
+   {
+    "text": "Paris",
+    "start": 4.32,
+    "end": 4.72
+   },
+   {
+    "text": "har",
+    "start": 4.8,
+    "end": 4.88
+   },
+   {
+    "text": "lige",
+    "start": 4.96,
+    "end": 5.2
+   },
+   {
+    "text": "åbnet,",
+    "start": 5.28,
+    "end": 5.84
+   },
+   {
+    "text": "og",
+    "start": 5.88,
+    "end": 5.92
+   },
+   {
+    "text": "der",
+    "start": 6,
+    "end": 6.08
+   },
+   {
+    "text": "er",
+    "start": 6.2,
+    "end": 6.32
+   },
+   {
+    "text": "fyldt",
+    "start": 6.4,
+    "end": 6.72
+   },
+   {
+    "text": "med",
+    "start": 6.8,
+    "end": 6.88
+   },
+   {
+    "text": "turister.",
+    "start": 7,
+    "end": 7.76
+   }
+  ]
+ },
+ {
+  "file": "vo/s03.mp3",
+  "prompt": "Udenfor holder en lastbil med en lift. Den slags, man bruger, når man flytter.",
+  "dur": 4.56,
+  "words": [
+   {
+    "text": "Udenfor",
+    "start": 0,
+    "end": 0.48
+   },
+   {
+    "text": "holder",
+    "start": 0.56,
+    "end": 0.8
+   },
+   {
+    "text": "en",
+    "start": 0.88,
+    "end": 0.96
+   },
+   {
+    "text": "lastbil",
+    "start": 1.12,
+    "end": 1.44
+   },
+   {
+    "text": "med",
+    "start": 1.52,
+    "end": 1.6
+   },
+   {
+    "text": "en",
+    "start": 1.64,
+    "end": 1.68
+   },
+   {
+    "text": "lift.",
+    "start": 1.76,
+    "end": 2.56
+   },
+   {
+    "text": "Den",
+    "start": 2.64,
+    "end": 2.72
+   },
+   {
+    "text": "slags,",
+    "start": 2.8,
+    "end": 3.173
+   },
+   {
+    "text": "man",
+    "start": 3.227,
+    "end": 3.28
+   },
+   {
+    "text": "bruger,",
+    "start": 3.36,
+    "end": 3.64
+   },
+   {
+    "text": "når",
+    "start": 3.68,
+    "end": 3.76
+   },
+   {
+    "text": "man",
+    "start": 3.8,
+    "end": 3.84
+   },
+   {
+    "text": "flytter.",
+    "start": 4,
+    "end": 4.64
+   }
+  ]
+ },
+ {
+  "file": "vo/s04.mp3",
+  "prompt": "To mænd i gule veste kører op til et vindue på første sal. Ingen undrer sig.",
+  "dur": 5.12,
+  "words": [
+   {
+    "text": "To",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "mænd",
+    "start": 0.32,
+    "end": 0.56
+   },
+   {
+    "text": "i",
+    "start": 0.6,
+    "end": 0.64
+   },
+   {
+    "text": "gule",
+    "start": 0.72,
+    "end": 1.04
+   },
+   {
+    "text": "veste",
+    "start": 1.12,
+    "end": 1.44
+   },
+   {
+    "text": "kører",
+    "start": 1.6,
+    "end": 1.84
+   },
+   {
+    "text": "op",
+    "start": 1.92,
+    "end": 2
+   },
+   {
+    "text": "til",
+    "start": 2.04,
+    "end": 2.08
+   },
+   {
+    "text": "et",
+    "start": 2.16,
+    "end": 2.24
+   },
+   {
+    "text": "vindue",
+    "start": 2.28,
+    "end": 2.56
+   },
+   {
+    "text": "på",
+    "start": 2.6,
+    "end": 2.72
+   },
+   {
+    "text": "første",
+    "start": 2.8,
+    "end": 3.12
+   },
+   {
+    "text": "sal.",
+    "start": 3.2,
+    "end": 4
+   },
+   {
+    "text": "Ingen",
+    "start": 4.08,
+    "end": 4.32
+   },
+   {
+    "text": "undrer",
+    "start": 4.4,
+    "end": 4.64
+   },
+   {
+    "text": "sig.",
+    "start": 4.76,
+    "end": 5.2
+   }
+  ]
+ },
+ {
+  "file": "vo/s05.mp3",
+  "prompt": "Med en vinkelsliber skærer de ruden op og går direkte ind i Apollon-galleriet.",
+  "dur": 4.8,
+  "words": [
+   {
+    "text": "Med",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "en",
+    "start": 0.2,
+    "end": 0.24
+   },
+   {
+    "text": "vinkelsliber",
+    "start": 0.32,
+    "end": 1.04
+   },
+   {
+    "text": "skærer",
+    "start": 1.12,
+    "end": 1.44
+   },
+   {
+    "text": "de",
+    "start": 1.48,
+    "end": 1.52
+   },
+   {
+    "text": "ruden",
+    "start": 1.6,
+    "end": 1.92
+   },
+   {
+    "text": "op",
+    "start": 2.04,
+    "end": 2.16
+   },
+   {
+    "text": "og",
+    "start": 2.32,
+    "end": 2.4
+   },
+   {
+    "text": "går",
+    "start": 2.44,
+    "end": 2.64
+   },
+   {
+    "text": "direkte",
+    "start": 2.72,
+    "end": 3.28
+   },
+   {
+    "text": "ind",
+    "start": 3.4,
+    "end": 3.52
+   },
+   {
+    "text": "i",
+    "start": 3.56,
+    "end": 3.6
+   },
+   {
+    "text": "Apollon-galleriet.",
+    "start": 3.72,
+    "end": 4.88
+   }
+  ]
+ },
+ {
+  "file": "vo/s06.mp3",
+  "prompt": "Her ligger Frankrigs kronjuveler. De smadrer to montrer og tager otte smykker.",
+  "dur": 5.28,
+  "words": [
+   {
+    "text": "Her",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "ligger",
+    "start": 0.28,
+    "end": 0.56
+   },
+   {
+    "text": "Frankrigs",
+    "start": 0.72,
+    "end": 1.04
+   },
+   {
+    "text": "kronjuveler.",
+    "start": 1.12,
+    "end": 2.12
+   },
+   {
+    "text": "De",
+    "start": 2.32,
+    "end": 2.4
+   },
+   {
+    "text": "smadrer",
+    "start": 2.48,
+    "end": 2.88
+   },
+   {
+    "text": "to",
+    "start": 3,
+    "end": 3.12
+   },
+   {
+    "text": "montrer",
+    "start": 3.24,
+    "end": 3.6
+   },
+   {
+    "text": "og",
+    "start": 3.68,
+    "end": 3.84
+   },
+   {
+    "text": "tager",
+    "start": 3.88,
+    "end": 4.16
+   },
+   {
+    "text": "otte",
+    "start": 4.24,
+    "end": 4.48
+   },
+   {
+    "text": "smykker.",
+    "start": 4.56,
+    "end": 5.28
+   }
+  ]
+ },
+ {
+  "file": "vo/s07.mp3",
+  "prompt": "De er kun fire minutter inde i bygningen. Byttet er værd omkring otteogfirs millioner euro.",
+  "dur": 6,
+  "words": [
+   {
+    "text": "De",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "er",
+    "start": 0.2,
+    "end": 0.24
+   },
+   {
+    "text": "kun",
+    "start": 0.32,
+    "end": 0.48
+   },
+   {
+    "text": "fire",
+    "start": 0.64,
+    "end": 0.8
+   },
+   {
+    "text": "minutter",
+    "start": 0.96,
+    "end": 1.28
+   },
+   {
+    "text": "inde",
+    "start": 1.36,
+    "end": 1.52
+   },
+   {
+    "text": "i",
+    "start": 1.56,
+    "end": 1.6
+   },
+   {
+    "text": "bygningen.",
+    "start": 1.68,
+    "end": 2.64
+   },
+   {
+    "text": "Byttet",
+    "start": 2.72,
+    "end": 3.04
+   },
+   {
+    "text": "er",
+    "start": 3.08,
+    "end": 3.12
+   },
+   {
+    "text": "værd",
+    "start": 3.16,
+    "end": 3.36
+   },
+   {
+    "text": "omkring",
+    "start": 3.44,
+    "end": 3.76
+   },
+   {
+    "text": "otteogfirs",
+    "start": 4,
+    "end": 4.56
+   },
+   {
+    "text": "millioner",
+    "start": 4.72,
+    "end": 5.28
+   },
+   {
+    "text": "euro.",
+    "start": 5.44,
+    "end": 6.08
+   }
+  ]
+ },
+ {
+  "file": "vo/s08.mp3",
+  "prompt": "Nede på gaden venter to scootere. Efter syv minutter er de forsvundet i trafikken.",
+  "dur": 5.36,
+  "words": [
+   {
+    "text": "Nede",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "på",
+    "start": 0.28,
+    "end": 0.4
+   },
+   {
+    "text": "gaden",
+    "start": 0.44,
+    "end": 0.8
+   },
+   {
+    "text": "venter",
+    "start": 0.92,
+    "end": 1.2
+   },
+   {
+    "text": "to",
+    "start": 1.32,
+    "end": 1.44
+   },
+   {
+    "text": "scootere.",
+    "start": 1.52,
+    "end": 2.64
+   },
+   {
+    "text": "Efter",
+    "start": 2.68,
+    "end": 2.96
+   },
+   {
+    "text": "syv",
+    "start": 3.04,
+    "end": 3.2
+   },
+   {
+    "text": "minutter",
+    "start": 3.28,
+    "end": 3.68
+   },
+   {
+    "text": "er",
+    "start": 3.76,
+    "end": 3.84
+   },
+   {
+    "text": "de",
+    "start": 3.88,
+    "end": 3.92
+   },
+   {
+    "text": "forsvundet",
+    "start": 4,
+    "end": 4.48
+   },
+   {
+    "text": "i",
+    "start": 4.52,
+    "end": 4.56
+   },
+   {
+    "text": "trafikken.",
+    "start": 4.64,
+    "end": 5.44
+   }
+  ]
+ },
+ {
+  "file": "vo/s09.mp3",
+  "prompt": "Men på flugten taber de kejserindens krone. Med over tretten hundrede diamanter.",
+  "dur": 5.52,
+  "words": [
+   {
+    "text": "Men",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "på",
+    "start": 0.2,
+    "end": 0.32
+   },
+   {
+    "text": "flugten",
+    "start": 0.4,
+    "end": 0.88
+   },
+   {
+    "text": "taber",
+    "start": 0.96,
+    "end": 1.28
+   },
+   {
+    "text": "de",
+    "start": 1.36,
+    "end": 1.44
+   },
+   {
+    "text": "kejserindens",
+    "start": 1.52,
+    "end": 2.08
+   },
+   {
+    "text": "krone.",
+    "start": 2.16,
+    "end": 2.96
+   },
+   {
+    "text": "Med",
+    "start": 3.08,
+    "end": 3.2
+   },
+   {
+    "text": "over",
+    "start": 3.32,
+    "end": 3.44
+   },
+   {
+    "text": "tretten",
+    "start": 3.6,
+    "end": 4
+   },
+   {
+    "text": "hundrede",
+    "start": 4.24,
+    "end": 4.56
+   },
+   {
+    "text": "diamanter.",
+    "start": 4.72,
+    "end": 5.6
+   }
+  ]
+ },
+ {
+  "file": "vo/s10.mp3",
+  "prompt": "Ugen efter bliver de første anholdt. En af dem i lufthavnen, på vej ud af landet.",
+  "dur": 5.36,
+  "words": [
+   {
+    "text": "Ugen",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "efter",
+    "start": 0.4,
+    "end": 0.64
+   },
+   {
+    "text": "bliver",
+    "start": 0.72,
+    "end": 0.88
+   },
+   {
+    "text": "de",
+    "start": 0.96,
+    "end": 1.04
+   },
+   {
+    "text": "første",
+    "start": 1.12,
+    "end": 1.44
+   },
+   {
+    "text": "anholdt.",
+    "start": 1.52,
+    "end": 2.28
+   },
+   {
+    "text": "En",
+    "start": 2.56,
+    "end": 2.72
+   },
+   {
+    "text": "af",
+    "start": 2.76,
+    "end": 2.8
+   },
+   {
+    "text": "dem",
+    "start": 2.88,
+    "end": 3.04
+   },
+   {
+    "text": "i",
+    "start": 3.12,
+    "end": 3.2
+   },
+   {
+    "text": "lufthavnen,",
+    "start": 3.24,
+    "end": 4.08
+   },
+   {
+    "text": "på",
+    "start": 4.12,
+    "end": 4.2
+   },
+   {
+    "text": "vej",
+    "start": 4.24,
+    "end": 4.48
+   },
+   {
+    "text": "ud",
+    "start": 4.56,
+    "end": 4.64
+   },
+   {
+    "text": "af",
+    "start": 4.72,
+    "end": 4.8
+   },
+   {
+    "text": "landet.",
+    "start": 4.88,
+    "end": 5.44
+   }
+  ]
+ },
+ {
+  "file": "vo/s11.mp3",
+  "prompt": "Fire mistænkte venter på retssag. Men de otte smykker? De er stadig væk. Hvor tror du, de er?",
+  "dur": 6.88,
+  "words": [
+   {
+    "text": "Fire",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "mistænkte",
+    "start": 0.4,
+    "end": 0.96
+   },
+   {
+    "text": "venter",
+    "start": 1.08,
+    "end": 1.28
+   },
+   {
+    "text": "på",
+    "start": 1.32,
+    "end": 1.4
+   },
+   {
+    "text": "retssag.",
+    "start": 1.44,
+    "end": 2.56
+   },
+   {
+    "text": "Men",
+    "start": 2.64,
+    "end": 2.88
+   },
+   {
+    "text": "de",
+    "start": 3.04,
+    "end": 3.2
+   },
+   {
+    "text": "otte",
+    "start": 3.32,
+    "end": 3.44
+   },
+   {
+    "text": "smykker?",
+    "start": 3.52,
+    "end": 4.4
+   },
+   {
+    "text": "De",
+    "start": 4.48,
+    "end": 4.56
+   },
+   {
+    "text": "er",
+    "start": 4.6,
+    "end": 4.64
+   },
+   {
+    "text": "stadig",
+    "start": 4.76,
+    "end": 4.96
+   },
+   {
+    "text": "væk.",
+    "start": 5,
+    "end": 5.76
+   },
+   {
+    "text": "Hvor",
+    "start": 5.84,
+    "end": 6
+   },
+   {
+    "text": "tror",
+    "start": 6.08,
+    "end": 6.24
+   },
+   {
+    "text": "du,",
+    "start": 6.28,
+    "end": 6.36
+   },
+   {
+    "text": "de",
+    "start": 6.4,
+    "end": 6.48
+   },
+   {
+    "text": "er?",
+    "start": 6.56,
+    "end": 6.96
+   }
+  ]
+ },
+ {
+  "file": "vo/s12.mp3",
+  "prompt": "Følg for flere vilde historier!",
+  "dur": 2.4,
+  "words": [
+   {
+    "text": "Følg",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "for",
+    "start": 0.4,
+    "end": 0.56
+   },
+   {
+    "text": "flere",
+    "start": 0.64,
+    "end": 0.96
+   },
+   {
+    "text": "vilde",
+    "start": 1.12,
+    "end": 1.44
+   },
+   {
+    "text": "historier!",
+    "start": 1.64,
+    "end": 2.4
+   }
+  ]
+ }
+]
