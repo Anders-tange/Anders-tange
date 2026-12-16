@@ -14,7 +14,7 @@ sponsormarkedet. Kilder nederst. Tal markeret med ≈ er estimater fra branchefo
 | **Hvad skal vi lave?** | Brand-sikre true stories: **kup, flugter, svindel og mysterier**. Ikke mord og ofre. Det er det, sponsorer tør sætte deres navn på. |
 | **Hvad er vores fordel?** | Animeret, på dansk og faktatjekket. Der er få danske creators med animerede historier, og konkurrencen er langt mindre end på engelsk. |
 | **Største risiko** | YouTubes regel mod **"skabelon-indhold"** (juli 2026). Hver video skal være tydeligt unik, og der skal være et menneske bag. |
-| **Vigtigste beslutning** | **Indtal selv speaken** (eller lav en kloning af din egen stemme i ElevenLabs) i stedet for en generisk AI-stemme. Se afsnit 4. |
+| **Stemme (besluttet)** | **AI-stemme** (ElevenLabs "Jonas"), den samme i alle videoer. Risikoen for YouTubes regel håndteres med unik grafik, research og AI-mærkning. Se afsnit 4. |
 | **Rytme** | Start med 3 om ugen, og øg til **1 om dagen**, når formatet virker. Det er volumen, der vinder på short-form. |
 
 ---
@@ -97,8 +97,9 @@ AI-*hjælp* er ok, men masseproduktion uden menneskelig indsats er ikke.
 
 Vores system *er* bygget på en motor, så vi skal aktivt vise, at der er et menneske bag:
 
-1. **Din stemme.** Indtal selv speaken (det gratis og mest autentiske), eller lav en *kloning af din egen
-   stemme* i ElevenLabs. Det fjerner risikoen for "AI-persona" og gør kanalen personlig.
+1. **AI-stemmen er besluttet.** Vi bruger ét fast fortællerforløb, men den kreative indsats skal være tydelig:
+   original research, egne formuleringer og ingen "persona", der udgiver sig for at være et menneske. Hold øje
+   med advarsler i YouTube Studio. Kommer der en, er plan B en kloning af din egen stemme.
 2. **Unikke tegninger i hver video.** Ingen genbrugte scener. Rekvisitterne i motoren må gerne genbruges,
    men kompositionen skal være ny hver gang.
 3. **Fire formater på skift** (afsnit 5), så kanalen ikke ser ens ud fra video til video.
@@ -132,7 +133,7 @@ Se den prioriterede liste over videoer i **[IDEER.md](IDEER.md)**.
 
 ### Fase 0 – Opstart (resten af december)
 - [ ] Sæt Buffer og de 3 konti op (se README).
-- [ ] **Beslut stemmen:** din egen stemme (anbefalet) eller en kloning af den.
+- [x] Stemme: AI (ElevenLabs "Jonas").
 - [ ] Post El Chapo-videoen som test.
 - [ ] Byg en **buffer på 6 videoer** (top 6 i IDEER.md), før den faste rytme starter.
 
