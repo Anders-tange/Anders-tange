@@ -5,7 +5,7 @@ via Buffer på TikTok, YouTube Shorts og Instagram Reels. "Lav næste video om X
 forløbet nedenfor. Svar brugeren på dansk.
 
 ## 0. Strategi
-Læs `STRATEGI.md` og `IDEER.md` først. Kun short-form. Brand-sikkert (kup, flugter, svindel, mysterier, ingen gore og ingen
+Læs `STRATEGI.md`, `IDEER.md`, `EKSPERIMENTER.md` og `data/RAPPORT.md` først. Vælg emne og indstillinger efter testplanen og beslutningsreglerne. Kun short-form. Brand-sikkert (kup, flugter, svindel, mysterier, ingen gore og ingen
 nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–E (E = overlevelse). Hver video skal have unik grafik
 (YouTubes regel mod skabelon-indhold). Sidste replik bør loope tilbage til hooket.
 
@@ -40,3 +40,11 @@ nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–E (E = ov
 - Tjek frames fra den færdige mp4, commit, push til den udviklingsbranch, sessionen har fået tildelt,
   og send mp4 (og evt. POSTING.md) til brugeren med SendUserFile.
 - Opdatér `IDEER.md` (markér emnet som lavet).
+
+## 5. Mål og lær
+- Registrér hver ny video i `data/videos.json` med de knapper, den tester (`vars`), og et `match`-ord fra opslagsteksten.
+- Tempo: `window.VO_SPEED=1.15;` øverst i `story.js` gør speak, undertekster og animation hurtigere.
+- Når brugerens Mac er tilsluttet: læs nye filer i `~/Desktop/vilde-historier/stats/` (Read med `_host`), kopiér dem til
+  `data/raw/`, og kør `python3 tools/stats.py ingest tiktok data/raw/*.jsonl` og derefter `report`.
+- Skærmbilleder fra TikTok Studio → `python3 tools/stats.py manual <slug> tiktok views likes comments shares gns_sek pct_hele`.
+- Skriv hver beslutning i loggen nederst i `EKSPERIMENTER.md`.

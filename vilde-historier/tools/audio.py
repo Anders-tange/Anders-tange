@@ -278,7 +278,7 @@ voice = np.zeros(N)
 for sc in cue['scenes']:
     if not sc.get('vo'):
         continue
-    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(STORY, sc['vo']), '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(STORY, sc['vo']), '-af', 'atempo=%g' % cue.get('vo_speed', 1), '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
                          capture_output=True, check=True).stdout
     v = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
     v = hp(v, 80)

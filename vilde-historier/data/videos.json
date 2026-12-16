@@ -1,0 +1,67 @@
+{
+  "_doc": "Register over videoer. 'vars' er de knapper, vi tester. 'match' er et ord fra opslagsteksten, så tal fra platformene kan kobles på. 'postet' = dato (ÅÅÅÅ-MM-DD) eller null.",
+  "konti": {
+    "tiktok": "vildehistorier",
+    "youtube": null,
+    "instagram": null
+  },
+  "videoer": [
+    {
+      "slug": "el-chapo",
+      "match": "chapo",
+      "vars": {
+        "format": "A",
+        "emne": "flugt",
+        "hook": "absurd-detalje",
+        "cta": "følg",
+        "laengde_s": 85.6,
+        "ord_pr_min": 134,
+        "vo_speed": 1.0,
+        "musik": "trap-140"
+      },
+      "postet": {
+        "tiktok": "2026-12-16",
+        "youtube": null,
+        "instagram": null
+      }
+    },
+    {
+      "slug": "broendby",
+      "match": "gummiged",
+      "vars": {
+        "format": "A",
+        "emne": "kup-dk",
+        "hook": "absurd-detalje",
+        "cta": "kommentar-spørgsmål",
+        "laengde_s": 77.0,
+        "ord_pr_min": 138,
+        "vo_speed": 1.0,
+        "musik": "trap-140"
+      },
+      "postet": {
+        "tiktok": null,
+        "youtube": null,
+        "instagram": null
+      }
+    },
+    {
+      "slug": "louvre",
+      "match": "louvre",
+      "vars": {
+        "format": "A",
+        "emne": "kup",
+        "hook": "absurd-detalje",
+        "cta": "kommentar-spørgsmål",
+        "laengde_s": 70.0,
+        "ord_pr_min": 151,
+        "vo_speed": 1.0,
+        "musik": "trap-140"
+      },
+      "postet": {
+        "tiktok": null,
+        "youtube": null,
+        "instagram": null
+      }
+    }
+  ]
+}

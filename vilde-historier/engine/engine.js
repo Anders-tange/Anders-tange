@@ -241,10 +241,10 @@ function buildTimeline(){
   let t0=0;TL=[];
   SCENES.forEach((S,si)=>{
     const toks=tokenize(S.cap);let t=0.22,d;
-    const vo=window.VO&&window.VO[si];
+    const vo=window.VO&&window.VO[si];const sp=window.VO_SPEED||1;
     if(vo){const ws=vo.words;
-      toks.forEach((k,i)=>{const w=ws[Math.min(i,ws.length-1)];k.start=VO_OFF+(i<ws.length?w.start:w.end+0.15);k.end=VO_OFF+(i<ws.length?w.end:w.end+0.5);});
-      d=Math.max(VO_OFF+vo.dur+(si===0?0.12:0.3),si===SCENES.length-1?3.0:0);
+      toks.forEach((k,i)=>{const w=ws[Math.min(i,ws.length-1)];k.start=VO_OFF+(i<ws.length?w.start:w.end+0.15)/sp;k.end=VO_OFF+(i<ws.length?w.end:w.end+0.5)/sp;});
+      d=Math.max(VO_OFF+vo.dur/sp+(si===0?0.12:0.3/sp),si===SCENES.length-1?3.0:0);
     } else {
     for(const k of toks){const letters=k.text.replace(/[^\p{L}\p{N}]/gu,'').length;
       k.start=t;const dur=clamp(0.15+0.037*letters,0.22,0.55);k.end=t+dur;t=k.end+k.pause;}
@@ -272,7 +272,7 @@ function soundEvents(){
       ev.push({t:sc.start+lt,type,dur:dur===99?(sc.dur-lt):dur||0});}
     sc.toks.forEach(k=>{if(k.emph)ev.push({t:sc.start+k.start,type:'blip'});});
   });
-  return {total:TOTAL,vo_off:VO_OFF,events:ev.sort((a,b)=>a.t-b.t),scenes:TL.map((s,i)=>({start:s.start,dur:s.dur,vo:window.VO?window.VO[i].file:null}))};
+  return {total:TOTAL,vo_off:VO_OFF,vo_speed:window.VO_SPEED||1,events:ev.sort((a,b)=>a.t-b.t),scenes:TL.map((s,i)=>({start:s.start,dur:s.dur,vo:window.VO?window.VO[i].file:null}))};
 }
 
 // ---------- global layers ----------
