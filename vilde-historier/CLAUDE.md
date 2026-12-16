@@ -6,7 +6,7 @@ forløbet nedenfor. Svar brugeren på dansk.
 
 ## 0. Strategi
 Læs `STRATEGI.md` og `IDEER.md` først. Kun short-form. Brand-sikkert (kup, flugter, svindel, mysterier, ingen gore og ingen
-nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–D. Hver video skal have unik grafik
+nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–E (E = overlevelse). Hver video skal have unik grafik
 (YouTubes regel mod skabelon-indhold). Sidste replik bør loope tilbage til hooket.
 
 ## 1. Manuskript
@@ -22,6 +22,7 @@ nylige ofre). Slut altid med konsekvensen. Skift mellem formaterne A–D. Hver v
   Højst ~5 parallelt, ellers kommer der "busy"-fejl. En fejl koster intet, men prøv ikke igen i samme tur.
 - `elevenlabsusercontent.com` er blokeret i containeren. Hent mp3 via **`fallback_download_url`**
   (storage.googleapis.com) til `stories/<slug>/vo/sNN.mp3`.
+- Hent alt med `python3 tools/vo_fetch.py stories/<slug> <gemt status.json> <session_id…>` (scene-rækkefølge).
 - Ordtider ligger i `media[].words` i status-svaret. Gem som `vo/vo.json`:
   `[{"file":"vo/s01.mp3","prompt":"...","dur":5.28,"words":[{"text","start","end"}]}]`
   (fjern ord, der kun er "–"), og skriv `vo/vo.js` = `window.VO=<json>;`.

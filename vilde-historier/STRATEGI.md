@@ -102,21 +102,22 @@ Vores system *er* bygget på en motor, så vi skal aktivt vise, at der er et men
    med advarsler i YouTube Studio. Kommer der en, er plan B en kloning af din egen stemme.
 2. **Unikke tegninger i hver video.** Ingen genbrugte scener. Rekvisitterne i motoren må gerne genbruges,
    men kompositionen skal være ny hver gang.
-3. **Fire formater på skift** (afsnit 5), så kanalen ikke ser ens ud fra video til video.
+3. **Fem formater på skift** (afsnit 5), så kanalen ikke ser ens ud fra video til video.
 4. **Synlig research:** kilder i beskrivelsen og en fastgjort kommentar med "Fakta + kilder".
 5. **Svar på kommentarer** med videoer ("Du spurgte om…"). Det tæller som menneskelig kreativ indsats.
 6. **Sæt AI-mærket**, hvor platformen beder om det (TikTok). Mærkede videoer bliver ikke straffet.
 
 ---
 
-## 5. Indholdet: fire formater på skift
+## 5. Indholdet: fem formater på skift
 
 | Format | Hvad | Hook-skabelon | Andel |
 |---|---|---|---|
-| **A. Sådan gjorde de** | Kup og flugter forklaret trin for trin (El Chapo-formatet) | "Han/de [umulig ting]… med/gennem [overraskende ting]" | 40 % |
-| **B. Svindleren** | Danske og internationale svindelsager. Penge og løgne | "Hun stjal [beløb] fra [uventet sted], og ingen opdagede det i [tid]" | 25 % |
-| **C. Uopklaret** | Mysterier uden svar. Giver mange kommentarer ("Hvad tror DU?") | "[Ting] forsvandt for [år] siden. Ingen ved stadig hvordan" | 20 % |
-| **D. Nyhed forklaret** | Aktuel sag forklaret inden for 48 timer, eller årsdag ("I dag for 65 år siden…") | "[Det der lige er sket] er vildere, end du tror" | 15 % |
+| **A. Sådan gjorde de** | Kup og flugter forklaret trin for trin (El Chapo-formatet) | "Han/de [umulig ting]… med/gennem [overraskende ting]" | 30 % |
+| **B. Svindleren** | Danske og internationale svindelsager. Penge og løgne | "Hun stjal [beløb] fra [uventet sted], og ingen opdagede det i [tid]" | 20 % |
+| **C. Uopklaret** | Mysterier uden svar. Giver mange kommentarer ("Hvad tror DU?") | "[Ting] forsvandt for [år] siden. Ingen ved stadig hvordan" | 15 % |
+| **D. Nyhed forklaret** | Aktuel sag forklaret inden for 48 timer, eller årsdag ("I dag for 65 år siden…") | "[Det der lige er sket] er vildere, end du tror" | 10 % |
+| **E. Overlevelse** | Mennesker mod naturen: nedstyrtninger, skibbrud, huler, ørkener. Meget brand-sikkert og universelt spændende | "Han drev rundt på havet i [X] dage… og overlevede" | 25 % |
 
 **Faste regler for indholdet**
 - Brand-sikkert: ingen grafiske detaljer og ingen nylige sager med ofre, der stadig lever.
