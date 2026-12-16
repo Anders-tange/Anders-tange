@@ -271,8 +271,24 @@ for e in cue['events']:
     elif ty == 'tap':
         add(sfx, blip(), at, 0.6); add(sfx, metal(1500), at + 0.1, 0.3)
 
-# riser into the big "forsvinder" moment is handled by zoom/impact; small music drop under siren scene
-mix = 0.55 * music + 0.75 * sfx
+# ---------------- voiceover (ElevenLabs clips, one per scene) ----------------
+import subprocess
+voice = np.zeros(N)
+for sc in cue['scenes']:
+    if not sc.get('vo'):
+        continue
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', sc['vo'], '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    v = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
+    v = hp(v, 80)
+    add(voice, v / max(1e-9, np.max(np.abs(v))) * 0.9, sc['start'] + cue.get('vo_off', 0.12))
+has_voice = np.any(voice)
+if has_voice:
+    env = lp(np.abs(voice), 6, order=1)
+    env = np.clip(env / (np.percentile(env[env > 1e-3], 60) + 1e-9), 0, 1)
+    music *= 1 - 0.6 * env          # duck music under the voice
+    sfx *= 1 - 0.35 * env           # and soften effects a bit
+mix = (0.5 * music + 0.6 * sfx + 1.0 * voice) if has_voice else (0.55 * music + 0.75 * sfx)
 mix = np.tanh(mix * 1.3) / np.tanh(1.3)
 mix /= max(1e-9, np.max(np.abs(mix))) / 0.95
 st = np.stack([mix, mix], axis=1)
