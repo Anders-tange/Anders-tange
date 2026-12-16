@@ -543,6 +543,7 @@ button, input, select { font: inherit; color: inherit; }
   .stripbar { font-size: 19px; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
   .stripbar > span:first-child, .missions .w { display: none; }
   .stripbar .meter { flex: 1 1 40px; min-width: 30px; }
+  .stripbar .pc { display: none; }
   .missions .mh { flex-wrap: nowrap; white-space: nowrap; }
 
   .left { display: none; position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--case); border-bottom: 0;
@@ -583,3 +584,31 @@ button, input, select { font: inherit; color: inherit; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .shot.scanning::after { display: none; }
 }
+
+/* groups: one tile holds several kinds; the viewer shows them all as photos and silhouettes */
+.tile.group .art { margin: 0 5px 5px 0; box-shadow: 3px 3px 0 0 var(--tile), 5px 5px 0 0 #c9c7bd; overflow: visible; }
+.tile.group .art > img, .tile.group .art > .sil { border-radius: 7px; }
+.tile.group .art > img { position: absolute; inset: 0; }
+.tile.group.caught .art { box-shadow: 3px 3px 0 0 var(--tile), 5px 5px 0 0 var(--rc, #c9c7bd); }
+.tile .gcount { position: absolute; left: 3px; bottom: 3px; z-index: 2; font-family: var(--font-lcd); font-size: 14px; line-height: 1; background: rgb(10 14 18 / .72); color: #fff; padding: 1px 4px; border-radius: 4px; }
+.tile.group.complete .gcount { background: #b37d00; }
+.tile.group.complete .no::after { content: " ★"; color: #b37d00; }
+.gstrip { display: grid; gap: 6px; background: var(--lcd-2); border-radius: 8px; padding: 8px; min-width: 0; }
+.gstrip .meter { height: 6px; background: rgb(0 0 0 / .12); } .gstrip .meter i { background: var(--lcd-ink); }
+.gstrip.complete { box-shadow: inset 0 0 0 2px #b37d00; } .gstrip.complete .meter i { background: #b37d00; }
+.gs-head { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-lcd); font-size: 19px; line-height: 1; }
+.gs-head span { color: var(--lcd-dim); white-space: nowrap; }
+.gs-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: thin; }
+.gs-chip { flex: 0 0 64px; display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--lcd-ink); }
+.gs-pic { position: relative; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--lcd); box-shadow: inset 0 0 0 2px var(--lcd-dim); }
+.gs-chip.got .gs-pic { box-shadow: inset 0 0 0 2px var(--lcd-ink); }
+.gs-chip.legend .gs-pic { box-shadow: inset 0 0 0 2px #d99a00; }
+.gs-chip[aria-current="true"] .gs-pic { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.gs-pic img { width: 100%; height: 100%; object-fit: cover; }
+.gs-pic .sil { font-size: 28px; }
+.gs-pic i { position: absolute; right: 2px; top: 2px; font-style: normal; font-family: var(--font-lcd); font-size: 14px; line-height: 16px; width: 16px; border-radius: 50%; background: var(--danger); color: #fff; text-align: center; }
+.gs-pic b { position: absolute; right: 0; bottom: 0; font-size: 13px; font-family: var(--font-emoji); }
+.gs-nm { font-size: 11px; line-height: 1.15; text-align: center; max-width: 64px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gs-chip:not(.got) .gs-nm { color: var(--lcd-dim); }
+.group-won { margin: 0; font-family: var(--font-lcd); font-size: 21px; color: var(--case); }
+.tile.group .art .unsure, .tile.group .art .shn { z-index: 2; }

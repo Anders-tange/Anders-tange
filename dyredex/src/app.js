@@ -298,6 +298,112 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     DK_LEGENDS.set(key, hint);
     if (!BASE_CATALOG.some(e => e.key === key)) BASE_CATALOG.push({ no: BASE_CATALOG.length + 1, key, name, latin, cat: CODE[c] || "andet", emoji, region: "dk" });
   }
+  // Groups: what you would call the animal in everyday speech (Makak, Kakerlak, Tiger). One dex tile holds the group's species,
+  // subspecies or races, so a find you are only sure of to the group still unlocks it, and the other kinds show as silhouettes inside.
+  // name | latin of the group | code | emoji | other latin names that belong to it (genera, families) | members: catalogue latin, or name=latin=region for new ones
+  const GROUPS_RAW = `Orangutang|Pongo|m|🦧|Pongo|Pongo pygmaeus;Pongo abelii;Pongo tapanuliensis
+Gorilla|Gorilla|m|🦍|Gorilla|Gorilla gorilla;Gorilla beringei
+Chimpanse|Pan|m|🐒|Pan|Pan troglodytes;Bonobo=Pan paniscus=af
+Makak|Macaca|m|🐒|Macaca|Macaca fuscata;Rhesusabe=Macaca mulatta=as;Langhalet makak=Macaca fascicularis=as;Sydlig pigehalet makak=Macaca nemestrina=as;Berberabe=Macaca sylvanus=af;Sort topmakak=Macaca nigra=as
+Gibbon|Hylobatidae|m|🐒|Hylobates,Symphalangus,Nomascus,Hoolock|Hylobates lar;Siamang=Symphalangus syndactylus=as;Sølvgibbon=Hylobates moloch=as
+Bavian|Papio|m|🐒|Papio|Papio anubis;Kappebavian=Papio hamadryas=af
+Lemur|Lemuriformes|m|🐒|Lemur,Indri,Daubentonia,Varecia,Eulemur,Propithecus,Lemuridae|Lemur catta;Indri indri;Daubentonia madagascariensis;Rød vari=Varecia rubra=af
+Elefant|Elephantidae|m|🐘|Loxodonta,Elephas,Elephantidae|Loxodonta africana;Elephas maximus;Afrikansk skovelefant=Loxodonta cyclotis=af
+Næsehorn|Rhinocerotidae|m|🦏|Diceros,Ceratotherium,Rhinoceros,Dicerorhinus,Rhinocerotidae|Diceros bicornis;Ceratotherium simum;Rhinoceros unicornis;Rhinoceros sondaicus;Sumatra-næsehorn=Dicerorhinus sumatrensis=as
+Flodhest|Hippopotamidae|m|🦛|Hippopotamus,Choeropsis|Hippopotamus amphibius;Dværgflodhest=Choeropsis liberiensis=af
+Zebra|Hippotigris|m|🦓||Equus quagga;Grevyzebra=Equus grevyi=af;Bjergzebra=Equus zebra=af
+Tapir|Tapirus|m|🐖|Tapirus|Tapirus indicus;Lavlandstapir=Tapirus terrestris=sa
+Kamel|Camelus|m|🐪|Camelus|Camelus dromedarius;Camelus bactrianus
+Lama|Lamini|m|🦙|Lama,Vicugna|Lama glama;Vicugna pacos;Guanako=Lama guanicoe=sa;Vikunja=Vicugna vicugna=sa
+Bison|Bison|m|🦬|Bison|Bison bonasus;Bison bison
+Svin|Suidae|m|🐗|Sus,Phacochoerus,Babyrousa,Potamochoerus,Suidae|Sus scrofa;Phacochoerus africanus;Babirusa=Babyrousa celebensis=as
+Tiger|Panthera tigris|m|🐅|Panthera tigris|Panthera tigris;Panthera tigris sumatrae;Bengalsk tiger=Panthera tigris tigris=as;Amurtiger=Panthera tigris altaica=as
+Leopard|Panthera pardus|m|🐆|Panthera pardus|Panthera pardus;Panthera pardus orientalis;Javaleopard=Panthera pardus melas=as;Indisk leopard=Panthera pardus fusca=as
+Los|Lynx|m|🐈|Lynx|Lynx lynx;Lynx pardinus;Rødlos=Lynx rufus=na;Canadisk los=Lynx canadensis=na
+Bjørn|Ursidae|m|🐻|Ursus,Helarctos,Tremarctos,Melursus|Ursus arctos;Ursus americanus;Helarctos malayanus;Ursus maritimus;Brillebjørn=Tremarctos ornatus=sa;Læbebjørn=Melursus ursinus=as
+Ræv|Vulpes|m|🦊|Vulpes|Vulpes vulpes;Vulpes lagopus;Ørkenræv=Vulpes zerda=af
+Ulv|Canis (ulve)|m|🐺||Canis lupus;Canis simensis;Canis latrans
+Bæver|Castor|m|🦫|Castor|Castor fiber;Castor canadensis
+Egern|Sciurus|m|🐿️|Sciurus|Sciurus vulgaris;Gråt egern=Sciurus carolinensis=na
+Hare|Lepus|m|🐇|Lepus|Lepus europaeus;Sneskohare=Lepus americanus=na
+Kænguru|Macropus|m|🦘|Macropus,Osphranter|Osphranter rufus;Macropus giganteus;Vestlig grå kænguru=Macropus fuliginosus=au
+Dovendyr|Folivora|m|🦥|Bradypus,Choloepus|Bradypus variegatus;Hoffmanns tofingrede dovendyr=Choloepus hoffmanni=sa
+Flagermus|Chiroptera|m|🦇|Chiroptera,Pipistrellus,Pteropus,Nyctalus,Myotis,Rousettus,Cynopterus|Pipistrellus pygmaeus;Brunflagermus=Nyctalus noctula=dk;Stor flyvende hund=Pteropus vampyrus=as
+Sæl|Phocidae|m|🦭|Phoca,Halichoerus,Monachus,Pusa,Phocidae|Phoca vitulina;Halichoerus grypus;Monachus monachus;Ringsæl=Pusa hispida=hav
+Hval|Cetacea|m|🐋|Megaptera,Balaenoptera,Eubalaena,Physeter,Monodon,Delphinapterus|Megaptera novaeangliae;Balaenoptera musculus;Eubalaena australis;Monodon monoceros;Kaskelot=Physeter macrocephalus=hav;Hvidhval=Delphinapterus leucas=hav
+Delfin|Delphinidae|m|🐬|Tursiops,Orcinus,Delphinus,Stenella,Delphinidae|Tursiops truncatus;Orcinus orca;Almindelig delfin=Delphinus delphis=hav;Spinnerdelfin=Stenella longirostris=hav
+Marsvin|Phocoena|m|🐬|Phocoena|Phocoena phocoena;Phocoena sinus
+Ørn|Accipitridae|b|🦅|Haliaeetus,Aquila,Pithecophaga,Harpia,Spilornis,Nisaetus|Haliaeetus albicilla;Aquila chrysaetos;Haliaeetus leucocephalus;Pithecophaga jefferyi;Harpia harpyja;Hvidbrystet havørn=Haliaeetus leucogaster=as
+Kondor|Cathartidae|b|🦅|Vultur,Gymnogyps|Vultur gryphus;Gymnogyps californianus
+Ugle|Strigiformes|b|🦉|Strix,Bubo,Tyto,Athene,Asio,Otus,Strigidae,Tytonidae|Strix aluco;Sneugle=Bubo scandiacus=hav;Slørugle=Tyto alba=dk;Stor hornugle=Bubo bubo=eu
+Pingvin|Spheniscidae|b|🐧|Aptenodytes,Spheniscus,Pygoscelis,Eudyptula,Eudyptes,Spheniscidae|Aptenodytes forsteri;Aptenodytes patagonicus;Spheniscus humboldti;Æselpingvin=Pygoscelis papua=hav;Brillepingvin=Spheniscus demersus=af;Dværgpingvin=Eudyptula minor=au
+Ara|Arini|b|🦜|Ara,Anodorhynchus,Cyanopsitta|Anodorhynchus hyacinthinus;Ara ararauna;Cyanopsitta spixii;Rød ara=Ara macao=sa;Grønvinget ara=Ara chloropterus=sa
+Svane|Cygnus|b|🦢|Cygnus|Cygnus olor;Cygnus atratus;Sangsvane=Cygnus cygnus=dk
+And|Anatinae|b|🦆|Anas,Aix|Anas platyrhynchos;Aix galericulata;Krikand=Anas crecca=dk
+Flamingo|Phoenicopteridae|b|🦩|Phoenicopterus,Phoeniconaias,Phoenicoparrus|Phoenicopterus roseus;Chileflamingo=Phoenicopterus chilensis=sa;Lille flamingo=Phoeniconaias minor=af
+Stork|Ciconiidae|b|🦩|Ciconia,Leptoptilos,Mycteria|Ciconia ciconia;Leptoptilos crumenifer;Sort stork=Ciconia nigra=eu
+Hejre|Ardeidae|b|🦩|Ardea,Ardeola,Egretta,Bubulcus,Ardeidae|Ardea cinerea;Javadam-hejre=Ardeola speciosa=as;Sølvhejre=Ardea alba=eu;Kohejre=Bubulcus ibis=af
+Due|Columbidae|b|🕊️|Columba,Geopelia,Streptopelia,Spilopelia,Treron,Columbidae|Klippedue=Columba livia=eu;Zebradue=Geopelia striata=as;Ringdue=Columba palumbus=dk;Tyrkerdue=Streptopelia decaocto=dk
+Måge|Laridae|b|🕊️|Larus,Chroicocephalus,Laridae|Larus argentatus;Hættemåge=Chroicocephalus ridibundus=dk;Svartbag=Larus marinus=dk
+Majna|Acridotheres|b|🐦|Acridotheres|Javamajna=Acridotheres javanicus=as;Indisk majna=Acridotheres tristis=as
+Krokodille|Crocodylus|r|🐊|Crocodylus|Crocodylus niloticus;Crocodylus porosus;Siamkrokodille=Crocodylus siamensis=as
+Skildpadde|Testudines|r|🐢|Testudo,Centrochelys,Stigmochelys,Chelonoidis,Chelonia,Aldabrachelys,Eretmochelys,Caretta,Testudinidae,Cheloniidae|Testudo hermanni;Centrochelys sulcata;Stigmochelys pardalis;Chelonoidis niger;Chelonia mydas;Karetteskildpadde=Eretmochelys imbricata=hav
+Gekko|Gekkota|r|🦎|Tarentola,Hemidactylus,Gekko,Eublepharis,Phelsuma,Cyrtodactylus,Gekkonidae|Tarentola mauritanica;Almindelig husgekko=Hemidactylus frenatus=as;Smiths grønøjede gekko=Gekko smithii=as;Tokeh=Gekko gecko=as;Leopardgekko=Eublepharis macularius=as;Madagaskar-daggekko=Phelsuma grandis=af
+Varan|Varanus|r|🦎|Varanus|Varanus komodoensis;Bindevaran=Varanus salvator=as
+Mamba|Dendroaspis|r|🐍|Dendroaspis|Dendroaspis polylepis;Grøn mamba=Dendroaspis angusticeps=af
+Kobra|Elapidae|r|🐍|Naja,Ophiophagus|Ophiophagus hannah;Brillekobra=Naja naja=as
+Haj|Selachimorpha|f|🦈|Carcharodon,Rhincodon,Sphyrna,Galeocerdo,Triaenodon,Carcharhinus|Carcharodon carcharias;Rhincodon typus;Hammerhaj=Sphyrna mokarran=hav;Tigerhaj=Galeocerdo cuvier=hav;Hvidspidset revhaj=Triaenodon obesus=hav
+Rokke|Batoidea|f|🐟|Mobula,Taeniura,Manta,Aetobatus,Myliobatiformes|Revmanta=Mobula alfredi=hav;Kæmpemanta=Mobula birostris=hav;Blåplettet pilrokke=Taeniura lymma=hav
+Klovnfisk|Amphiprion|f|🐠|Amphiprion|Amphiprion ocellaris;Ægte klovnfisk=Amphiprion percula=hav
+Blæksprutte|Cephalopoda|l|🐙|Octopus,Architeuthis,Sepia,Loligo,Hapalochlaena|Octopus vulgaris;Architeuthis dux;Almindelig sepia=Sepia officinalis=hav;Blåringet blæksprutte=Hapalochlaena lunulata=hav
+Skorpion|Scorpiones|s|🦂|Scorpiones,Euscorpius,Androctonus,Pandinus,Heterometrus,Hadrurus,Lychas,Buthidae,Scorpionidae|Euscorpius flavicaudis;Androctonus australis;Pandinus imperator;Heterometrus spinifer;Hadrurus arizonensis;Slank husskorpion=Lychas mucronatus=as
+Enkeedderkop|Latrodectus|s|🕷️|Latrodectus|Latrodectus mactans;Latrodectus hasselti
+Tarantel|Theraphosidae|s|🕷️|Grammostola,Brachypelma,Theraphosa,Theraphosidae|Grammostola rosea;Mexicansk rødknæ-tarantel=Brachypelma hamorii=na;Goliat-fugleedderkop=Theraphosa blondi=sa
+Kakerlak|Blattodea|i|🪳|Blattodea,Periplaneta,Blattella,Blatta,Supella,Gromphadorhina,Blattidae,Ectobiidae,Blaberidae|Amerikansk kakerlak=Periplaneta americana=af;Brunbåndet kakerlak=Supella longipalpa=af;Tysk kakerlak=Blattella germanica=as;Orientalsk kakerlak=Blatta orientalis=af;Madagaskar-hvæsekakerlak=Gromphadorhina portentosa=af
+Myre|Formicidae|i|🐜|Formicidae,Camponotus,Formica,Lasius,Atta,Oecophylla,Solenopsis|Kæmpemyre=Camponotus gigas=as;Rød skovmyre=Formica rufa=dk;Sort havemyre=Lasius niger=dk;Bladskærermyre=Atta cephalotes=sa;Vævermyre=Oecophylla smaragdina=as
+Myg|Culicidae|i|🦟|Culicidae,Aedes,Culex,Anopheles|Asiatisk tigermyg=Aedes albopictus=as;Almindelig stikmyg=Culex pipiens=dk;Malariamyg=Anopheles gambiae=af
+Guldsmed|Odonata|i|🪰|Odonata,Anisoptera,Anax,Aeshna,Libellula,Orthetrum,Crocothemis,Aeshnidae,Libellulidae|Brun kejserguldsmed=Anax guttatus=as;Stor kejserguldsmed=Anax imperator=dk;Blodrød hedelibel=Crocothemis servilia=as
+Tæge|Heteroptera|i|🪲|Heteroptera,Pentatomidae,Pyrrhocoridae,Dysdercus,Pentatoma,Pyrrhocoris,Palomena|Rød bomuldsertæge=Dysdercus cingulatus=as;Metallisk bærtæge=Pentatoma metallifera=as;Ildtæge=Pyrrhocoris apterus=dk;Grøn bærtæge=Palomena prasina=dk
+Skarabæ|Scarabaeidae|i|🪲|Scarabaeidae,Scarabaeus,Melolontha,Oryctes,Dynastes,Cetonia|Oryctes nasicornis;Hellig skarabæ=Scarabaeus sacer=af;Oldenborre=Melolontha melolontha=dk;Gyldengrøn rosenbille=Cetonia aurata=dk
+Græshoppe|Orthoptera|i|🦗|Orthoptera,Tettigoniidae,Acrididae,Tettigonia,Schistocerca,Chorthippus|Stor grøn løvgræshoppe=Tettigonia viridissima=dk;Ørkengræshoppe=Schistocerca gregaria=af;Brun markgræshoppe=Chorthippus brunneus=dk
+Mariehøne|Coccinellidae|i|🐞|Coccinellidae,Coccinella,Harmonia,Adalia|Coccinella septempunctata;Asiatisk mariehøne=Harmonia axyridis=dk;Toplettet mariehøne=Adalia bipunctata=dk`;
+  const GROUPS = new Map(), GROUP_TAXA = new Map(), GROUP_BY_NAME = new Map(), GROUP_OF_KEY = new Map();
+  for (const line of GROUPS_RAW.trim().split("\n")) {
+    const [name, latin, c, emoji, taxa, members] = line.split("|").map(s => s.trim());
+    const key = "g:" + slug(latin);
+    const g = { key, name, latin, emoji, base: keyFor({ latin }), members: [] };
+    GROUPS.set(key, g); GROUP_BY_NAME.set(slug(name), key);
+    for (const t of [latin, ...taxa.split(",")]) if (t.trim()) GROUP_TAXA.set(slug(t), key);
+    for (const m of members.split(";")) {
+      const [mn, ml, mr] = m.includes("=") ? m.split("=").map(s => s.trim()) : [null, m.trim(), null];
+      const mk = keyFor({ latin: ml });
+      let entry = BASE_CATALOG.find(e => e.key === mk);
+      if (!entry && mn) { entry = { no: BASE_CATALOG.length + 1, key: mk, name: mn, latin: ml, cat: CODE[c] || "andet", emoji, region: mr }; BASE_CATALOG.push(entry); }
+      if (!entry) continue;
+      entry.group = key; GROUP_OF_KEY.set(mk, key); g.members.push(mk);
+      if (!c) g.cat = entry.cat;
+    }
+    if (c) g.cat = CODE[c];
+  }
+  // Groups the AI named for finds outside the list above (keyed by the group's latin name).
+  const DYN_GROUPS = new Map();
+  const groupInfo = gk => GROUPS.get(gk) || DYN_GROUPS.get(gk) || null;
+  // Which group a species belongs to: the list above, then its genus or the group the AI named, else it is a group of its own.
+  function groupKeyFor(d) {
+    const k = keyFor(d);
+    if (GROUP_OF_KEY.has(k)) return GROUP_OF_KEY.get(k);
+    const lat = String(d.latin || "").trim();
+    for (const t of [slug(lat), slug(lat.split(/\s+/)[0]), slug(d.groupLatin)]) if (t && GROUP_TAXA.has(t)) return GROUP_TAXA.get(t);
+    const byName = GROUP_BY_NAME.get(slug(d.group));
+    if (byName) return byName;
+    const dl = slug(d.groupLatin) || slug(d.group);
+    if (dl && dl !== k) {
+      const gk = "g:" + dl;
+      if (!DYN_GROUPS.has(gk)) DYN_GROUPS.set(gk, { key: gk, name: String(d.group || d.groupLatin).trim().slice(0, 40), latin: String(d.groupLatin || "").trim(), emoji: "", base: dl, members: [], dynamic: true });
+      return gk;
+    }
+    return k;
+  }
   const countryLegendsCache = new Map();
   function countryLegends(r) {
     if (r === "dk") return DK_LEGENDS;
@@ -339,7 +445,7 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     for (const d of state.dexes) for (const sp of d.species || []) {
       if (!sp.key || seen.has(sp.key)) continue;
       seen.add(sp.key);
-      CATALOG.push({ no: CATALOG.length + 1, key: sp.key, name: sp.name, latin: sp.latin, cat: CAT[sp.cat] ? sp.cat : "andet", emoji: sp.emoji || CAT_EMOJI[sp.cat] || "🐛", region: REGION[sp.region] ? sp.region : "", extra: true });
+      CATALOG.push({ no: CATALOG.length + 1, key: sp.key, name: sp.name, latin: sp.latin, cat: CAT[sp.cat] ? sp.cat : "andet", emoji: sp.emoji || CAT_EMOJI[sp.cat] || "🐛", region: REGION[sp.region] ? sp.region : "", extra: true, group: groupKeyFor(sp) });
     }
     CATALOG_BY_KEY = new Map(CATALOG.map(c => [c.key, c]));
     dexKeySets = new Map(state.dexes.map(d => [d.id, new Set((d.species || []).map(sp => sp.key))]));
@@ -386,16 +492,35 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
   const isMine = () => state.viewing === state.me;
   function buildDex() {
     const caught = caughtMap();
-    const entries = CATALOG.map(c => ({ ...c, sp: caught.get(c.key) || null }));
+    const entries = CATALOG.map(c => ({ ...c, g: c.group || c.key, sp: caught.get(c.key) || null }));
     let no = CATALOG.length;
     for (const sp of caught.values()) {
       if (CATALOG_BY_KEY.has(sp.key)) continue;
       const i = sp.info;
-      entries.push({ no: ++no, key: sp.key, name: i.name, latin: i.latin, cat: i.category || "andet", emoji: "", region: REGION[i.region] ? i.region : "", bonus: true, sp });
+      const gi = sp.photos.find(p => p.group || p.groupLatin) || i;
+      entries.push({ no: ++no, key: sp.key, name: i.name, latin: i.latin, cat: i.category || "andet", emoji: CAT_EMOJI[i.category] || "🐛", region: REGION[i.region] ? i.region : "", bonus: true, g: groupKeyFor({ ...gi, latin: i.latin, name: i.name }), sp });
     }
     return entries;
   }
+  // Group key -> every dex entry in it, rebuilt with the dex.
+  let GROUP_MEMBERS = new Map();
+  function indexGroups() {
+    GROUP_MEMBERS = new Map();
+    for (const e of DEX) { if (!GROUP_MEMBERS.has(e.g)) GROUP_MEMBERS.set(e.g, []); GROUP_MEMBERS.get(e.g).push(e); }
+  }
+  const groupOfEntry = e => (GROUP_MEMBERS.get(e.g)?.length > 1 ? groupInfo(e.g) : null);
+  // A find only sure of the group itself (a genus or family, or the group's own species such as "Tiger"), not one kind inside it.
+  const isGroupLevel = (e, g) => !!g && (e.key === g.base || (!!e.sp && e.sp.photos.every(p => photoVague(p, e.key))));
+  // How far a group is: kinds caught of the kinds known (finds only sure of the group are counted apart).
+  function groupStats(gk) {
+    const g = groupInfo(gk), list = GROUP_MEMBERS.get(gk) || [];
+    const kinds = list.filter(e => !isGroupLevel(e, g));
+    const got = kinds.filter(e => e.sp).length;
+    const loose = list.filter(e => e.sp && isGroupLevel(e, g)).length;
+    return { g, list, kinds, got, total: kinds.length, loose, caught: got + loose > 0, complete: kinds.length > 1 && got === kinds.length };
+  }
   let DEX = buildDex();
+  indexGroups();
   const entryByKey = key => DEX.find(e => e.key === key);
   const photoSrc = s => s.assetId ? P.blobUrl(s.assetId) : (memUrls.get(s.id) || "");
   const thumbSrc = s => s?.thumbId ? P.blobUrl(s.thumbId) : photoSrc(s || {});
@@ -406,27 +531,50 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
   // What a sighting will look like in the dex, worked out before the store has echoed it back.
   function previewEntry(doc) {
     const e = entryByKey(doc.key);
-    if (e) return { ...e, sp: e.sp || { info: doc } };
-    return { no: DEX.length + 1, key: doc.key, name: doc.name, cat: doc.category, region: REGION[doc.region] ? doc.region : "", bonus: true, sp: { info: doc } };
+    if (e) return { ...e, sp: e.sp || { info: doc, photos: [doc] } };
+    return { no: DEX.length + 1, key: doc.key, name: doc.name, cat: doc.category, region: REGION[doc.region] ? doc.region : "", bonus: true, g: groupKeyFor(doc), sp: { info: doc, photos: [doc] } };
   }
 
-  function visibleEntries() {
+  // The dex grid: one tile per group (or per species where a group has a single kind in view). Legend lists stay one tile per species.
+  const grouped = () => state.region !== "leg" && !state.legOnly;
+  function tilesOf(list, byGroup = true) {
+    const out = [], at = new Map();
+    for (const e of list) {
+      const gk = byGroup ? e.g : e.key;
+      let t = at.get(gk);
+      if (!t) { t = { g: gk, items: [] }; at.set(gk, t); out.push(t); }
+      t.items.push(e);
+    }
+    for (const t of out) {
+      const caught = t.items.filter(e => e.sp);
+      t.caught = caught.length > 0;
+      t.group = t.items.length > 1 ? groupInfo(t.g) || { key: t.g, name: t.items[0].name, emoji: t.items[0].emoji } : null;
+      t.best = caught.sort((a, b) => rIdx(b.sp.info.rarity) - rIdx(a.sp.info.rarity) || b.sp.photos.length - a.sp.photos.length)[0] || t.items[0];
+      t.key = t.best.key;
+      t.no = Math.min(...t.items.map(e => e.no));
+      t.unsure = t.caught && caught.every(e => spUnsure(e.sp));
+    }
+    return out;
+  }
+  const tileCount = list => { const t = tilesOf(list); return { got: t.filter(x => x.caught).length, total: t.length }; };
+  function visibleTiles() {
     const q = state.q.trim().toLowerCase();
     const only = state.legOnly ? countryLegends(state.region) : null;
-    const list = DEX.filter(e =>
-      (only ? only.has(e.key) : inRegion(e, state.region)) &&
-      (state.show === "alle" || (state.show === "fanget" ? !!e.sp : state.show === "usikre" ? !!e.sp && spUnsure(e.sp) : !e.sp)) &&
-      (!q || [e.name, e.latin].some(v => String(v || "").toLowerCase().includes(q))));
-    if (state.sort === "nr") return list;
-    if (state.sort === "mine") return [...list].sort((a, b) => (!!b.sp - !!a.sp) || a.no - b.no);
-    const val = e => {
+    const gname = e => groupInfo(e.g)?.name || "";
+    const list = DEX.filter(e => (only ? only.has(e.key) : inRegion(e, state.region)) &&
+      (!q || [e.name, e.latin, gname(e)].some(v => String(v || "").toLowerCase().includes(q))));
+    const tiles = tilesOf(list, grouped()).filter(t => state.show === "alle" || (state.show === "fanget" ? t.caught : state.show === "usikre" ? t.unsure : !t.caught));
+    if (state.sort === "nr") return tiles.sort((a, b) => a.no - b.no);
+    if (state.sort === "mine") return tiles.sort((a, b) => (b.caught - a.caught) || a.no - b.no);
+    const val = t => {
+      const e = t.best;
       if (!e.sp) return -1;
       if (state.sort === "rarity") return rIdx(e.sp.info.rarity) * 10 + (e.sp.photos.some(p => p.shiny) ? 5 : 0);
-      if (state.sort === "recent") return Math.max(...e.sp.photos.map(p => p.createdAt || 0));
-      const pw = speciesPower(e.sp, state.viewing);
-      return state.sort === "lv" ? pw.level * 10000 + pw.kk : pw.kk;
+      if (state.sort === "recent") return Math.max(...t.items.filter(x => x.sp).flatMap(x => x.sp.photos.map(p => p.createdAt || 0)));
+      const pw = Math.max(...t.items.filter(x => x.sp).map(x => { const p = speciesPower(x.sp, state.viewing); return state.sort === "lv" ? p.level * 10000 + p.kk : p.kk; }));
+      return pw;
     };
-    return list.map(e => [e, val(e)]).sort((a, b) => b[1] - a[1] || a[0].no - b[0].no).map(x => x[0]);
+    return tiles.map(t => [t, val(t)]).sort((a, b) => b[1] - a[1] || a[0].no - b[0].no).map(x => x[0]);
   }
 
   /* ---------- rendering ---------- */
@@ -473,6 +621,7 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     cmMemo = null;
     if (String(state.region).startsWith("x:") && !dexOf(state.region)) state.region = "alle";
     DEX = buildDex();
+    indexGroups();
     if (state.pendingSelect && entryByKey(state.pendingSelect)) { state.selected = state.pendingSelect; state.pendingSelect = null; state.photoIdx = 0; }
     if (!state.selected || !entryByKey(state.selected)) state.selected = (DEX.find(e => e.sp) || DEX[0]).key;
     renderCounter(); renderKeys(); renderStrip(); renderDex(); renderViewer();
@@ -484,11 +633,12 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
   }
 
   function renderCounter() {
-    const got = DEX.filter(e => e.sp).length;
-    $("#c-big").innerHTML = `${pad(got)}<small>/${pad(DEX.length)}</small>`;
-    $("#c-meter").style.width = (DEX.length ? got / DEX.length * 100 : 0) + "%";
-    const photos = state.sightings.length;
-    $("#c-lbl").textContent = `FANGET · ${photos} ${photos === 1 ? "BILLEDE" : "BILLEDER"}`;
+    const { got, total } = tileCount(DEX);
+    $("#c-big").innerHTML = `${pad(got)}<small>/${pad(total)}</small>`;
+    $("#c-meter").style.width = (total ? got / total * 100 : 0) + "%";
+    const photos = state.sightings.length, kinds = DEX.filter(e => e.sp).length;
+    $("#c-lbl").textContent = `DYR · ${kinds} ${kinds === 1 ? "ART" : "ARTER"} · ${photos} ${photos === 1 ? "BILLEDE" : "BILLEDER"}`;
+    $("#c-big").setAttribute("aria-label", `${got} af ${total} dyr fanget, ${kinds} arter`);
     const lc = legendCount(DEX);
     const chip = $("#c-leg");
     chip.innerHTML = `<span aria-hidden="true">👑</span><b>${lc.total}</b><span class="lg-l">${lc.total === 1 ? "LEGENDE" : "LEGENDER"} · ${lc.list}/${LEGEND_TOTAL} PÅ LISTEN</span>`;
@@ -503,9 +653,9 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
 
   function renderKeys() {
     const key = (id, label, list) => {
-      const got = list.filter(e => e.sp).length;
-      const pct = list.length ? got / list.length * 100 : 0;
-      return `<button class="key" data-region="${id}" aria-pressed="${state.region === id}"><b>${esc(label)}</b><span>${got}/${list.length}</span><span class="m"><i style="width:${pct}%"></i></span></button>`;
+      const { got, total } = tileCount(list);
+      const pct = total ? got / total * 100 : 0;
+      return `<button class="key" data-region="${id}" aria-pressed="${state.region === id}"><b>${esc(label)}</b><span>${got}/${total}</span><span class="m"><i style="width:${pct}%"></i></span></button>`;
     };
     const keysEl = $("#keys"), keysScroll = keysEl.scrollLeft;
     keysEl.innerHTML = key("alle", "Nationaldex", DEX) + legendKey() + REGIONS.map(r => key(r.id, r.label, DEX.filter(e => e.region === r.id))).join("")
@@ -515,9 +665,8 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
   }
 
   function renderStrip() {
-    const list = DEX.filter(e => inRegion(e, state.region));
-    const got = list.filter(e => e.sp).length;
-    const pct = list.length ? Math.round(got / list.length * 100) : 0;
+    const { got, total } = tileCount(DEX.filter(e => inRegion(e, state.region)));
+    const pct = total ? Math.round(got / total * 100) : 0;
     const name = regionLabel(state.region).toUpperCase();
     if (state.region === "leg") {
       renderCountryBar(null);
@@ -528,7 +677,7 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     const dex = dexOf(state.region);
     renderCountryBar(dex);
     const del = dex && dex.by === state.me && isMine() ? (state.confirmDex ? `<button class="btn sm" data-dexdel="yes">Slet rejse-dex</button><button class="btn ghost-dark sm" data-dexdel="no">Behold</button>` : `<button class="btn ghost-dark sm" data-dexdel="ask">Slet</button>`) : "";
-    $("#strip").innerHTML = `<span>${esc(name)}</span><span>${got} FANGET</span><span class="meter"><i style="width:${pct}%"></i></span><span>${list.length - got} TILBAGE · ${pct}%</span>${del}`;
+    $("#strip").innerHTML = `<span>${esc(name)}</span><span>${got} FANGET</span><span class="meter"><i style="width:${pct}%"></i></span><span>${total - got} TILBAGE<span class="pc"> · ${pct}%</span></span>${del}`;
   }
 
   function renderCountryBar(dex) {
@@ -546,7 +695,23 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     el.hidden = !cl && !(dex && isMine() && state.sample);
   }
 
-  function tileHtml(e) {
+  function tileHtml(t) {
+    if (!t.group) return speciesTileHtml(t.items[0]);
+    const g = t.group, st = groupStats(t.g), e = t.best, caught = t.caught;
+    const sel = t.items.some(x => x.key === state.selected);
+    const show = caught || state.showNames || state.revealed.has(t.g) || t.items.some(x => state.revealed.has(x.key));
+    const r = caught ? e.sp.info.rarity : "";
+    const shiny = t.items.some(x => x.sp?.photos.some(p => p.shiny));
+    const n = t.items.filter(x => !isGroupLevel(x, st.g)), ngot = n.filter(x => x.sp).length;
+    const label = `Nummer ${t.no}, gruppe: ${show ? g.name : "ukendt dyr"}, ${ngot} af ${n.length} arter fanget`;
+    return `<button class="tile group${caught ? ` caught r-${rIdx(r)}` : ""}${shiny ? " shiny" : ""}${st.complete && ngot === n.length ? " complete" : ""}${sel ? " sel" : ""}" data-key="${esc(t.key)}" data-g="${esc(t.g)}" aria-label="${esc(label)}" ${caught ? `style="--rc:${RARITY_COLOR[r] || "transparent"}"` : ""}>
+      <span class="no">${pad(t.no)}</span>${caught ? '<span class="ball" aria-hidden="true"></span>' : ""}
+      <span class="art">${t.unsure ? '<span class="unsure" title="Usikker bestemmelse" aria-hidden="true">?</span>' : ""}${caught ? `<img src="${esc(thumbSrc(e.sp.photos[0]))}" alt="" loading="lazy" decoding="async">` : `<span class="sil" aria-hidden="true">${g.emoji || e.emoji}</span>`}<span class="gcount">${ngot || !caught ? ngot : "?"}/${n.length}</span>${shiny ? '<span class="shn" aria-hidden="true">✨</span>' : ""}</span>
+      <span class="nm">${show ? esc(g.name) : "???"}</span>
+    </button>`;
+  }
+
+  function speciesTileHtml(e) {
     const caught = !!e.sp;
     const show = nameShown(e);
     const label = `Nummer ${e.no}, ${show ? e.name : "ukendt dyr"}${caught ? ", fanget" : ", ikke fanget"}`;
@@ -571,8 +736,8 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
   }
 
   function renderDex() {
-    const list = visibleEntries();
-    $("#dex").innerHTML = (state.region === "leg" && !state.q.trim() ? legendHall() : "") + (list.length ? list.map(tileHtml).join("") : `<p class="empty">Ingen dyr her. Prøv en anden region eller søgning.</p>`);
+    const list = visibleTiles();
+    $("#dex").innerHTML = (state.region === "leg" && !state.q.trim() ? legendHall() : "") + (list.length ? list.map(t => tileHtml(t)).join("") : `<p class="empty">Ingen dyr her. Prøv en anden region eller søgning.</p>`);
   }
 
   function renderViewer() {
@@ -580,7 +745,7 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     const v = $("#viewer");
     if (!e) { v.innerHTML = ""; return; }
     const reg = e.region ? REGION[e.region].label : "Ukendt region";
-    const head = `<div class="v-head"><span>No.${pad(e.no)}${e.bonus ? " · BONUS" : ""}</span><span class="reg">${esc(reg)}</span></div>`;
+    const head = `<div class="v-head"><span>No.${pad(e.no)}${e.bonus ? " · BONUS" : ""}</span><span class="reg">${esc(reg)}</span></div>${groupStrip(e)}`;
     if (!e.sp) {
       const show = nameShown(e);
       v.innerHTML = `${head}
@@ -631,6 +796,30 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
         ${state.confirmDel ? `<button class="btn sm" data-act="del-yes">Slet billedet</button><button class="btn ghost sm" data-act="del-no">Behold</button>` : `<button class="btn ghost sm" data-act="del">Slet billede</button>`}
       </div>` : ""}`;
     if (state.viewCard) mountCard();
+  }
+
+  // The group above an animal: every kind in it, caught ones as photos and the rest as silhouettes to hunt.
+  function groupStrip(e) {
+    const g = groupOfEntry(e);
+    if (!g) return "";
+    const st = groupStats(e.g);
+    const order = x => (x.sp ? (isGroupLevel(x, g) ? 1 : 0) : 2) * 10000 + x.no;
+    const list = st.list.filter(x => x.sp || !isGroupLevel(x, g)).sort((a, b) => order(a) - order(b));
+    const chip = x => {
+      const loose = isGroupLevel(x, g);
+      const show = !!x.sp || state.showNames || state.revealed.has(x.key);
+      const leg = !x.sp && legendHint(x.key);
+      const name = loose && x.sp ? `${x.key === g.base ? x.name : "Ukendt art"}` : show ? x.name : "???";
+      return `<button class="gs-chip${x.sp ? " got" : ""}${loose ? " loose" : ""}${leg ? " legend" : ""}" data-gsel="${esc(x.key)}" aria-current="${x.key === state.selected}" aria-label="${esc(name)}${x.sp ? ", fanget" : ", ikke fanget"}">
+        <span class="gs-pic">${x.sp ? `<img src="${esc(thumbSrc(x.sp.photos[0]))}" alt="" loading="lazy">` : `<span class="sil" aria-hidden="true">${x.emoji || g.emoji}</span>`}${loose && x.sp ? '<i aria-hidden="true">?</i>' : ""}${x.sp?.photos.some(p => p.shiny) ? '<b aria-hidden="true">✨</b>' : ""}</span>
+        <span class="gs-nm">${esc(name)}</span></button>`;
+    };
+    return `<div class="gstrip${st.complete ? " complete" : ""}">
+      <div class="gs-head"><b>${g.emoji ? `${g.emoji} ` : ""}${esc(g.name.toUpperCase())}</b><span>${st.complete ? "★ KOMPLET · " : ""}${st.got}/${st.total} ${st.total === 1 ? "ART" : "ARTER"}</span></div>
+      <span class="meter"><i style="width:${st.total ? st.got / st.total * 100 : 0}%"></i></span>
+      <div class="gs-row">${list.map(chip).join("")}</div>
+      ${st.loose && !st.got ? `<p class="small">Du har låst ${esc(g.name.toLowerCase())} op, men arten er ikke bestemt. Tryk "Bestem præcis art" eller scan et skarpere billede.</p>` : ""}
+    </div>`;
   }
 
   function statPanel(e, sp) {
@@ -686,7 +875,8 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     state.selected = key; state.photoIdx = 0; state.confirmDel = false; CARD.flip = false;
     if (state.refine && state.refine.status !== "running") state.refine = null;
     for (const t of document.querySelectorAll(".tile.sel")) t.classList.remove("sel");
-    document.querySelector(`.tile[data-key="${CSS.escape(key)}"]`)?.classList.add("sel");
+    const se = entryByKey(key);
+    (document.querySelector(`.tile[data-key="${CSS.escape(key)}"]`) || (se && document.querySelector(`.tile[data-g="${CSS.escape(se.g)}"]`)))?.classList.add("sel");
     renderViewer();
     if (scroll && isPhone()) { openSheet(); return; }
     if (scroll) {
@@ -838,13 +1028,15 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
         want("Næsehorn", [], ["Diceros", "Ceratotherium", "Rhinoceros", "Dicerorhinus"]), want("Blåhval", ["Balaenoptera musculus"]), want("Hvalhaj", ["Rhincodon typus"])]),
       setOf("fossils", "🦖", "Levende fossiler", "Dyr hvis slægt næsten ikke har ændret sig i millioner af år.", [want("Næbdyr", ["Ornithorhynchus anatinus"]),
         want("Gavial", ["Gavialis gangeticus"]), want("Krokodille", [], ["Crocodylus", "Alligator", "Caiman"]), want("Kæmpeskildpadde", [], ["Chelonoidis", "Aldabrachelys"])]),
+      countOf("gfull", "🧩", "Hele familien", "Fang alle kendte arter i 1, 3 og 5 dyregrupper (fx alle tre orangutanger).", [1, 3, 5], () => completeGroups().length),
+      countOf("gwide", "🗂️", "Gruppesamler", "Dyregrupper hvor du har mindst 3 forskellige arter.", [1, 3, 8], () => [...GROUP_MEMBERS.keys()].filter(k => groupStats(k).got >= 3).length),
       countOf("scorp", "🦂", "Skorpionjæger", "Forskellige skorpioner.", [1, 3, 5], c => c.caught.filter(e => /skorpion|scorpion/i.test(`${e.name} ${e.sp.info.nameEn || ""}`)).length),
       countOf("peng", "🐧", "Pingvinparade", "Tre forskellige pingviner.", [3], c => c.caught.filter(e => /pingvin|penguin/i.test(`${e.name} ${e.sp.info.nameEn || ""}`)).length),
     ] },
     { group: "Regioner", list: [
       ...REGIONS.map(r => ({ id: "reg-" + r.id, icon: { dk: "🌳", eu: "🏔️", af: "🌍", as: "🌏", na: "🌎", sa: "🌴", au: "🦘", hav: "🌊" }[r.id], name: r.label,
         desc: "Fang 25 %, 50 % og alle regionens dyr.", region: r.id })),
-      { id: "legends", icon: "👑", name: "Legendejæger", desc: "Fang 8, 16 og alle 32 dyr på listen over legender.", tiers: [8, 16, 32], value: () => legendCount(DEX).list },
+      { id: "legends", icon: "👑", name: "Legendejæger", desc: `Fang 8, 15 og alle ${LEGEND_TOTAL} dyr på listen over legender.`, tiers: [8, 15, LEGEND_TOTAL], value: () => legendCount(DEX).list },
       { id: "countryleg", icon: "🏳️", name: "Landets legender", desc: "Fang alle legender i 1, 3 og 5 lande.", tiers: [1, 3, 5], value: () => countryList().filter(c => [...c.map.keys()].every(k => caughtMap().has(k))).length },
       { id: "world", icon: "🗺️", name: "Verdensborger", desc: "Mindst ét dyr fra hver region.", itemsFn: c => REGIONS.map(r => ({ label: r.label, done: c.caught.some(e => e.region === r.id) })) },
     ] },
@@ -884,6 +1076,7 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
       countOf("fast", "⚡", "Lynhurtig", "Et dyr med fart 10.", [1], c => c.caught.filter(e => Number(e.sp.info.stats?.fart) >= 10).length),
     ] },
   ];
+  const completeGroups = () => [...GROUP_MEMBERS.keys()].filter(k => groupStats(k).complete);
   const MEDALS = ["#cd7f32", "#c9ccd1", "#f7c843"];
   const TIER_NAMES = ["Bronze", "Sølv", "Guld"];
 
@@ -917,9 +1110,8 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
     }
     if (a.itemsFn) { const items = a.itemsFn(c); return { value: items.filter(x => x.done).length, tiers: [items.length], items }; }
     if (a.region || a.dexId) {
-      const list = DEX.filter(e => inRegion(e, a.dexId ? "x:" + a.dexId : a.region));
-      const n = list.length;
-      return { value: list.filter(e => e.sp).length, tiers: [Math.ceil(n * .25), Math.ceil(n * .5), n] };
+      const { got, total: n } = tileCount(DEX.filter(e => inRegion(e, a.dexId ? "x:" + a.dexId : a.region)));
+      return { value: got, tiers: [Math.ceil(n * .25), Math.ceil(n * .5), n] };
     }
     return { value: a.value(c), tiers: a.tiers, unit: a.unit };
   }
@@ -1085,6 +1277,8 @@ Snæbel|Coregonus oxyrinchus|f|🐟|En laksefisk, der næsten kun findes i nogle
   };
 
   /* ---------- AI prompt ---------- */
+  const GROUP_RULE = "det danske hverdagsnavn for den slags dyr, arten hører under, når flere arter, underarter eller racer deler navnet, fx Orangutang, Makak, Kakerlak, Skorpion, Gekko, Tiger, Ugle eller Hund. Har arten sit eget hverdagsnavn, som ingen andre deler (fx Rødræv, Giraf), så gentag artens navn";
+  const GROUP_LIST = [...GROUPS.values()].map(g => g.latin.includes("(") ? g.name : `${g.name} (${g.latin})`).join("; ");
   function buildPrompt({ geo, takenAt, place, previous, setting, images }) {
     const ctx = [];
     if (setting !== "zoo") {
@@ -1125,6 +1319,8 @@ Svar KUN med ét JSON-objekt i præcis dette format og denne rækkefølge:
   "specificity": en af ${JSON.stringify(LEVELS)} (det niveau dit navn er på),
   "confidence": tal mellem 0 og 1 for, at netop ARTEN er rigtig. Vær ærlig: brug højst 0.6, hvis de afgørende kendetegn ikke kan ses tydeligt, og over 0.85 kun når arten ikke kan forveksles,
   "idTips": "1 sætning om hvilke kendetegn på billedet der peger på netop denne art frem for lignende arter",
+  "group": "${GROUP_RULE}",
+  "groupLatin": "videnskabeligt navn på gruppen (slægt, familie, orden eller art), fx Pongo, Macaca, Blattodea, Scorpiones eller Panthera tigris",
   "category": en af ${JSON.stringify(CATS.map(c => c.id))},
   "region": en af ${JSON.stringify(REGIONS.map(r => r.id))} (hvor arten naturligt lever; "dk" hvis den lever vildt i Danmark, "hav" for havdyr og polardyr),
   "types": 1-2 værdier fra ${JSON.stringify(TYPES)},
@@ -1143,7 +1339,9 @@ Svar KUN med ét JSON-objekt i præcis dette format og denne rækkefølge:
 Hvis der ikke er noget dyr på billedet: {"isAnimal": false}.
 
 Dyredex-katalog. Hvis arten står her, så brug PRÆCIS samme navn og latinske navn som i listen:
-${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis det er en af dem): ${bonus}` : ""}`;
+${catalog}
+
+Dyregrupper i Dyredex'en. Hører dyret til en af dem, så brug PRÆCIS det gruppenavn: ${GROUP_LIST}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis det er en af dem): ${bonus}` : ""}`;
   }
 
   function toDraft(r, fallbackPlace, hasGeo) {
@@ -1165,7 +1363,9 @@ ${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloge
       rarityWhy: String(r.rarityWhy || "").trim(), iucn: IUCN[r.iucn] ? r.iucn : "",
       shiny: r.shiny === true, variant: r.shiny === true ? String(r.variant || "").trim() : "",
       box: cleanBox(r.box),
+      group: String(r.group || "").trim().slice(0, 40), groupLatin: String(r.groupLatin || "").trim().slice(0, 60),
     };
+    d.aiKey = keyFor(d);
     const cat = CATALOG_BY_KEY.get(keyFor(d));
     if (cat) Object.assign(d, { name: cat.name, latin: cat.latin, region: cat.region, category: cat.cat });
     return d;
@@ -1440,6 +1640,13 @@ ${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloge
     return it.draft;
   }
 
+  // The group the AI named, kept only while the species is still the one it named (not after the user typed another).
+  function groupFields(d) {
+    const g = groupInfo(GROUP_OF_KEY.get(keyFor(d)));
+    if (g) return { group: g.name, groupLatin: g.latin };
+    if ((d.group || d.groupLatin) && (!d.aiKey || d.aiKey === keyFor(d))) return { group: d.group || "", groupLatin: d.groupLatin || "" };
+    return { group: "", groupLatin: "" };
+  }
   // Fields stored on a sighting. Catalogue species always use the catalogue's name, so the dex stays consistent.
   function docFrom(d, extra) {
     const cat = CATALOG_BY_KEY.get(keyFor(d));
@@ -1451,6 +1658,7 @@ ${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloge
       idTips: d.idTips || "", stats: d.stats || null, confidence: typeof d.confidence === "number" ? d.confidence : null,
       rarityWhy: d.rarityWhy || LEGEND_HINT.get(keyFor(d)) || "", iucn: d.iucn || "", shiny: !!d.shiny, variant: d.variant || "", rv: 2,
       ...(d.box ? { box: d.box } : {}), ...(d.closer ? { closer: true } : {}),
+      ...groupFields(d),
       ...extra,
     };
   }
@@ -1468,6 +1676,7 @@ ${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloge
       place: d.place || "", geo: it.exif?.geo || null, takenAt: it.exif?.takenAt || null, fileSig: it.sig || fileSig(it.file),
     });
     const preview = previewEntry(doc);
+    const groupBefore = groupStats(preview.g);
     let uploaded = null, thumb = null;
     try {
       if (state.memory) {
@@ -1503,7 +1712,7 @@ ${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloge
       render();
       refreshQueueStatus();
       if (!quiet) {
-        if (isNew || doc.shiny) celebrate({ ...preview, shinyNew: !!doc.shiny, known: !isNew }, doc.assetId ? P.blobUrl(doc.assetId) : urlOf(it));
+        if (isNew || doc.shiny) celebrate({ ...preview, shinyNew: !!doc.shiny, known: !isNew, groupBefore }, doc.assetId ? P.blobUrl(doc.assetId) : urlOf(it));
         else toast(`Nyt billede af ${preview.name}`);
       }
       return isNew ? preview.name : true;
@@ -1602,7 +1811,9 @@ ${catalog}${bonus ? `\n\nBrugeren har også fanget disse arter uden for kataloge
   }
 
   /* ---------- collection care: refresh old finds with the newer fields, and build travel dexes ---------- */
-  const staleSpecies = () => [...speciesOf(state.mine).values()].filter(sp => sp.photos.some(p => !p.rv));
+  // Old finds outside the group list that have never been given a group by the AI.
+  const needsGroup = sp => !GROUP_OF_KEY.has(sp.key) && !sp.photos.some(p => p.group || p.groupLatin) && groupKeyFor(sp.info) === sp.key;
+  const staleSpecies = () => [...speciesOf(state.mine).values()].filter(sp => sp.photos.some(p => !p.rv) || needsGroup(sp));
 
   function refreshPrompt(batch) {
     return `Du opdaterer oplysninger om dyrearter i en "Dyredex" (en Pokédex for rigtige dyr). Vurdér hver art nedenfor.
@@ -1614,11 +1825,13 @@ For hver art skal du give:
 - "region": en af ${JSON.stringify(REGIONS.map(r => r.id))} (hvor arten naturligt lever; "dk" hvis den lever vildt i Danmark, "hav" for havdyr og polardyr).
 - "shiny": true KUN hvis beskrivelsen af brugerens fund tydeligt siger, at netop dette individ havde en usædvanlig farvevariant (albino, leucistisk/bleg eller melanistisk/sort); ellers false.
 - "variant": hvis shiny, en kort beskrivelse af varianten; ellers tom streng.
+- "group": ${GROUP_RULE}. Hører arten til en af disse grupper, så brug PRÆCIS det navn: ${GROUP_LIST}
+- "groupLatin": videnskabeligt navn på gruppen (slægt, familie, orden eller art).
 
 Arter (nøgle: navn (videnskabeligt navn). Beskrivelse af brugerens fund):
 ${batch.map(sp => `- ${sp.key}: ${sp.info.name} (${sp.info.latin || "?"}). ${String(sp.info.description || "").slice(0, 240)}`).join("\n")}
 
-Svar KUN med ét JSON-objekt, hvor nøglerne er artsnøglerne: {"${batch[0].key}": {"rarity": "...", "rarityWhy": "...", "iucn": "...", "region": "...", "shiny": false, "variant": ""}}`;
+Svar KUN med ét JSON-objekt, hvor nøglerne er artsnøglerne: {"${batch[0].key}": {"rarity": "...", "rarityWhy": "...", "iucn": "...", "region": "...", "shiny": false, "variant": "", "group": "...", "groupLatin": "..."}}`;
   }
 
   async function refreshAll() {
@@ -1633,7 +1846,13 @@ Svar KUN med ét JSON-objekt, hvor nøglerne er artsnøglerne: {"${batch[0].key}
         const r = await state.sample.json(refreshPrompt(batch), { cache: false });
         for (const sp of batch) {
           const x = r?.[sp.key] || {};
-          const fields = { rv: 2 };
+          const group = { group: String(x.group || sp.info.name || "").trim().slice(0, 40), groupLatin: String(x.groupLatin || "").trim().slice(0, 60) };
+          if (!sp.photos.some(p => !p.rv)) {
+            for (const ph of sp.photos) { if (state.db && !state.memory) await state.db.collection(sightPath(state.me)).doc(ph.id).update(group); Object.assign(ph, group); }
+            state.refresh.done++;
+            continue;
+          }
+          const fields = { rv: 2, ...(needsGroup(sp) ? group : {}) };
           if (LEGEND_HINT.has(sp.key)) fields.rarity = "legendarisk";
           else if (RARITY.includes(x.rarity)) fields.rarity = x.rarity;
           if (x.rarityWhy) fields.rarityWhy = String(x.rarityWhy).trim().slice(0, 200);
@@ -1669,7 +1888,7 @@ Regler:
 - Hvis en art står i dette katalog, så brug PRÆCIS samme navn og videnskabelige navn: ${BASE_CATALOG.map(c => `${c.name} (${c.latin})`).join("; ")}
 
 Svar KUN med JSON:
-{"name": "kort dansk navn på stedet, fx Indonesien", "species": [{"name": "dansk navn med stort forbogstav", "latin": "videnskabeligt navn", "cat": en af ${JSON.stringify(CATS.map(c => c.id))}, "region": en af ${JSON.stringify(REGIONS.map(r => r.id))} (verdensdelen arten lever i), "emoji": ét emoji fra denne liste, der ligner dyrets silhuet mest: ${ANIMAL_EMOJI}}], "legends": [{"latin": "videnskabeligt navn på en art fra species", "hint": "ledetråd"}]}
+{"name": "kort dansk navn på stedet, fx Indonesien", "species": [{"name": "dansk navn med stort forbogstav", "latin": "videnskabeligt navn", "cat": en af ${JSON.stringify(CATS.map(c => c.id))}, "region": en af ${JSON.stringify(REGIONS.map(r => r.id))} (verdensdelen arten lever i), "group": "hverdagsnavnet for den slags dyr, fx Makak, Gekko eller Ørn (brug et af disse, hvis det passer: ${[...GROUPS.values()].map(g => g.name).join(", ")})", "groupLatin": "gruppens videnskabelige navn", "emoji": ét emoji fra denne liste, der ligner dyrets silhuet mest: ${ANIMAL_EMOJI}}], "legends": [{"latin": "videnskabeligt navn på en art fra species", "hint": "ledetråd"}]}
 ${LEGEND_RULES}
 Hvis "${place.replace(/"/g, "'")}" ikke er et rigtigt sted, så svar {"name": "", "species": []}.`;
   }
@@ -1725,7 +1944,8 @@ Svar KUN med JSON: {"legends": [{"name": "dansk navn med stort forbogstav", "lat
       const cat = CAT[x.cat] ? x.cat : "andet";
       const emoji = String(x.emoji || "").trim();
       out.push({ key, name: base ? base.name : name.slice(0, 48), latin: base ? base.latin : latin.slice(0, 60), cat: base ? base.cat : cat,
-        region: base ? base.region : (REGION[x.region] ? x.region : ""), emoji: base ? base.emoji : (emoji && ANIMAL_EMOJI.includes(emoji) ? emoji : CAT_EMOJI[cat]) });
+        region: base ? base.region : (REGION[x.region] ? x.region : ""), emoji: base ? base.emoji : (emoji && ANIMAL_EMOJI.includes(emoji) ? emoji : CAT_EMOJI[cat]),
+        ...(!base && (x.group || x.groupLatin) ? { group: String(x.group || "").trim().slice(0, 40), groupLatin: String(x.groupLatin || "").trim().slice(0, 60) } : {}) });
     }
     return out.slice(0, 60);
   }
@@ -1794,7 +2014,7 @@ Svar KUN med JSON: {"legends": [{"name": "dansk navn med stort forbogstav", "lat
           ${f.error ? `<p class="err">${esc(f.error)}</p>` : ""}`}</div>`);
     const rf = state.refresh, stale = staleSpecies().length;
     if (rf?.running) parts.push(`<div class="panel"><h3>Opdaterer samlingen</h3><p class="lcdfont" style="font-size:20px">${rf.done}/${rf.total} DYR</p><span class="meter"><i style="width:${rf.total ? rf.done / rf.total * 100 : 0}%"></i></span></div>`);
-    else if (stale) parts.push(`<div class="panel"><h3>Opdatér samlingen</h3><p>${stale} af dine dyr mangler ny sjældenhed og rødlistestatus.</p>
+    else if (stale) parts.push(`<div class="panel"><h3>Opdatér samlingen</h3><p>${stale} af dine dyr mangler nyere oplysninger, fx dyregruppe, sjældenhed eller rødlistestatus.</p>
       ${rf?.error ? `<p class="err">${esc(rf.error)}</p>` : ""}<div><button class="btn sm" data-care="refresh">Opdatér ${stale} dyr</button></div></div>`);
     const sg = !f?.open && dexSuggestion();
     if (sg) parts.push(`<div class="panel"><h3>Lav en rejse-dex</h3><p>${sg.n} af dine dyr er uden for kataloget${sg.place ? `, og de fleste er fra ${esc(sg.place)}` : ""}. En rejse-dex viser de dyr, du kan finde dér.</p>
@@ -2503,13 +2723,19 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
 
   function celebrate(e, src) {
     const r = e.sp?.info?.rarity, ri = rIdx(r);
-    const label = e.shinyNew ? "✨ Shiny fundet! ✨" : ["Nyt dyr registreret!", "Usædvanligt fund!", "Sjældent fund!", "Episk fund!", "Legendarisk fund!"][ri];
+    const gb = e.groupBefore, g = gb && (gb.g || null);
+    const inGroup = !!g && !e.known && (gb.list.length > 1 || (gb.list.length === 1 && gb.list[0].key !== e.key));
+    const loose = inGroup && isGroupLevel(e, g);
+    const kindNew = inGroup && !loose && !gb.kinds.some(x => x.key === e.key && x.sp);
+    const total = gb ? gb.total + (kindNew && !gb.kinds.some(x => x.key === e.key) ? 1 : 0) : 0, got = gb ? gb.got + (kindNew ? 1 : 0) : 0;
+    const groupLine = inGroup ? `<p class="group-won">${g.emoji ? `${g.emoji} ` : ""}${esc(g.name)}${loose ? " låst op · art ikke bestemt" : ` · ${got}/${total} ${total === 1 ? "art" : "arter"}${got === total && total > 1 ? " · ★ KOMPLET!" : ""}`}</p>` : "";
+    const label = e.shinyNew ? "✨ Shiny fundet! ✨" : inGroup && gb.caught && !loose ? (got === total && total > 1 ? "Gruppen er komplet!" : "Ny art i gruppen!") : ["Nyt dyr registreret!", "Usædvanligt fund!", "Sjældent fund!", "Episk fund!", "Legendarisk fund!"][ri];
     const color = e.shinyNew ? "#c22aa8" : RARITY_COLOR[r];
     const confetti = e.shinyNew ? confettiHtml(46, ["#ff7ad9", "#7ad7ff", "#fff27a", "#ffffff"]) : confettiHtml([0, 0, 18, 32, 50][ri], [RARITY_COLOR[r], "#f7c843", "#ffffff"]);
     showOverlay(overlayHtml(label, `<img src="${esc(src)}" alt="">
       <div class="ub">
         <span class="lcdfont" style="font-size:22px">No.${pad(e.no)}${e.region ? ` · ${esc(REGION[e.region].label.toUpperCase())}` : ""}</span>
-        <h3>${esc(e.name)}</h3>
+        <h3>${esc(e.name)}</h3>${groupLine}
         <div class="chips">${catHtml(e.cat)}${rarityHtml(e.sp?.info?.rarity, true)}${iucnHtml(e.sp?.info?.iucn)}</div>
         ${e.shinyNew && e.sp?.info?.variant ? `<p class="small">${esc(e.sp.info.variant)}</p>` : ""}
         ${e.bonus && !e.known ? `<p class="small">Bonusdyr uden for kataloget</p>` : ""}
@@ -2539,9 +2765,9 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
   const pick = () => { ensureMine(); $("#file").click(); };
 
   function nav(step) {
-    const list = visibleEntries();
+    const list = visibleTiles();
     if (!list.length) return;
-    let i = list.findIndex(e => e.key === state.selected);
+    let i = list.findIndex(t => t.items.some(e => e.key === state.selected));
     if (step === "cols" || step === "-cols") {
       const cols = getComputedStyle($("#dex")).gridTemplateColumns.split(" ").length || 1;
       step = step === "cols" ? cols : -cols;
@@ -2731,6 +2957,7 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
     const c = e.target.closest("[data-cl]");
     if (c) { state.region = c.dataset.cl; state.legOnly = true; state.confirmDex = false; render(); $("#strip").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
     const t = e.target.closest(".tile, .lh-item"); if (t) select(t.dataset.key, true); });
+  $("#viewer").addEventListener("click", e => { const b = e.target.closest("[data-gsel]"); if (b) { e.stopPropagation(); select(b.dataset.gsel); } }, true);
   document.querySelector(".dpad").addEventListener("click", e => { const b = e.target.closest("[data-nav]"); if (b) nav(b.dataset.nav); });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && document.body.classList.contains("sheet") && !$("#unlock-root").firstChild) { closeSheet(); return; }
