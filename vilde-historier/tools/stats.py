@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REG = os.path.join(ROOT, 'data', 'videos.json')
 SNAP = os.path.join(ROOT, 'data', 'snapshots.csv')
 OUT = os.path.join(ROOT, 'data', 'RAPPORT.md')
-FIELDS = ['fetched_at', 'platform', 'slug', 'video_id', 'posted_at', 'views', 'likes', 'comments', 'shares',
+FIELDS = ['fetched_at', 'platform', 'slug', 'video_id', 'posted_at', 'views', 'likes', 'comments', 'shares', 'saves',
           'avg_watch_s', 'full_watch_pct', 'url']
 
 def now(): return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -45,7 +45,7 @@ def ingest(platform, files):
             rows.append({'fetched_at': ts, 'platform': platform, 'slug': match_slug(text, videos), 'video_id': d.get('id'),
                          'posted_at': datetime.fromtimestamp(up, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if up else '',
                          'views': d.get('view_count') or 0, 'likes': d.get('like_count') or 0,
-                         'comments': d.get('comment_count') or 0, 'shares': d.get('repost_count') or 0,
+                         'comments': d.get('comment_count') or 0, 'shares': d.get('repost_count') or 0, 'saves': d.get('save_count') or 0,
                          'url': d.get('webpage_url') or ''})
     append(rows); print(f'{len(rows)} målinger gemt ({sum(1 for r in rows if not r["slug"])} uden match)')
 

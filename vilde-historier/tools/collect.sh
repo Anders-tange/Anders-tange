@@ -8,5 +8,7 @@ mkdir -p "$OUT"
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 YTDLP=$(command -v yt-dlp || echo "$HOME/.local/bin/yt-dlp")
 "$YTDLP" --dump-json --skip-download --ignore-errors --quiet \
-  "https://www.tiktok.com/@$USER_TT" > "$OUT/tiktok-$STAMP.jsonl" 2> "$OUT/last-error.txt"
+  "https://www.tiktok.com/@$USER_TT" 2> "$OUT/last-error.txt" \
+  | /usr/bin/jq -c '{id,description,timestamp,view_count,like_count,comment_count,repost_count,save_count,duration,webpage_url}' \
+  > "$OUT/tiktok-$STAMP.jsonl"
 echo "$(wc -l < "$OUT/tiktok-$STAMP.jsonl") videoer → $OUT/tiktok-$STAMP.jsonl"
