@@ -1,0 +1,966 @@
+[
+ {
+  "file": "vo/s01.mp3",
+  "prompt": "Four men stole the crown jewels from the world's most visited museum… with a furniture lift.",
+  "dur": 6,
+  "words": [
+   {
+    "text": "Four",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "men",
+    "start": 0.4,
+    "end": 0.64
+   },
+   {
+    "text": "stole",
+    "start": 0.72,
+    "end": 1.04
+   },
+   {
+    "text": "the",
+    "start": 1.08,
+    "end": 1.12
+   },
+   {
+    "text": "crown",
+    "start": 1.2,
+    "end": 1.52
+   },
+   {
+    "text": "jewels",
+    "start": 1.6,
+    "end": 2
+   },
+   {
+    "text": "from",
+    "start": 2.08,
+    "end": 2.16
+   },
+   {
+    "text": "the",
+    "start": 2.2,
+    "end": 2.24
+   },
+   {
+    "text": "world's",
+    "start": 2.32,
+    "end": 2.72
+   },
+   {
+    "text": "most",
+    "start": 2.84,
+    "end": 2.96
+   },
+   {
+    "text": "visited",
+    "start": 3.12,
+    "end": 3.44
+   },
+   {
+    "text": "museum…",
+    "start": 3.52,
+    "end": 4.56
+   },
+   {
+    "text": "with",
+    "start": 4.64,
+    "end": 4.72
+   },
+   {
+    "text": "a",
+    "start": 4.8,
+    "end": 4.88
+   },
+   {
+    "text": "furniture",
+    "start": 4.96,
+    "end": 5.36
+   },
+   {
+    "text": "lift.",
+    "start": 5.44,
+    "end": 6.08
+   }
+  ]
+ },
+ {
+  "file": "vo/s02.mp3",
+  "prompt": "Sunday, October nineteenth, 2025. The Louvre in Paris has just opened, and it's packed with tourists.",
+  "dur": 7.84,
+  "words": [
+   {
+    "text": "Sunday,",
+    "start": 0,
+    "end": 0.72
+   },
+   {
+    "text": "October",
+    "start": 0.8,
+    "end": 1.2
+   },
+   {
+    "text": "nineteenth,",
+    "start": 1.28,
+    "end": 2.08
+   },
+   {
+    "text": "2025.",
+    "start": 2.2,
+    "end": 3.6
+   },
+   {
+    "text": "The",
+    "start": 3.64,
+    "end": 3.68
+   },
+   {
+    "text": "Louvre",
+    "start": 3.76,
+    "end": 4.08
+   },
+   {
+    "text": "in",
+    "start": 4.16,
+    "end": 4.24
+   },
+   {
+    "text": "Paris",
+    "start": 4.32,
+    "end": 4.72
+   },
+   {
+    "text": "has",
+    "start": 4.8,
+    "end": 5.04
+   },
+   {
+    "text": "just",
+    "start": 5.12,
+    "end": 5.36
+   },
+   {
+    "text": "opened,",
+    "start": 5.44,
+    "end": 6
+   },
+   {
+    "text": "and",
+    "start": 6.04,
+    "end": 6.08
+   },
+   {
+    "text": "it's",
+    "start": 6.16,
+    "end": 6.4
+   },
+   {
+    "text": "packed",
+    "start": 6.6,
+    "end": 6.8
+   },
+   {
+    "text": "with",
+    "start": 6.88,
+    "end": 7.04
+   },
+   {
+    "text": "tourists.",
+    "start": 7.16,
+    "end": 7.84
+   }
+  ]
+ },
+ {
+  "file": "vo/s03.mp3",
+  "prompt": "Outside, a truck pulls up with a lift. The kind movers use.",
+  "dur": 4.24,
+  "words": [
+   {
+    "text": "Outside,",
+    "start": 0,
+    "end": 0.8
+   },
+   {
+    "text": "a",
+    "start": 0.88,
+    "end": 0.96
+   },
+   {
+    "text": "truck",
+    "start": 1.12,
+    "end": 1.28
+   },
+   {
+    "text": "pulls",
+    "start": 1.36,
+    "end": 1.52
+   },
+   {
+    "text": "up",
+    "start": 1.6,
+    "end": 1.68
+   },
+   {
+    "text": "with",
+    "start": 1.76,
+    "end": 1.84
+   },
+   {
+    "text": "a",
+    "start": 1.88,
+    "end": 1.92
+   },
+   {
+    "text": "lift.",
+    "start": 2,
+    "end": 2.72
+   },
+   {
+    "text": "The",
+    "start": 2.76,
+    "end": 2.8
+   },
+   {
+    "text": "kind",
+    "start": 2.88,
+    "end": 3.2
+   },
+   {
+    "text": "movers",
+    "start": 3.28,
+    "end": 3.6
+   },
+   {
+    "text": "use.",
+    "start": 3.68,
+    "end": 4.32
+   }
+  ]
+ },
+ {
+  "file": "vo/s04.mp3",
+  "prompt": "Two men in yellow vests ride it up to an upstairs window. Nobody bats an eye.",
+  "dur": 5.04,
+  "words": [
+   {
+    "text": "Two",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "men",
+    "start": 0.32,
+    "end": 0.48
+   },
+   {
+    "text": "in",
+    "start": 0.56,
+    "end": 0.64
+   },
+   {
+    "text": "yellow",
+    "start": 0.72,
+    "end": 0.96
+   },
+   {
+    "text": "vests",
+    "start": 1.04,
+    "end": 1.52
+   },
+   {
+    "text": "ride",
+    "start": 1.6,
+    "end": 1.84
+   },
+   {
+    "text": "it",
+    "start": 1.88,
+    "end": 1.92
+   },
+   {
+    "text": "up",
+    "start": 2,
+    "end": 2.08
+   },
+   {
+    "text": "to",
+    "start": 2.16,
+    "end": 2.24
+   },
+   {
+    "text": "an",
+    "start": 2.28,
+    "end": 2.32
+   },
+   {
+    "text": "upstairs",
+    "start": 2.4,
+    "end": 2.8
+   },
+   {
+    "text": "window.",
+    "start": 2.88,
+    "end": 3.36
+   },
+   {
+    "text": "Nobody",
+    "start": 3.84,
+    "end": 4.16
+   },
+   {
+    "text": "bats",
+    "start": 4.2,
+    "end": 4.4
+   },
+   {
+    "text": "an",
+    "start": 4.48,
+    "end": 4.56
+   },
+   {
+    "text": "eye.",
+    "start": 4.72,
+    "end": 5.12
+   }
+  ]
+ },
+ {
+  "file": "vo/s05.mp3",
+  "prompt": "With an angle grinder, they cut through the glass and walk straight into the Apollo Gallery.",
+  "dur": 5.04,
+  "words": [
+   {
+    "text": "With",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "an",
+    "start": 0.24,
+    "end": 0.32
+   },
+   {
+    "text": "angle",
+    "start": 0.4,
+    "end": 0.64
+   },
+   {
+    "text": "grinder,",
+    "start": 0.72,
+    "end": 1.36
+   },
+   {
+    "text": "they",
+    "start": 1.44,
+    "end": 1.52
+   },
+   {
+    "text": "cut",
+    "start": 1.6,
+    "end": 1.76
+   },
+   {
+    "text": "through",
+    "start": 1.84,
+    "end": 1.92
+   },
+   {
+    "text": "the",
+    "start": 2,
+    "end": 2.08
+   },
+   {
+    "text": "glass",
+    "start": 2.32,
+    "end": 2.56
+   },
+   {
+    "text": "and",
+    "start": 2.64,
+    "end": 2.72
+   },
+   {
+    "text": "walk",
+    "start": 2.8,
+    "end": 3.04
+   },
+   {
+    "text": "straight",
+    "start": 3.12,
+    "end": 3.52
+   },
+   {
+    "text": "into",
+    "start": 3.6,
+    "end": 3.84
+   },
+   {
+    "text": "the",
+    "start": 3.88,
+    "end": 3.92
+   },
+   {
+    "text": "Apollo",
+    "start": 4.12,
+    "end": 4.32
+   },
+   {
+    "text": "Gallery.",
+    "start": 4.48,
+    "end": 5.12
+   }
+  ]
+ },
+ {
+  "file": "vo/s06.mp3",
+  "prompt": "This is where France keeps its crown jewels. They smash two cases and grab eight pieces.",
+  "dur": 5.84,
+  "words": [
+   {
+    "text": "This",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "is",
+    "start": 0.28,
+    "end": 0.32
+   },
+   {
+    "text": "where",
+    "start": 0.4,
+    "end": 0.56
+   },
+   {
+    "text": "France",
+    "start": 0.64,
+    "end": 1.04
+   },
+   {
+    "text": "keeps",
+    "start": 1.08,
+    "end": 1.28
+   },
+   {
+    "text": "its",
+    "start": 1.36,
+    "end": 1.44
+   },
+   {
+    "text": "crown",
+    "start": 1.52,
+    "end": 1.84
+   },
+   {
+    "text": "jewels.",
+    "start": 1.92,
+    "end": 2.68
+   },
+   {
+    "text": "They",
+    "start": 2.88,
+    "end": 2.96
+   },
+   {
+    "text": "smash",
+    "start": 3.04,
+    "end": 3.36
+   },
+   {
+    "text": "two",
+    "start": 3.44,
+    "end": 3.6
+   },
+   {
+    "text": "cases",
+    "start": 3.68,
+    "end": 4.24
+   },
+   {
+    "text": "and",
+    "start": 4.32,
+    "end": 4.4
+   },
+   {
+    "text": "grab",
+    "start": 4.48,
+    "end": 4.8
+   },
+   {
+    "text": "eight",
+    "start": 4.92,
+    "end": 5.04
+   },
+   {
+    "text": "pieces.",
+    "start": 5.12,
+    "end": 5.92
+   }
+  ]
+ },
+ {
+  "file": "vo/s07.mp3",
+  "prompt": "They're inside for just four minutes. The loot is worth about eighty-eight million euros.",
+  "dur": 5.68,
+  "words": [
+   {
+    "text": "They're",
+    "start": 0,
+    "end": 0.2
+   },
+   {
+    "text": "inside",
+    "start": 0.24,
+    "end": 0.64
+   },
+   {
+    "text": "for",
+    "start": 0.72,
+    "end": 0.8
+   },
+   {
+    "text": "just",
+    "start": 0.88,
+    "end": 1.04
+   },
+   {
+    "text": "four",
+    "start": 1.2,
+    "end": 1.44
+   },
+   {
+    "text": "minutes.",
+    "start": 1.6,
+    "end": 2.28
+   },
+   {
+    "text": "The",
+    "start": 2.48,
+    "end": 2.56
+   },
+   {
+    "text": "loot",
+    "start": 2.64,
+    "end": 2.88
+   },
+   {
+    "text": "is",
+    "start": 2.96,
+    "end": 3.04
+   },
+   {
+    "text": "worth",
+    "start": 3.12,
+    "end": 3.28
+   },
+   {
+    "text": "about",
+    "start": 3.44,
+    "end": 3.6
+   },
+   {
+    "text": "eighty-eight",
+    "start": 3.76,
+    "end": 4.16
+   },
+   {
+    "text": "million",
+    "start": 4.4,
+    "end": 4.8
+   },
+   {
+    "text": "euros.",
+    "start": 4.88,
+    "end": 5.76
+   }
+  ]
+ },
+ {
+  "file": "vo/s08.mp3",
+  "prompt": "Down on the street, two scooters are waiting. Seven minutes in, they vanish into traffic.",
+  "dur": 5.76,
+  "words": [
+   {
+    "text": "Down",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "on",
+    "start": 0.32,
+    "end": 0.4
+   },
+   {
+    "text": "the",
+    "start": 0.44,
+    "end": 0.48
+   },
+   {
+    "text": "street,",
+    "start": 0.56,
+    "end": 1.2
+   },
+   {
+    "text": "two",
+    "start": 1.32,
+    "end": 1.44
+   },
+   {
+    "text": "scooters",
+    "start": 1.52,
+    "end": 1.92
+   },
+   {
+    "text": "are",
+    "start": 2,
+    "end": 2.08
+   },
+   {
+    "text": "waiting.",
+    "start": 2.28,
+    "end": 2.96
+   },
+   {
+    "text": "Seven",
+    "start": 3.08,
+    "end": 3.2
+   },
+   {
+    "text": "minutes",
+    "start": 3.28,
+    "end": 3.52
+   },
+   {
+    "text": "in,",
+    "start": 3.6,
+    "end": 4.08
+   },
+   {
+    "text": "they",
+    "start": 4.16,
+    "end": 4.32
+   },
+   {
+    "text": "vanish",
+    "start": 4.4,
+    "end": 4.72
+   },
+   {
+    "text": "into",
+    "start": 4.8,
+    "end": 4.96
+   },
+   {
+    "text": "traffic.",
+    "start": 5.04,
+    "end": 5.84
+   }
+  ]
+ },
+ {
+  "file": "vo/s09.mp3",
+  "prompt": "But as they flee, they drop the Empress's crown. With over thirteen hundred diamonds.",
+  "dur": 6.08,
+  "words": [
+   {
+    "text": "But",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "as",
+    "start": 0.24,
+    "end": 0.32
+   },
+   {
+    "text": "they",
+    "start": 0.4,
+    "end": 0.56
+   },
+   {
+    "text": "flee,",
+    "start": 0.64,
+    "end": 1.28
+   },
+   {
+    "text": "they",
+    "start": 1.4,
+    "end": 1.52
+   },
+   {
+    "text": "drop",
+    "start": 1.68,
+    "end": 1.84
+   },
+   {
+    "text": "the",
+    "start": 1.92,
+    "end": 2
+   },
+   {
+    "text": "Empress's",
+    "start": 2.08,
+    "end": 2.48
+   },
+   {
+    "text": "crown.",
+    "start": 2.56,
+    "end": 3.36
+   },
+   {
+    "text": "With",
+    "start": 3.44,
+    "end": 3.52
+   },
+   {
+    "text": "over",
+    "start": 3.68,
+    "end": 3.84
+   },
+   {
+    "text": "thirteen",
+    "start": 4,
+    "end": 4.56
+   },
+   {
+    "text": "hundred",
+    "start": 4.72,
+    "end": 5.12
+   },
+   {
+    "text": "diamonds.",
+    "start": 5.2,
+    "end": 6.16
+   }
+  ]
+ },
+ {
+  "file": "vo/s10.mp3",
+  "prompt": "A week later, the first arrests. One of them at the airport, trying to leave the country.",
+  "dur": 5.6,
+  "words": [
+   {
+    "text": "A",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "week",
+    "start": 0.28,
+    "end": 0.4
+   },
+   {
+    "text": "later,",
+    "start": 0.6,
+    "end": 1.12
+   },
+   {
+    "text": "the",
+    "start": 1.2,
+    "end": 1.28
+   },
+   {
+    "text": "first",
+    "start": 1.4,
+    "end": 1.52
+   },
+   {
+    "text": "arrests.",
+    "start": 1.6,
+    "end": 2.4
+   },
+   {
+    "text": "One",
+    "start": 2.64,
+    "end": 2.8
+   },
+   {
+    "text": "of",
+    "start": 2.84,
+    "end": 2.88
+   },
+   {
+    "text": "them",
+    "start": 2.96,
+    "end": 3.12
+   },
+   {
+    "text": "at",
+    "start": 3.2,
+    "end": 3.28
+   },
+   {
+    "text": "the",
+    "start": 3.36,
+    "end": 3.4
+   },
+   {
+    "text": "airport,",
+    "start": 3.44,
+    "end": 4.16
+   },
+   {
+    "text": "trying",
+    "start": 4.28,
+    "end": 4.4
+   },
+   {
+    "text": "to",
+    "start": 4.48,
+    "end": 4.56
+   },
+   {
+    "text": "leave",
+    "start": 4.64,
+    "end": 4.8
+   },
+   {
+    "text": "the",
+    "start": 4.84,
+    "end": 4.88
+   },
+   {
+    "text": "country.",
+    "start": 4.96,
+    "end": 5.68
+   }
+  ]
+ },
+ {
+  "file": "vo/s11.mp3",
+  "prompt": "Four suspects are awaiting trial. But the eight jewels? They're still missing. Where do you think they are?",
+  "dur": 6.08,
+  "words": [
+   {
+    "text": "Four",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "suspects",
+    "start": 0.4,
+    "end": 0.88
+   },
+   {
+    "text": "are",
+    "start": 0.96,
+    "end": 1.04
+   },
+   {
+    "text": "awaiting",
+    "start": 1.16,
+    "end": 1.36
+   },
+   {
+    "text": "trial.",
+    "start": 1.44,
+    "end": 1.92
+   },
+   {
+    "text": "But",
+    "start": 2.32,
+    "end": 2.4
+   },
+   {
+    "text": "the",
+    "start": 2.48,
+    "end": 2.52
+   },
+   {
+    "text": "eight",
+    "start": 2.56,
+    "end": 2.72
+   },
+   {
+    "text": "jewels?",
+    "start": 2.8,
+    "end": 3.36
+   },
+   {
+    "text": "They're",
+    "start": 3.68,
+    "end": 3.84
+   },
+   {
+    "text": "still",
+    "start": 3.92,
+    "end": 4
+   },
+   {
+    "text": "missing.",
+    "start": 4.08,
+    "end": 4.56
+   },
+   {
+    "text": "Where",
+    "start": 4.96,
+    "end": 5.04
+   },
+   {
+    "text": "do",
+    "start": 5.12,
+    "end": 5.16
+   },
+   {
+    "text": "you",
+    "start": 5.2,
+    "end": 5.28
+   },
+   {
+    "text": "think",
+    "start": 5.36,
+    "end": 5.44
+   },
+   {
+    "text": "they",
+    "start": 5.52,
+    "end": 5.6
+   },
+   {
+    "text": "are?",
+    "start": 5.76,
+    "end": 6.16
+   }
+  ]
+ },
+ {
+  "file": "vo/s12.mp3",
+  "prompt": "Follow for more wild true stories!",
+  "dur": 2.72,
+  "words": [
+   {
+    "text": "Follow",
+    "start": 0,
+    "end": 0.4
+   },
+   {
+    "text": "for",
+    "start": 0.48,
+    "end": 0.56
+   },
+   {
+    "text": "more",
+    "start": 0.64,
+    "end": 0.88
+   },
+   {
+    "text": "wild",
+    "start": 1.04,
+    "end": 1.44
+   },
+   {
+    "text": "true",
+    "start": 1.52,
+    "end": 1.76
+   },
+   {
+    "text": "stories!",
+    "start": 1.84,
+    "end": 2.8
+   }
+  ]
+ }
+]

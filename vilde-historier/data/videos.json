@@ -3,7 +3,8 @@
   "konti": {
     "tiktok": "vildehistorier",
     "youtube": null,
-    "instagram": null
+    "instagram": null,
+    "tiktok_en": null
   },
   "videoer": [
     {
@@ -17,7 +18,8 @@
         "laengde_s": 85.6,
         "ord_pr_min": 134,
         "vo_speed": 1.0,
-        "musik": "trap-140"
+        "musik": "trap-140",
+        "sprog": "da"
       },
       "postet": {
         "tiktok": "2026-12-16",
@@ -36,7 +38,8 @@
         "laengde_s": 77.0,
         "ord_pr_min": 138,
         "vo_speed": 1.0,
-        "musik": "trap-140"
+        "musik": "trap-140",
+        "sprog": "da"
       },
       "postet": {
         "tiktok": "2026-12-16",
@@ -55,7 +58,8 @@
         "laengde_s": 70.0,
         "ord_pr_min": 151,
         "vo_speed": 1.0,
-        "musik": "trap-140"
+        "musik": "trap-140",
+        "sprog": "da"
       },
       "postet": {
         "tiktok": null,
@@ -74,7 +78,28 @@
         "laengde_s": 62.5,
         "ord_pr_min": 172,
         "vo_speed": 1.15,
-        "musik": "trap-140"
+        "musik": "trap-140",
+        "sprog": "da"
+      },
+      "postet": {
+        "tiktok": null,
+        "youtube": null,
+        "instagram": null
+      }
+    },
+    {
+      "slug": "en-louvre",
+      "match": "furniture lift",
+      "vars": {
+        "format": "A",
+        "emne": "kup",
+        "hook": "absurd-detalje",
+        "cta": "kommentar-spørgsmål",
+        "laengde_s": 70.8,
+        "ord_pr_min": 169,
+        "vo_speed": 1.0,
+        "musik": "trap-140",
+        "sprog": "en"
       },
       "postet": {
         "tiktok": null,
