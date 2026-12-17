@@ -34,8 +34,11 @@ def match_slug(text, videos):
     return ''
 
 def ingest(platform, files):
-    videos = reg()['videoer']; rows = []; ts = now()
+    import re
+    videos = reg()['videoer']; rows = []
     for fn in files:
+        m = re.search(r'(\d{8}T\d{6}Z)', os.path.basename(fn))
+        ts = datetime.strptime(m.group(1), '%Y%m%dT%H%M%SZ').strftime('%Y-%m-%dT%H:%M:%SZ') if m else now()
         for line in open(fn):
             line = line.strip()
             if not line.startswith('{'): continue
