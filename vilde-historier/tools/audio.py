@@ -287,9 +287,10 @@ has_voice = np.any(voice)
 if has_voice:
     env = lp(np.abs(voice), 6, order=1)
     env = np.clip(env / (np.percentile(env[env > 1e-3], 60) + 1e-9), 0, 1)
-    music *= 1 - 0.6 * env          # duck music under the voice
+    music *= 1 - 0.75 * env         # duck music under the voice
     sfx *= 1 - 0.35 * env           # and soften effects a bit
-mix = (0.5 * music + 0.6 * sfx + 1.0 * voice) if has_voice else (0.55 * music + 0.75 * sfx)
+MUSIC = float(os.environ.get('MUSIC_GAIN', '0.28'))  # was 0.5 before 18.12.2026 (too loud)
+mix = (MUSIC * music + 0.45 * sfx + 1.0 * voice) if has_voice else (0.55 * music + 0.75 * sfx)
 mix = np.tanh(mix * 1.3) / np.tanh(1.3)
 mix /= max(1e-9, np.max(np.abs(mix))) / 0.95
 st = np.stack([mix, mix], axis=1)
