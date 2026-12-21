@@ -752,6 +752,7 @@ body.xopen { overflow: hidden; }
           </div>
         </div>
         <div class="album">
+          <button class="btn ghost-dark" data-same="1">Flere billeder af ét dyr</button>
           <button class="btn blue" id="albumbtn">Importér fotoalbum</button>
           <p>Vælg mange billeder på én gang. Nye arter registreres automatisk, og dyr du allerede har, springes over.</p>
         </div>
@@ -763,6 +764,7 @@ body.xopen { overflow: hidden; }
         </div>
         <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
         <input type="file" id="albumfile" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        <input type="file" id="samefile" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
         <input type="file" id="morefile" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       </section>
 
@@ -828,7 +830,9 @@ body.xopen { overflow: hidden; }
   <div class="ss-panel" role="dialog" aria-modal="true" aria-label="Tilføj dyr">
     <h3>Tilføj dyr</h3>
     <button class="btn" id="sheetscan">Tag eller vælg billeder</button>
+    <button class="btn ghost-dark" data-same="1">Flere billeder af ét dyr</button>
     <button class="btn blue" id="sheetalbum">Importér fotoalbum</button>
+    <p>Flere billeder af ét dyr: AI'en vurderer dem samlet og vælger det skarpeste. Billeder taget lige efter hinanden samles også af sig selv.</p>
     <p>Fotoalbum: vælg mange billeder på én gang. Nye arter registreres automatisk, og dyr du allerede har, springes over.</p>
     <div id="ss-place"></div>
     <button class="btn ghost-dark" id="sheetcancel">Luk</button>
@@ -2407,20 +2411,25 @@ Mariehøne|Coccinellidae|i|🐞|Coccinellidae,Coccinella,Harmonia,Adalia|Coccine
     function buildPrompt({ geo, takenAt, place, previous, setting, images }) {
       const ctx = [];
       if (setting !== "zoo") {
-        if (geo) ctx.push(`Billedet er taget ved GPS-koordinaterne ${geo.lat}, ${geo.lon}.`);
-        else if (place) ctx.push(`Brugeren oplyser, at billedet er taget her: ${place}.`);
+        const named = place && !/^-?\d+(\.\d+)?,\s*-?\d/.test(place) ? place : "";
+        if (geo) ctx.push(`Billedet er taget ved GPS-koordinaterne ${geo.lat}, ${geo.lon}${named ? ` (${named})` : ""}.`);
+        else if (named) ctx.push(`Brugeren oplyser, at billedet er taget her: ${named}.`);
       }
+      const hasPlace = ctx.length > 0;
       if (takenAt) {
         const t = new Date(takenAt);
         ctx.push(`Det er taget ${fmtDate(takenAt)} kl. ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}, så tænk på årstiden og på, om dyret er dag- eller nataktivt.`);
       }
       if (SETTING_NOTE[setting]) ctx.push(SETTING_NOTE[setting]);
       const many = !!images && (images.length > 1 || images[0] !== "hele billedet");
+      const photos = !!images && images.length > 1 && images.every((t) => t.startsWith("foto"));
       const catalog = CATALOG.map((c) => `${c.name} (${c.latin})`).join("; ");
       const bonus = DEX.filter((e) => e.bonus).map((e) => `${e.name} (${e.latin || "?"})`).join("; ");
       return `Du er motoren i en "Dyredex": en Pokédex for rigtige dyr, som brugeren selv har fotograferet.
 Identificér det dyr, der er hovedmotivet. Husdyr, kæledyr og dyr i zoo og akvarier tæller også.
-${many ? `
+${photos ? `
+Du får ${images.length} billeder, som brugeren har taget lige efter hinanden af det, de mener er SAMME dyr. Vurdér dem SAMLET: kombinér kendetegnene fra alle billederne (ét kan vise mønsteret, et andet hovedet, benene eller størrelsen), og stol mest på de skarpeste. Tjek også, om et af billederne tydeligt viser et ANDET dyr; marker det i "sameAnimal".
+` : many ? `
 Du får ${images.length === 1 ? "ét billede" : `${images.length} billeder af SAMME dyr i denne rækkefølge`}: ${images.map((t, n) => `${n + 1}) ${t}`).join("; ")}. Brug nærbilleder til detaljerne og hele billedet til omgivelser og størrelse.
 ` : ""}
 Tjek FØRST, om det er et ÆGTE dyr af kød og blod, fotograferet i virkeligheden. Det tæller IKKE som ægte:
@@ -2429,7 +2438,8 @@ og dyr der kun ses på en skærm, plakat, skilt, i en bog eller på et andet fot
 en sokkel, mangel på pels- eller hudstruktur, unaturlige proportioner, stive poser og glasøjne. Er du i tvivl, så sæt "isReal" til false og forklar hvorfor.
 
 Arbejd som en feltbiolog, i denne rækkefølge:
-1. Beskriv, hvad du faktisk kan se på dyret ("seen"). Gæt ikke på detaljer, du ikke kan se.
+${hasPlace && setting !== "zoo" ? `0. Find FØRST ud af, hvor billedet er taget: hvilket land og hvilken naturtype (fx regnskov, by, kyst, savanne, have). Skriv det i "where". Tænk på, hvilke arter der realistisk lever vildt netop dér. Kan billedet ikke skille to arter ad, så vælg den, der lever på stedet. Vælg kun en art, der ikke lever dér, hvis billedet tydeligt viser den, eller hvis dyret ser ud til at være i fangenskab (bur, indhegning, akvarium, terrarium, kæledyr). Så skal "confidence" ned, medmindre arten er helt tydelig.
+` : ""}1. Beskriv, hvad du faktisk kan se på dyret ("seen"). Gæt ikke på detaljer, du ikke kan se.
 2. Opstil de 2-3 mest sandsynlige arter ("candidates"), og skriv for hver, hvad der taler for og imod.
 3. Vælg den bedste. Bestem arten, og underart eller race hvis den kan ses (fx hunde-, katte-, heste- og hønseracer).
 Skriv aldrig bare en gruppe som "skorpion", "edderkop", "bille" eller "orangutang", hvis du kan vurdere den konkrete art.
@@ -2440,10 +2450,13 @@ ${setting === "zoo" ? "" : "Brug sted og tidspunkt til at vurdere, hvilke arter 
 Et første bud var: ${previous.name} (${previous.latin || "?"})${previous.cands ? `, med disse andre kandidater: ${previous.cands}` : ""}. Det bud var usikkert. Tjek nu grundigt de kendetegn, der skiller kandidaterne ad (farve, mønster, kropsform, proportioner, hale, klør, ben, følehorn), og ret buddet, hvis det er forkert eller for upræcist. Du må gerne ende på en helt anden art.
 ` : ""}
 Svar KUN med ét JSON-objekt i præcis dette format og denne rækkefølge:
-{
+{${hasPlace && setting !== "zoo" ? `
+  "where": "land og naturtype, fx 'Nordsumatra, Indonesien: regnskov'",` : ""}${photos ? `
+  "sameAnimal": [${images.map(() => "true").join(", ")}] (én værdi pr. billede i rækkefølge; false hvis billedet tydeligt viser et andet dyr end det, du bestemmer),
+  "best": nummeret (1-${images.length}) på det billede, hvor dyret ses tydeligst og bedst kan bestemmes,` : ""}
   "seen": "1-2 sætninger om hvad du konkret kan se: farver, mønstre, kropsform, ben, følehorn, hale og størrelsen i forhold til omgivelserne",
-  "candidates": de 2-3 mest sandsynlige arter, bedste først: [{"name": "dansk navn", "latin": "videnskabeligt navn", "for": "kendetegn på billedet der taler for", "against": "hvad der taler imod, eller hvad man skulle kunne se for at være sikker"}],
-  "box": [x0, y0, x1, y1] for en ramme tæt omkring dyret i ${many && images.length > 1 ? `billede nr. ${Math.max(1, images.indexOf("hele billedet") + 1)}` : "billedet"}, som tal fra 0 til 1, hvor [0, 0] er øverste venstre hjørne,
+  "candidates": de 2-3 mest sandsynlige arter, bedste først: [{"name": "dansk navn", "latin": "videnskabeligt navn", "for": "kendetegn på billedet der taler for", "against": "hvad der taler imod, eller hvad man skulle kunne se for at være sikker"${hasPlace && setting !== "zoo" ? `, "livesHere": true hvis arten lever vildt på stedet` : ""}}],
+  "box": [x0, y0, x1, y1] for en ramme tæt omkring dyret i ${photos ? `det billede, du valgte som "best"` : many && images.length > 1 ? `billede nr. ${Math.max(1, images.indexOf("hele billedet") + 1)}` : "billedet"}, som tal fra 0 til 1, hvor [0, 0] er øverste venstre hjørne,
   "isAnimal": true,
   "isReal": true eller false (false hvis det er en statue, figur, tegning, udstoppet dyr, skærmbillede osv.),
   "fake": "hvis isReal er false: kort beskrivelse på dansk af hvad det er, fx 'statue af en giraf i bronze' (ellers tom streng)",
@@ -2546,7 +2559,7 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
         ${imp.paused && !imp.finished ? `<span style="font-size:17px;opacity:.85">Du har scannet mange billeder på kort tid. Vent et par minutter, og tryk så Fortsæt import.</span>` : ""}
       </div>`;
       }
-      if (shown.length) html += `<span class="grow">${imp ? "TIL GENNEMSYN" : "SCANNER"} · ${shown.length} ${shown.length === 1 ? "BILLEDE" : "BILLEDER"}${busy && !imp ? " · ANALYSERER…" : ""}</span>` + (ready > 1 ? `<button class="btn sm" data-act="save-all">Registrér alle ${ready}</button>` : "") + (shown.length > 1 ? `<button class="btn ghost-dark sm" data-act="clear">Ryd</button>` : "");
+      if (shown.length) html += `<span class="grow">${imp ? "TIL GENNEMSYN" : "SCANNER"} · ${shown.length} DYR${busy && !imp ? " · ANALYSERER…" : ""}</span>` + (ready > 1 ? `<button class="btn sm" data-act="save-all">Registrér alle ${ready}</button>` : "") + (shown.length > 1 ? `<button class="btn ghost-dark sm" data-act="clear">Ryd</button>` : "");
       $("#tray-head").innerHTML = html;
     }
     function statusHtml(it) {
@@ -2597,7 +2610,8 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
           <div class="field"><label for="c-${it.id}">Gruppe</label><select id="c-${it.id}" data-k="category" ${editable ? "" : "disabled"}>${CATS.map((c) => `<option value="${c.id}" ${d.category === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select></div>
           <div class="field"><label for="p-${it.id}">Sted</label><input id="p-${it.id}" data-k="place" value="${esc(d.place)}" placeholder="Hvor er billedet taget?" ${editable ? "" : "disabled"}></div>
         </div>
-        ${(it.extra || []).length ? `<div class="xthumbs">${it.extra.map((x) => `<img src="${esc(x.url)}" alt="">`).join("")}<span>${it.extra.length} ekstra ${it.extra.length === 1 ? "billede" : "billeder"} af samme dyr</span></div>` : ""}
+        ${(it.extra || []).length ? `<div class="xthumbs">${it.extra.map((x) => `<img src="${esc(x.url)}" alt="">`).join("")}<span>${it.extra.length + 1} billeder af samme dyr, vurderet samlet${it.bestOf ? ". AI'en valgte det skarpeste som hovedbillede ⭐" : ""}</span>${editable ? `<button class="btn ghost sm" data-act="split">Del op</button>` : ""}</div>` : ""}
+        ${it.splitOff ? `<p class="altwhy">${it.splitOff === 1 ? "Ét billede viste" : `${it.splitOff} billeder viste`} et andet dyr og scannes for sig.</p>` : ""}
         ${alts.length ? `<div class="alts"><span>Eller måske:</span>${alts.map((a, n) => `<button data-alt="${n}">${esc(a.name)}</button>`).join("")}</div>` : ""}
         ${alts.some((a) => a.against) && needsCloser(d) ? `<p class="altwhy">${alts.filter((a) => a.against).slice(0, 2).map((a) => `<b>${esc(a.name)}:</b> ${esc(a.against)}`).join(" ")}</p>` : ""}
         ${it.closer ? `<p class="altwhy">Tjekket en ekstra gang på et nærbillede af dyret.</p>` : ""}
@@ -2626,7 +2640,9 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
         el.className = "scan";
         el.id = "it-" + it.id;
         el.dataset.id = it.id;
-        $("#queue").append(el);
+        const next = state.queue.slice(state.queue.indexOf(it) + 1).map((o) => document.getElementById("it-" + o.id)).find(Boolean);
+        if (next) next.before(el);
+        else $("#queue").append(el);
       }
       el.innerHTML = itemHtml(it);
       renderTrayHead();
@@ -2645,7 +2661,52 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
         if (st) st.innerHTML = statusHtml(it);
       }
     }
-    function addFiles(files, auto) {
+    function burstsOf(list, same) {
+      const cap = state.vision ? state.maxImages : 1;
+      if (cap < 2) return list.map((x) => [x]);
+      const chunk = (arr) => {
+        const out2 = [];
+        for (let i = 0; i < arr.length; i += cap) out2.push(arr.slice(i, i + cap));
+        return out2;
+      };
+      if (same) return chunk(list);
+      const timed = list.filter((x) => x.exif?.takenAt).sort((a, b) => a.exif.takenAt - b.exif.takenAt);
+      const groupOf = /* @__PURE__ */ new Map(), groups = [];
+      for (const x of timed) {
+        const g = groups[groups.length - 1], last = g?.[g.length - 1];
+        const near = last && x.exif.takenAt - last.exif.takenAt <= 12e4 && (!x.exif.geo || !last.exif.geo || km(x.exif.geo, last.exif.geo) < 0.3);
+        if (near && g.length < cap) g.push(x);
+        else groups.push([x]);
+        groupOf.set(x, groups[groups.length - 1]);
+      }
+      const out = [], seen = /* @__PURE__ */ new Set();
+      for (const x of list) {
+        const g = groupOf.get(x);
+        if (!g) out.push([x]);
+        else if (!seen.has(g)) {
+          seen.add(g);
+          out.push(g);
+        }
+      }
+      return out;
+    }
+    const photoOf = (file, exif) => ({ file, exif: exif ?? void 0, sig: fileSig(file), url: null, blob: null });
+    function newItem(main, rest, auto) {
+      return {
+        id: ++uid,
+        file: main.file,
+        exif: main.exif,
+        url: main.url || null,
+        blob: main.blob || null,
+        sig: main.sig,
+        status: "prep",
+        auto: !!auto,
+        hidden: !!auto,
+        extra: rest.map((x) => ({ ...x, url: x.url || URL.createObjectURL(x.file) })),
+        draft: { name: "", latin: "", category: "andet", place: "" }
+      };
+    }
+    async function addFiles(files, auto, same) {
       ensureMine();
       closeSheet();
       if (!state.canAdd) {
@@ -2661,15 +2722,18 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
         auto = false;
         toast("AI-genkendelse er ikke tilgængelig, så hvert billede skal navngives");
       }
+      const exifs = await Promise.all(imgs.map((f) => readExif(f).catch(() => null)));
+      const bursts = burstsOf(imgs.map((f, i) => photoOf(f, exifs[i])), same);
       if (auto) {
         if (!state.import || state.import.finished) state.import = { total: 0, done: 0, added: [], skipped: 0, dupes: 0, none: 0, fake: 0, review: 0, paused: false, finished: false };
-        state.import.total += imgs.length;
+        state.import.total += bursts.length;
       }
-      for (const f of imgs) {
-        const it = { id: ++uid, file: f, url: null, sig: fileSig(f), status: "prep", auto: !!auto, hidden: !!auto, draft: { name: "", latin: "", category: "andet", place: "" } };
+      for (const [main, ...rest] of bursts) {
+        const it = newItem(main, rest, auto);
         state.queue.push(it);
         renderItem(it);
       }
+      if (!auto && bursts.length < imgs.length) toast(`${imgs.length} billeder → ${bursts.length} dyr. Billeder i serie vurderes samlet`);
       renderTrayHead();
       $("#tray").scrollIntoView({ block: "nearest" });
       pump();
@@ -2739,10 +2803,24 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
     }
     async function scanItem(it) {
       it.error = "";
-      if (it.auto && (importSigs.has(it.sig) || state.sightings.some((x) => x.fileSig === it.sig))) {
-        autoDone(it, "dupes");
-        return;
+      const known = (sig) => importSigs.has(sig) || state.sightings.some((x) => x.fileSig === sig);
+      if (it.auto) {
+        it.extra = (it.extra || []).filter((x) => !known(x.sig));
+        if (known(it.sig)) {
+          if (!it.extra.length) {
+            autoDone(it, "dupes");
+            return;
+          }
+          const [m, ...rest] = it.extra;
+          URL.revokeObjectURL(m.url);
+          Object.assign(it, { file: m.file, exif: m.exif, sig: m.sig, blob: m.blob || null, url: null, extra: rest });
+        }
       }
+      for (const x of it.extra || []) {
+        if (x.exif === void 0) x.exif = await readExif(x.file).catch(() => null);
+        if (!x.blob) x.blob = await compress(x.file).catch(() => null);
+      }
+      it.extra = (it.extra || []).filter((x) => x.blob);
       if (it.exif === void 0) it.exif = await readExif(it.file);
       if (!it.exif?.geo && !it.draft.place) it.draft.place = $("#default-place").value.trim();
       if (it.exif?.geo && !it.draft.place) it.draft.place = `${it.exif.geo.lat.toFixed(4)}, ${it.exif.geo.lon.toFixed(4)}`;
@@ -2766,14 +2844,49 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
       renderItem(it);
       it.ctl = new AbortController();
       try {
-        const base = { geo: it.exif?.geo, takenAt: it.exif?.takenAt, place: it.draft.place, setting: $("#setting").value };
+        const all = [it.exif, ...(it.extra || []).map((x) => x.exif)];
+        const geo = all.find((x) => x?.geo)?.geo, takenAt = it.exif?.takenAt || all.find((x) => x?.takenAt)?.takenAt;
+        if (geo && !it.draft.place) it.draft.place = `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)}`;
+        const base = { geo, takenAt, place: it.draft.place, setting: $("#setting").value };
         const extra = (it.extra || []).slice(0, Math.max(0, state.maxImages - 1));
-        const imgs = [it.blob, ...extra.map((x) => x.blob)], notes = ["hele billedet", ...extra.map(() => "endnu et billede af dyret fra en anden vinkel")];
+        let imgs = [it.blob, ...extra.map((x) => x.blob)];
+        let notes = extra.length ? imgs.map((_, n) => `foto ${n + 1}`) : ["hele billedet"];
         const r = normResult(await state.sample.json(buildPrompt({ ...base, images: notes }), { images: imgs, signal: it.ctl.signal, cache: false }));
         if (!state.queue.includes(it)) return;
+        if (extra.length && r && r.isAnimal !== false) {
+          const set = [{ file: it.file, exif: it.exif, sig: it.sig, blob: it.blob, url: it.url }, ...extra];
+          const same = Array.isArray(r.sameAnimal) ? r.sameAnimal : [];
+          let keep = set.map((_, i) => i).filter((i) => same[i] !== false);
+          if (!keep.length) keep = set.map((_, i) => i);
+          const best = Math.round(Number(r.best)) - 1;
+          const mainIdx = keep.includes(best) ? best : keep[0];
+          if (mainIdx !== (best >= 0 && best < set.length ? best : 0)) r.box = null;
+          const main = set[mainIdx];
+          const off = set.filter((_, i) => !keep.includes(i));
+          Object.assign(it, {
+            file: main.file,
+            exif: main.exif,
+            sig: main.sig,
+            blob: main.blob,
+            url: main.url || null,
+            extra: [...keep.filter((i) => i !== mainIdx).map((i) => ({ ...set[i], url: set[i].url || URL.createObjectURL(set[i].file) })), ...(it.extra || []).slice(extra.length)]
+          });
+          it.bestOf = mainIdx > 0 ? set.length : 0;
+          if (off.length) {
+            const at = state.queue.indexOf(it) + 1;
+            const fresh = off.map((x) => newItem({ ...x, url: null }, [], it.auto));
+            state.queue.splice(at, 0, ...fresh);
+            if (it.auto && state.import) state.import.total += fresh.length;
+            for (const f of fresh) renderItem(f);
+            it.splitOff = off.length;
+            pump();
+          }
+          imgs = [it.blob, ...it.extra.slice(0, extra.length).map((x) => x.blob)];
+          notes = imgs.map((_, n) => `foto ${n + 1}`);
+        }
         it.result = r;
         it.closer = false;
-        it.draft = toDraft(r, it.draft.place, !!it.exif?.geo);
+        it.draft = toDraft(r, it.draft.place, !!base.geo);
         const box = it.draft.box;
         if (needsCloser(it.draft) && box && boxArea(box) <= 0.5) {
           it.status = "closer";
@@ -2787,7 +2900,7 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
               { images: [crop, ...imgs.slice(0, keep)], signal: it.ctl.signal, cache: false }
             ));
             if (!state.queue.includes(it)) return;
-            const d2 = toDraft(r2, it.draft.place, !!it.exif?.geo);
+            const d2 = toDraft(r2, it.draft.place, !!base.geo);
             if (!d2.noAnimal && d2.name) {
               it.result = r2;
               it.draft = { ...d2, box, closer: true };
@@ -2893,7 +3006,7 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
         createdAt: Date.now(),
         assetId: null,
         place: d.place || "",
-        geo: it.exif?.geo || null,
+        geo: it.exif?.geo || (it.extra || []).find((x) => x.exif?.geo)?.exif.geo || null,
         takenAt: it.exif?.takenAt || null,
         fileSig: it.sig || fileSig(it.file)
       });
@@ -2993,7 +3106,7 @@ Brugeren har også fanget disse arter uden for kataloget (brug samme navne, hvis
         const prompt = buildPrompt({
           geo: p.geo,
           takenAt: p.takenAt,
-          place: p.geo ? "" : p.place,
+          place: p.place,
           previous: p,
           setting: $("#setting").value,
           images: two ? ["et nærbillede (udsnit) af dyret", "hele billedet"] : crop ? ["et nærbillede (udsnit) af dyret"] : ["hele billedet"]
@@ -5000,6 +5113,16 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
       addFiles([...e.target.files], true);
       e.target.value = "";
     });
+    $("#samefile").addEventListener("change", (e) => {
+      addFiles([...e.target.files], false, true);
+      e.target.value = "";
+    });
+    for (const b of document.querySelectorAll("[data-same]")) b.addEventListener("click", () => {
+      ensureMine();
+      closeSheet();
+      $("#scansheet").hidden = true;
+      $("#samefile").click();
+    });
     document.querySelector(".tabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-tab]");
       if (b) setTab(b.dataset.tab);
@@ -5198,6 +5321,18 @@ Svar KUN med JSON, hvor nøglerne er dyrenes nøgler: {"${missing[0].key}": {"na
       } else if (act === "more") {
         moreFor = it.id;
         $("#morefile").click();
+      } else if (act === "split") {
+        readDraft(it);
+        const fresh = (it.extra || []).map((x) => newItem(x, [], false));
+        it.extra = [];
+        it.bestOf = 0;
+        it.splitOff = 0;
+        state.queue.splice(state.queue.indexOf(it) + 1, 0, ...fresh);
+        for (const f of fresh) renderItem(f);
+        it.status = "prep";
+        it.error = "";
+        renderItem(it);
+        pump();
       }
     });
     $("#queue").addEventListener("input", (e) => {

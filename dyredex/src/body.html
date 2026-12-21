@@ -41,6 +41,7 @@
           </div>
         </div>
         <div class="album">
+          <button class="btn ghost-dark" data-same="1">Flere billeder af ét dyr</button>
           <button class="btn blue" id="albumbtn">Importér fotoalbum</button>
           <p>Vælg mange billeder på én gang. Nye arter registreres automatisk, og dyr du allerede har, springes over.</p>
         </div>
@@ -52,6 +53,7 @@
         </div>
         <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
         <input type="file" id="albumfile" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        <input type="file" id="samefile" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
         <input type="file" id="morefile" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       </section>
 
@@ -117,7 +119,9 @@
   <div class="ss-panel" role="dialog" aria-modal="true" aria-label="Tilføj dyr">
     <h3>Tilføj dyr</h3>
     <button class="btn" id="sheetscan">Tag eller vælg billeder</button>
+    <button class="btn ghost-dark" data-same="1">Flere billeder af ét dyr</button>
     <button class="btn blue" id="sheetalbum">Importér fotoalbum</button>
+    <p>Flere billeder af ét dyr: AI'en vurderer dem samlet og vælger det skarpeste. Billeder taget lige efter hinanden samles også af sig selv.</p>
     <p>Fotoalbum: vælg mange billeder på én gang. Nye arter registreres automatisk, og dyr du allerede har, springes over.</p>
     <div id="ss-place"></div>
     <button class="btn ghost-dark" id="sheetcancel">Luk</button>
