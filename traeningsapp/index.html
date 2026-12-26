@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Min træning</title>
+<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning derhjemme to til tre gange om ugen. Man følger én øvelse ad gangen med en animeret figur, tjekker træningen af til sidst og ser ugens mål og en kalender. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#241020);--ink:light-dark(#35132f,#ffeecb);--soft:light-dark(#6d4a66,#d5b8cb);
+--field:light-dark(#ffd35c,#4b1d43);--sun:light-dark(#ffe28f,#612a57);--floor:light-dark(#f0b93a,#381331);
+--hot:light-dark(#b8154f,#ff86ac);--onhot:light-dark(#fff,#35132f);--line:light-dark(#e7d9e3,#55304d);
+--leg:light-dark(#35132f,#c79ade);--legb:light-dark(#6b3d62,#9168a8);--top:light-dark(#c2185b,#ff86ac);--topb:light-dark(#8e0f42,#d65c86);
+--skin:#f2bd9b;--skinb:#dba07c;--hair:#8a5238;--prop:light-dark(#fff8e4,#8a5b80);--propb:light-dark(#d99a1f,#6d4165)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body,#app{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,8vw,52px)}h2{font-size:28px}h3{font-size:21px}
+h1:focus{outline:none}
+p{margin:0}
+.in{width:min(100% - 40px,1040px);margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--hot);color:var(--onhot);font:700 24px/1.1 Gabarito,Figtree,sans-serif;border-radius:20px;padding:20px 28px;width:100%;min-height:72px}
+.go:active{transform:translateY(2px)}
+.alt{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;padding:10px 6px}
+.field{background:var(--field);overflow:hidden}
+.field svg{display:block;width:100%;overflow:visible}
+
+/* forside */
+.hero .in{display:grid;gap:12px;padding-top:28px}
+.hero .txt{display:grid;gap:14px;position:relative;z-index:1}
+.hero .txt .alt{justify-self:center}
+.hero svg{height:min(36vh,300px)}
+.sec{padding-block:36px}
+.sec+.sec{border-top:2px solid var(--line)}
+.week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:420px;margin-block:20px 16px}
+.st{aspect-ratio:1;border-radius:50%;border:4px solid var(--line);display:grid;place-items:center;color:var(--soft);font-weight:600;font-size:17px}
+.st.bonus{border-style:dashed}
+.st.on{background:var(--hot);border:4px solid var(--hot);color:var(--onhot)}
+.st svg{width:56%}
+.facts{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:20px}
+.facts b{font:700 40px/1 Gabarito,sans-serif;color:var(--hot);margin-right:8px}
+.two{display:grid;gap:36px}
+.mh{display:flex;align-items:center;justify-content:space-between}
+.mh button{width:48px;font-size:28px;border-radius:50%}
+.mh button:disabled{opacity:.25;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin-top:8px}
+.cal span{font-size:15px;color:var(--soft);padding:6px 0}
+.cal button{aspect-ratio:1;min-height:44px;width:100%;max-width:54px;justify-self:center;border-radius:50%;padding:0}
+.cal .now{box-shadow:inset 0 0 0 3px var(--ink)}
+.cal .on{background:var(--hot);color:var(--onhot);font-weight:600}
+.cal button:disabled{color:var(--soft);opacity:.55;cursor:default}
+.note{color:var(--soft);font-size:16px}
+.list{list-style:none;margin:16px 0 0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:2px solid var(--line)}
+.list li span:last-child{color:var(--soft);text-align:right}
+.care p+p{margin-top:12px}.care h2{margin-bottom:14px}
+.proto{background:var(--field);padding-block:24px}
+.demo{background:var(--ink);color:var(--bg);text-align:center;padding:4px 16px}
+
+/* træning */
+.wo{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding-top:6px}
+.seg{display:flex;gap:5px;flex:1}
+.seg i{height:10px;flex:1;border-radius:5px;background:var(--floor)}
+.seg i.on{background:var(--ink)}
+.wo .field svg{height:clamp(200px,38vh,380px)}
+.wo .body{flex:1;padding-block:20px 12px;display:grid;gap:8px;align-content:start}
+.wo h1{font-size:clamp(30px,7vw,42px)}
+.big{font:700 clamp(38px,10vw,54px)/1 Gabarito,sans-serif;color:var(--hot);font-variant-numeric:tabular-nums}
+.big small{font-size:.5em}
+.cue{margin:8px 0 0;padding-left:22px}.cue li{padding:3px 0}
+.act{position:sticky;bottom:0;background:var(--bg);padding-block:10px max(10px,env(safe-area-inset-bottom))}
+.act div{display:flex;justify-content:space-between}
+.ouch{background:var(--field);border-radius:20px;padding:20px;display:grid;gap:10px;margin-top:8px}
+.ouch .b{display:flex;flex-wrap:wrap;gap:8px 20px}
+
+/* tjek af */
+.fin{min-height:100%;background:var(--field);display:grid;align-content:center;padding-block:32px;text-align:center}
+.fin .in{display:grid;gap:20px;justify-items:center;max-width:560px}
+.chk{width:min(62vw,250px);aspect-ratio:1;border-radius:50%;background:var(--bg);border:8px solid var(--hot);color:var(--hot);font:700 28px/1.1 Gabarito,sans-serif;display:grid;place-items:center;align-content:center}
+.chk svg{width:58%}
+.chk.on{background:var(--hot);color:var(--onhot);animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.8)}}
+.fin .week{width:min(100%,280px);margin:0}.fin .st:not(.on){border-color:var(--floor);color:var(--ink)}
+fieldset{border:0;margin:0;padding:0;width:100%}
+legend{padding:0 0 10px;font:700 21px/1.2 Gabarito,sans-serif;width:100%}
+.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt button{background:var(--bg);border-radius:14px;min-height:56px;font-weight:600;padding:6px}
+.opt [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.say{background:var(--bg);border-radius:16px;padding:14px 18px;width:100%}
+#toast{position:fixed;inset:auto 16px 16px;margin-inline:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 10px 6px 20px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+#toast[hidden]{display:none}
+@media(min-width:680px){
+.hero .in{grid-template-columns:1fr 1fr;align-items:end;gap:32px}
+.hero .txt{padding-block:20px 52px}.hero svg{height:380px}
+.two{grid-template-columns:1fr 1fr;gap:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+/* ---------- Øvelser: ret tekster og antal her ---------- */
+// n = gentagelser, sec = sekunder, side = på hver side
+const EX={
+ march:{name:'Gå på stedet',sec:60,cue:['Gå stille og roligt, og lad armene svinge med.','Løft kun knæene så højt, som det er rart.'],easy:'Gå en tur rundt i stuen i stedet. Det er lige så godt.'},
+ sit:{name:'Rejs dig fra stolen',n:8,cue:['Sæt fødderne i hoftebreddes afstand.','Læn dig lidt frem, og pres op gennem hælene.','Sæt dig langsomt ned igen.'],easy:'Læg en fast pude på stolen, så du sidder højere, og skub fra med hænderne på lårene.'},
+ wall:{name:'Armbøjning mod væggen',n:8,cue:['Hænderne på væggen i skulderhøjde.','Hold kroppen lige som et bræt.','Bøj armene roligt, og skub fra igen.'],easy:'Stil dig et skridt tættere på væggen.'},
+ bridge:{name:'Bækkenløft',n:8,cue:['Lig på ryggen med bøjede knæ. Sengen er også fin.','Knib ballerne sammen, og løft numsen.','Løft kun så højt, at lænden stadig føles god.'],easy:'Løft kun et par centimeter, eller nøjes med at knibe ballerne sammen i 5 sekunder.'},
+ knee:{name:'Liggende knæløft',n:6,side:1,cue:['Spænd let i maven, og hold lænden i ro.','Løft ét knæ op over hoften, og sæt foden ned igen.','Skift ben hver gang, og husk at trække vejret.'],easy:'Løft kun foden lige fri af underlaget, eller lad hælen glide frem og tilbage.'},
+ row:{name:'Træk med vandflaske',n:8,side:1,cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Stå mere oprejst, og brug en halvfuld flaske eller slet ingen.'},
+ side:{name:'Benløft til siden',n:8,side:1,cue:['Hold fast i en stoleryg.','Løft benet lidt ud til siden med strakt knæ.','Stå rank. Et lille løft er nok.'],easy:'Lad tåen blive på gulvet, og skub bare foden lidt ud til siden.'},
+ plank:{name:'Planke mod køkkenbordet',sec:15,cue:['Hænderne på bordkanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tættere på bordet, så du står mere oprejst.'}};
+const PLAN={
+ A:{name:'Træning A',ex:['sit','wall','bridge','knee'],need:'En stol, en fri væg og et tæppe eller din seng'},
+ B:{name:'Træning B',ex:['sit','row','side','plank'],need:'En stol, køkkenbordet og en fyldt vandflaske'}};
+const GOAL=2;
+
+/* ---------- Figuren: led beregnes, så arme og ben altid passer ---------- */
+const T=44.5,A=32;
+const stand=o=>({h:[160,119],s:[160,57],f:[160,207],b:[160,207],a:[170,114],c:[150,114],...o});
+const lie=o=>({h:[170,202],s:[108,202],hd:[84,199],f:[224,207],b:[216,207],a:[168,208],c:[168,208],ea:-1,...o});
+const pl={h:[144,131],s:[175,77],f:[98.5,207],b:[98,207],a:[222,113],c:[216,113]};
+const POSE={
+ march:[stand({}),stand({f:[176,166],a:[142,108],c:[186,102]}),stand({}),stand({b:[176,166],a:[186,102],c:[142,108]})],
+ sit:[{h:[112,164],s:[114,102],f:[156,207],b:[150,207],a:[160,142],c:[154,142]},{h:[122,156],s:[156,104],f:[156,207],b:[150,207],a:[214,120],c:[208,120]},{h:[150,119],s:[152,57],f:[156,207],b:[150,207],a:[164,115],c:[144,115]},{h:[122,156],s:[156,104],f:[156,207],b:[150,207],a:[214,120],c:[208,120]}],
+ wall:[{h:[160,123],s:[180,64],f:[130,207],b:[124,207],a:[241,74],c:[241,68]},{h:[176,131],s:[208,78],f:[130,207],b:[124,207],a:[241,78],c:[241,72]}],
+ bridge:[lie({}),lie({h:[164,171]})],
+ knee:[lie({}),lie({f:[214,160]}),lie({}),lie({b:[214,160]})],
+ row:[{h:[110,122],s:[165,94],f:[124,207],b:[104,207],a:[166,156],c:[213,113]},{h:[110,122],s:[165,94],f:[124,207],b:[104,207],a:[140,120],c:[213,113]}],
+ side:[{front:1,h:[160,119],s:[160,60],f:[171,207],b:[149,207],a:[186,116],c:[111,106]},{front:1,h:[158,119],s:[156,60],f:[216,192],b:[149,207],a:[186,114],c:[111,106]}],
+ plank:[pl,{...pl,s:[175,79],h:[144,133]}]};
+const chair=(x,f=1)=>`<g stroke="var(--propb)" stroke-width="7" stroke-linecap="round"><path d="M${x} 212V104M${x+56*f} 212V178"/></g><path d="M${x} 178h${60*f}" stroke="var(--prop)" stroke-width="10" stroke-linecap="round"/><path d="M${x} 108v34" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/>`;
+const counter='<path d="M212 124h900v91h-900z" fill="var(--propb)"/><path d="M204 118h900v9h-900z" fill="var(--prop)"/><path d="M232 142h52v60h-52z" fill="none" stroke="var(--prop)" stroke-width="3"/><path d="M250 152h16" stroke="var(--prop)" stroke-width="4" stroke-linecap="round"/>';
+const mat='<rect x="58" y="211" width="196" height="8" rx="4" fill="var(--prop)"/>';
+const PROP={sit:chair(80),wall:'<path d="M249-900h900v1115h-900z" fill="var(--prop)"/>',bridge:mat,knee:mat,row:counter,plank:counter,side:chair(106,-1),march:''};
+const mid=(a,b,l,s)=>{const x=b[0]-a[0],y=b[1]-a[1],r=Math.hypot(x,y)||1,d=Math.min(r,2*l-.1),h=Math.sqrt(l*l-d*d/4)*s,u=x/r,v=y/r;
+ return[[a[0]+u*d/2-v*h,a[1]+v*d/2+u*h],[a[0]+u*d,a[1]+v*d]]};
+const ln=(p,c,w)=>`<polyline points="${p.map(q=>q.map(n=>n.toFixed(1))).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const off=(p,x)=>[p[0]+x,p[1]];
+const body=(p,bottle)=>{
+ const w=p.front?1:0,leg=(h,f,c)=>{const[k,e]=mid(h,f,T,-1),t=w?[e[0]+(f[0]>160?5:-5),e[1]+4]:[e[0]+16,e[1]+3];return ln([[e[0]-1,e[1]+3],t],'var(--top)',11)+ln([h,k,e],c,17)};
+ const arm=(s,t,c,k,b)=>{const[e,q]=mid(s,t,A,b);return ln([s,e,q],k,11)+ln([s,[(s[0]*.45+e[0]*.55),(s[1]*.45+e[1]*.55)]],c,15)+`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="${k}"/>`};
+ const L=Math.hypot(p.s[0]-p.h[0],p.s[1]-p.h[1]);let u=[(p.s[0]-p.h[0])/L,(p.s[1]-p.h[1])/L];
+ const hd=p.hd||[p.s[0]+u[0]*27,p.s[1]+u[1]*27];const g=Math.hypot(hd[0]-p.s[0],hd[1]-p.s[1]);u=[(hd[0]-p.s[0])/g,(hd[1]-p.s[1])/g];
+ const f=w?[0,0]:[-u[1],u[0]],at=(m,n)=>`cx="${(hd[0]+f[0]*m+u[0]*n).toFixed(1)}" cy="${(hd[1]+f[1]*m+u[1]*n).toFixed(1)}"`;
+ return arm(off(p.s,w*-15),p.c,'var(--topb)','var(--skinb)',p.ea||1)+leg(off(p.h,w*-9),p.b,'var(--legb)')
+ +ln([p.s,hd],'var(--skinb)',10)
+ +(w?ln([off(p.s,-12),off(p.s,12),off(p.h,9),off(p.h,-9),off(p.s,-12)],'var(--top)',14)+`<path d="M${p.s[0]-10} ${p.s[1]}h20l-3 58h-14z" fill="var(--top)"/>`:'')
+ +leg(off(p.h,w*9),p.f,'var(--leg)')+(w?'':ln([p.s,p.h],'var(--top)',26))
+ +`<circle ${at(-11,6)} r="${w?0:7}" fill="var(--hair)"/><circle ${at(-1,3)} r="16" fill="var(--hair)"/><circle ${at(3,-1)} r="12.5" fill="var(--skin)"/>`
+ +(w?`<circle cx="${hd[0]-4}" cy="${hd[1]}" r="1.6" fill="#35132f"/><circle cx="${hd[0]+4}" cy="${hd[1]}" r="1.6" fill="#35132f"/>`:`<circle ${at(10,1)} r="1.7" fill="#35132f"/>`)
+ +(bottle?`<rect x="${p.a[0]-14}" y="${p.a[1]-6}" width="28" height="13" rx="4" fill="#6fc3e8"/><rect x="${p.a[0]+13}" y="${p.a[1]-3}" width="6" height="7" rx="2" fill="#fff"/>`:'')
+ +arm(off(p.s,w*15),p.a,'var(--topb)','var(--skin)',w?-1:p.ea||1)};
+const mix=(p,q,t)=>{const o={...p};for(const k in p)if(Array.isArray(p[k]))o[k]=p[k].map((n,i)=>n+(q[k][i]-n)*t);return o};
+const fig=id=>`<svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Figur der viser øvelsen ${EX[id].name}"><circle cx="160" cy="112" r="106" fill="var(--sun)"/><path d="M-1500 215h3300v400h-3300z" fill="var(--floor)"/>${PROP[id]}<g data-fig="${id}"></g></svg>`;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const draw=now=>{for(const g of document.querySelectorAll('[data-fig]')){const id=g.dataset.fig,P=POSE[id];
+ if(still.matches){if(!g.firstChild)g.innerHTML=`<g opacity=".28">${body(P[0],id=='row')}</g>`+body(P[id=='sit'?2:1],id=='row');continue}
+ const D=id=='march'?520:id=='sit'?900:1500,x=now/D,i=Math.floor(x)%P.length,t=Math.min(1,(x%1)*(id=='sit'?1.15:1.4)),e=t*t*(3-2*t);
+ g.innerHTML=body(mix(P[i],P[(i+1)%P.length],e),id=='row')}
+ requestAnimationFrame(draw)};
+
+/* ---------- Data ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let real=load('traening-log',{}),demo=null,cur=load('traening-nu',null),left=0,tick=0,ouch=false,undo=null,off_=0,wl=null;
+const L=()=>demo||real,keep=()=>{if(!demo)save('traening-log',real)},keepCur=()=>save('traening-nu',cur);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=(n,d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const monday=d=>day(-((d.getDay()+6)%7),d);
+const count=m=>[0,1,2,3,4,5,6].filter(i=>L()[iso(day(i,m))]).length;
+const streak=()=>{let m=monday(new Date()),n=0;if(count(m)>=GOAL)n++;for(m=day(-7,m);count(m)>=GOAL;m=day(-7,m))n++;return n};
+const days=()=>Object.keys(L()).sort();
+const next=()=>{const l=days().filter(k=>L()[k].p).pop();return l&&L()[l].p=='A'?'B':'A'};
+// Tre lette træninger i træk uden smerter: lidt flere gentagelser. Hård eller smertefuld: lidt færre.
+const level=()=>{let v=0,e=0;for(const k of days()){const r=L()[k];if(r.f=='hard'||r.o=='meget'){v=Math.max(-1,v-1);e=0}else if(r.f=='let'&&r.o!='lidt'){if(++e==3){v=Math.min(3,v+1);e=0}}else if(r.f)e=0}return v};
+const amt=(id,v=level())=>{const x=EX[id];return id=='march'?x.sec:x.sec?x.sec+5*v:x.n+2*v};
+const say=(id,v)=>EX[id].sec?`${amt(id,v)} sekunder`:`${amt(id,v)} gange${EX[id].side?' på hver side':''}`;
+
+/* ---------- Skærme ---------- */
+const tick_='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 25l11 11 20-24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const app=document.getElementById('app'),toast=document.getElementById('toast');
+const stamps=()=>{const n=count(monday(new Date()));return`<div class="week" role="img" aria-label="${n} træninger i denne uge">${[0,1,2].map(i=>`<div class="st ${i==2?'bonus':''} ${i<n?'on':''}">${i<n?tick_:i==2?'Bonus':i+1}</div>`).join('')}</div>`};
+const weekSay=()=>['To træninger, så er ugens mål nået.','Godt i gang. Én mere, så er ugens mål nået.','Ugens mål er nået. En tredje er ren bonus.'][count(monday(new Date()))]||'Tre træninger på en uge. Det er stærkt.';
+const MON='januar februar marts april maj juni juli august september oktober november december'.split(' ');
+const cal=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth()+off_,1),pad=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+ return`<div class="mh"><button data-do="mo" data-v="-1" aria-label="Forrige måned">‹</button><h2>${MON[m.getMonth()][0].toUpperCase()+MON[m.getMonth()].slice(1)} ${m.getFullYear()}</h2><button data-do="mo" data-v="1" aria-label="Næste måned" ${off_>=0?'disabled':''}>›</button></div>
+ <div class="cal">${['ma','ti','on','to','fr','lø','sø'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(pad)}${Array.from({length:len},(_,i)=>{const d=new Date(m.getFullYear(),m.getMonth(),i+1),k=iso(d),on=!!L()[k];
+ return`<button data-do="day" data-v="${k}" class="${on?'on':''} ${k==iso(t)?'now':''}" aria-pressed="${on}" aria-label="${i+1}. ${MON[m.getMonth()]}${on?', trænet':''}" ${d>t?'disabled':''}>${i+1}</button>`}).join('')}</div>`};
+const home=()=>{const p=PLAN[next()],k=next(),done=L()[iso(new Date())],yes=L()[iso(day(-1))],s=streak(),all=days().length;
+ return`${demo?'<div class="demo">Du ser eksempeldata. <button class="alt" data-do="demo">Tilbage til min egen</button></div>':''}
+ <section class="field hero"><div class="in"><div class="txt">
+ ${done?`<h1 tabindex="-1">Du har trænet i dag</h1><p>Godt klaret. Hold gerne en hviledag i morgen, så musklerne kan nå at blive stærkere.</p><button class="alt" data-do="start" data-v="2">Tag en træning mere</button>`
+ :`<h1 tabindex="-1">Klar til dagens træning?</h1><p>4 øvelser, ca. 12 minutter.${yes?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
+ <button class="go" data-do="start" data-v="2">Start træning</button><button class="alt" data-do="start" data-v="1">Kun lidt tid? Tag den korte på 6 min.</button>`}
+ </div>${fig('sit')}</div></section>
+ <div class="in"><section class="sec two"><div><h2>Denne uge</h2>${stamps()}<p>${weekSay()}</p>
+ <div class="facts">${s?`<p><b>${s}</b>${s==1?'uge':'uger i træk'} med målet nået</p>`:''}${all?`<p><b>${all}</b>${all==1?'træning':'træninger'} i alt</p>`:''}</div></div>
+ <div>${cal()}<p class="note">Trænet uden appen? Tryk på dagen for at tjekke den af.</p></div></section>
+ <section class="sec two"><div><h2>${done?'Næste gang':'I dag'}: ${p.name}</h2><ul class="list">${p.ex.map(e=>`<li><span>${EX[e].name}</span><span>${say(e)}</span></li>`).join('')}</ul></div>
+ <div><h2>Find frem</h2><p style="margin-top:14px">${p.need}.</p><p style="margin-top:12px">Vi starter med et minuts opvarmning. ${k=='A'?'De to sidste øvelser foregår liggende.':'Alt foregår stående, så du skal ikke ned på gulvet.'}</p></div></section>
+ <section class="sec two care"><div><h2>Hvad må jeg mærke?</h2><p>Det er normalt at blive varm, forpustet og lidt øm i musklerne dagen efter.</p><p>Du må gerne mærke lænd og hofte en smule, så længe det falder til ro igen inden næste dag. Du skal ikke strække helt ud i yderstillingen.</p></div>
+ <div><h2>Hvornår skal jeg stoppe?</h2><p>Stop øvelsen ved skarp smerte, eller hvis det stråler ned i benet. Bliver det ved, så tal med din læge eller en fysioterapeut.</p><p>Kontakt læge eller lægevagt med det samme ved følelsesløshed i skridtet, problemer med at lade vandet eller holde på det, eller pludselig svaghed i benene. Ring 112 ved trykken for brystet.</p></div></section></div>
+ ${demo?'':'<div class="proto"><div class="in"><p>Dette er en prototype. <button class="alt" data-do="demo">Se den med eksempeldata efter fem uger</button></p></div></div>'}`};
+const work=()=>{const s=cur.steps[cur.i],x=EX[s.x],sec=x.sec,N=cur.steps.length;
+ return`<div class="wo"><div class="field"><div class="in bar"><button class="alt" data-do="stop">Stop</button><div class="seg" role="img" aria-label="Trin ${cur.i+1} af ${N}">${cur.steps.map((_,i)=>`<i class="${i<=cur.i?'on':''}"></i>`).join('')}</div></div>${fig(s.x)}</div>
+ <div class="in body"><p class="note">${s.x=='march'?'Opvarmning':cur.r==1?'Kort træning':`Runde ${s.r} af 2`}</p><h1 tabindex="-1">${x.name}</h1>
+ <p class="big" id="big">${sec?`${left||amt(s.x,cur.v)} <small>sekunder</small>`:`${amt(s.x,cur.v)} <small>gange${x.side?' på hver side':''}</small>`}</p>
+ ${ouch?`<div class="ouch"><h3>Prøv en lettere udgave</h3><p>${x.easy}</p><p>Gør det stadig ondt, så spring øvelsen over. Træningen tæller lige meget.</p><div class="b"><button class="alt" data-do="skip">Spring over</button><button class="alt" data-do="ouch">Tilbage til øvelsen</button></div></div>`
+ :`<ul class="cue">${x.cue.map(c=>`<li>${c}</li>`).join('')}</ul>`}</div>
+ ${ouch?'':`<div class="act"><div class="in" style="display:block">${sec&&!tick?`<button class="go" data-do="timer">Start tiden</button>`:`<button class="go" data-do="next">${tick?'Videre':'Færdig, videre'}</button>`}
+ <div><button class="alt" data-do="back" ${cur.i?'':'style="visibility:hidden"'}>Tilbage</button><button class="alt" data-do="ouch">Gør det ondt?</button></div></div></div>`}</div>`};
+const fin=()=>{const r=cur.ok&&L()[iso(new Date())],o=(k,v,t)=>`<button data-do="${k}" data-v="${v}" aria-pressed="${r[k]==v}">${t}</button>`;
+ if(!r)return`<div class="fin"><div class="in"><h1 tabindex="-1">Det var det hele!</h1><button class="chk" data-do="check">Tryk for at<br>tjekke af</button><button class="alt" data-do="back">Tilbage til øvelserne</button></div></div>`;
+ const d=level()-cur.v,msg=r.o=='meget'?'Godt, du siger det. Vi skruer ned næste gang. Tag de lette udgaver, og tal med din læge eller en fysioterapeut, hvis det ikke går over.':d>0?'Du er blevet stærkere. Næste gang får du lidt flere gentagelser.':r.f=='hard'?'Flot kæmpet. Næste gang bliver lidt lettere.':r.f&&r.o?'Tak. Vi fortsætter på samme niveau næste gang.':'';
+ return`<div class="fin"><div class="in"><div class="chk ${cur.pop?'on':'on" style="animation:none'}">${tick_}</div><h1 tabindex="-1">Godt klaret!</h1>${stamps()}<p>${weekSay()}</p>
+ <fieldset><legend>Hvordan var det?</legend><div class="opt">${o('f','let','Let')}${o('f','ok','Tilpas')}${o('f','hard','Hårdt')}</div></fieldset>
+ <fieldset><legend>Gjorde det ondt?</legend><div class="opt">${o('o','nej','Nej')}${o('o','lidt','Lidt')}${o('o','meget','Meget')}</div></fieldset>
+ ${msg?`<p class="say" role="status">${msg}</p>`:''}<button class="go" data-do="home">Færdig for i dag</button></div></div>`};
+const show=top=>{app.innerHTML=!cur?home():cur.i<cur.steps.length?work():fin();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
+const quiet=()=>{clearInterval(tick);tick=0;left=0;ouch=false};
+const hint=(t,u)=>{undo=u;toast.innerHTML=`<span>${t}</span><button class="alt" data-do="undo">Fortryd</button>`;toast.hidden=false;clearTimeout(hint.t);hint.t=setTimeout(()=>toast.hidden=true,7000)};
+const awake=async on=>{try{if(on)wl=await navigator.wakeLock.request('screen');else{await wl?.release();wl=null}}catch{}};
+
+const DO={
+ start(v){const r=+v,p=next(),steps=[{x:'march',r:0}];for(let i=1;i<=r;i++)for(const x of PLAN[p].ex)steps.push({x,r:i});cur={p,r,steps,i:0,v:level(),d:iso(new Date())};quiet();keepCur();awake(1);show(1)},
+ stop(){const c=cur;quiet();cur=null;keepCur();awake(0);show(1);hint('Træningen er stoppet.',()=>{cur=c;keepCur();show(1)})},
+ next(){quiet();cur.i++;keepCur();show(1)},
+ back(){quiet();cur.i=Math.max(0,cur.i-1);keepCur();show(1)},
+ ouch(){ouch=!ouch;show()},
+ skip(){const x=cur.steps[cur.i].x;quiet();cur.steps=cur.steps.filter((s,i)=>i<cur.i||s.x!=x);keepCur();show(1)},
+ timer(){const s=cur.steps[cur.i],end=Date.now()+amt(s.x,cur.v)*1e3;left=amt(s.x,cur.v);
+  tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1e3));const b=document.getElementById('big');if(!left){clearInterval(tick);if(b)b.textContent='Flot!';try{navigator.vibrate?.(300)}catch{}}else if(b)b.firstChild.data=left+' '},200);show()},
+ check(){const k=iso(new Date());L()[k]={p:cur.p,s:cur.r==1?1:0};keep();cur.ok=1;cur.pop=1;keepCur();show(1);cur.pop=0;awake(0)},
+ f(v){L()[iso(new Date())].f=v;keep();show()},
+ o(v){L()[iso(new Date())].o=v;keep();show()},
+ home(){quiet();cur=null;keepCur();show(1)},
+ mo(v){off_+=+v;show()},
+ day(k){const l=L(),was=l[k],[,m,d]=k.split('-');if(was)delete l[k];else l[k]={};keep();show();hint(`${+d}. ${MON[m-1]} er ${was?'fjernet':'tjekket af'}.`,()=>{if(was)l[k]=was;else delete l[k];keep();show()})},
+ undo(){toast.hidden=true;undo?.();undo=null},
+ demo(){off_=0;toast.hidden=true;if(demo)demo=null;else{demo={};const m=monday(new Date());let p=0;
+  [[-35,[1,4]],[-28,[0,3]],[-21,[1,3,5]],[-14,[0,3]],[-7,[1,3,6]],[0,[0]]].forEach(([w,a])=>a.forEach(i=>{const d=day(w+i,m);if(iso(d)<iso(new Date()))demo[iso(d)]={p:'AB'[p++%2],f:p%3==1?'let':'ok',o:p==4?'lidt':'nej'}}))}show(1)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.v)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur&&cur.i<cur.steps.length)awake(1);else if(!cur)show()}});
+if(cur&&(cur.d!=iso(new Date())||cur.ok)){cur=null;keepCur()}
+show();requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
