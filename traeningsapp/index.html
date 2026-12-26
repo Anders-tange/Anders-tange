@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Min træning</title>
-<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning derhjemme to til tre gange om ugen. Man følger én øvelse ad gangen med en animeret figur, tjekker træningen af til sidst og ser ugens mål og en kalender. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
+<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning derhjemme to til tre gange om ugen. Man følger én øvelse ad gangen med en animeret figur, tjekker træningen af til sidst og ser ugens mål, en kalender og sin fremgang. Øvelserne bliver gradvist sværere, og en stoletest viser styrken over tid. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
 <style>
@@ -62,6 +62,21 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 .proto{background:var(--field);padding-block:24px}
 .demo{background:var(--ink);color:var(--bg);text-align:center;padding:4px 16px}
 
+.prog{margin-top:22px}.prog h3{margin-bottom:8px}
+.go.small{font-size:20px;min-height:56px;padding:14px 22px;margin-top:18px;width:auto}
+.bars{display:flex;align-items:flex-end;gap:12px;margin:18px 0 8px;border-bottom:2px solid var(--line);margin-bottom:38px}
+.bars div{position:relative;width:64px;display:grid;justify-items:center;gap:6px}
+.bars b{font:700 26px/1 Gabarito,sans-serif}.bars i{width:40px;background:var(--hot);border-radius:5px 5px 0 0}
+.bars span{position:absolute;top:calc(100% + 6px);font-size:15px;color:var(--soft);white-space:nowrap}
+.lad{list-style:none;margin:0 0 12px;padding:0}.lad li{padding:12px 0}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0 6px}
+.tri i{height:14px;background:var(--line);border-radius:4px;overflow:hidden}.tri u{display:block;height:100%;background:var(--hot);border-radius:0 4px 4px 0}
+em{font-style:normal;font-weight:600;color:var(--hot)}.list li em{display:block;font-size:16px}
+.amt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}.up{font-size:16px;background:var(--field);border-radius:10px;padding:4px 12px;font-weight:600}
+.cnt{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;max-width:340px;margin-block:12px}
+.cnt button{height:72px;border-radius:50%;background:var(--field);font:700 34px/1 Gabarito,sans-serif}.cnt output{text-align:center;font:700 72px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
+.say .list{margin-top:8px;text-align:left}
+
 /* træning */
 .wo{min-height:100%;display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:12px;padding-top:6px}
@@ -107,20 +122,41 @@ legend{padding:0 0 10px;font:700 21px/1.2 Gabarito,sans-serif;width:100%}
 <div id="toast" role="status" hidden></div>
 <script>
 {
-/* ---------- Øvelser: ret tekster og antal her ---------- */
-// n = gentagelser, sec = sekunder, side = på hver side
+/* ---------- Øvelser: ret tekster, antal og trin her ---------- */
+// Hver øvelse har tre trin. pace sænker tempoet for øvelser, der er med i begge træninger. På hvert trin går hun fra lo til hi (gentagelser eller sekunder), derefter kommer næste trin.
 const EX={
- march:{name:'Gå på stedet',sec:60,cue:['Gå stille og roligt, og lad armene svinge med.','Løft kun knæene så højt, som det er rart.'],easy:'Gå en tur rundt i stuen i stedet. Det er lige så godt.'},
- sit:{name:'Rejs dig fra stolen',n:8,cue:['Sæt fødderne i hoftebreddes afstand.','Læn dig lidt frem, og pres op gennem hælene.','Sæt dig langsomt ned igen.'],easy:'Læg en fast pude på stolen, så du sidder højere, og skub fra med hænderne på lårene.'},
- wall:{name:'Armbøjning mod væggen',n:8,cue:['Hænderne på væggen i skulderhøjde.','Hold kroppen lige som et bræt.','Bøj armene roligt, og skub fra igen.'],easy:'Stil dig et skridt tættere på væggen.'},
- bridge:{name:'Bækkenløft',n:8,cue:['Lig på ryggen med bøjede knæ. Sengen er også fin.','Knib ballerne sammen, og løft numsen.','Løft kun så højt, at lænden stadig føles god.'],easy:'Løft kun et par centimeter, eller nøjes med at knibe ballerne sammen i 5 sekunder.'},
- knee:{name:'Liggende knæløft',n:6,side:1,cue:['Spænd let i maven, og hold lænden i ro.','Løft ét knæ op over hoften, og sæt foden ned igen.','Skift ben hver gang, og husk at trække vejret.'],easy:'Løft kun foden lige fri af underlaget, eller lad hælen glide frem og tilbage.'},
- row:{name:'Træk med vandflaske',n:8,side:1,cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Stå mere oprejst, og brug en halvfuld flaske eller slet ingen.'},
- side:{name:'Benløft til siden',n:8,side:1,cue:['Hold fast i en stoleryg.','Løft benet lidt ud til siden med strakt knæ.','Stå rank. Et lille løft er nok.'],easy:'Lad tåen blive på gulvet, og skub bare foden lidt ud til siden.'},
- plank:{name:'Planke mod køkkenbordet',sec:15,cue:['Hænderne på bordkanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tættere på bordet, så du står mere oprejst.'}};
+ march:{sec:1,lo:60,hi:60,step:1,trin:[{name:'Gå på stedet',cue:['Gå stille og roligt, og lad armene svinge med.','Løft kun knæene så højt, som det er rart.'],easy:'Gå en tur rundt i stuen i stedet. Det er lige så godt.'}]},
+ sit:{lo:8,hi:12,step:1,pace:.5,trin:[
+  {name:'Rejs dig fra stolen',cue:['Sæt fødderne i hoftebreddes afstand.','Læn dig lidt frem, og pres op gennem hælene.','Sæt dig langsomt ned igen.'],easy:'Læg en fast pude på stolen, så du sidder højere, og skub fra med hænderne på lårene.'},
+  {name:'Rejs dig med armene over kors',cue:['Kryds armene foran brystet.','Læn dig lidt frem, og lad benene gøre arbejdet.','Sæt dig langsomt ned igen.'],easy:'Slip armene, og stræk dem frem foran dig, når du rejser dig.'},
+  {name:'Rejs dig med en flaske i favnen',need:'en stor fyldt vandflaske',cue:['Hold flasken ind til brystet med begge hænder.','Læn dig lidt frem, og pres op gennem hælene.','Tæl til tre på vej ned.'],easy:'Stil flasken væk, og kryds armene i stedet.'}]},
+ wall:{lo:8,hi:12,step:1,trin:[
+  {name:'Armbøjning mod væggen',cue:['Hænderne på væggen i skulderhøjde.','Hold kroppen lige som et bræt.','Bøj armene roligt, og skub fra igen.'],easy:'Stil dig et skridt tættere på væggen.'},
+  {name:'Armbøjning længere fra væggen',cue:['Gå et lille skridt længere tilbage end før.','Hold kroppen lige som et bræt.','Bøj armene roligt, og skub fra igen.'],easy:'Gå skridtet frem mod væggen igen.'},
+  {name:'Armbøjning mod køkkenbordet',need:'køkkenbordet',cue:['Hænderne på bordkanten, og gå fødderne bagud.','Hold mave og baller spændt.','Sænk brystet mod kanten, og skub fra igen.'],easy:'Gå tilbage til væggen.'}]},
+ bridge:{lo:8,hi:12,step:1,trin:[
+  {name:'Bækkenløft',cue:['Lig på ryggen med bøjede knæ. Sengen er også fin.','Knib ballerne sammen, og løft numsen.','Løft kun så højt, at lænden stadig føles god.'],easy:'Løft kun et par centimeter, eller nøjes med at knibe ballerne sammen i 5 sekunder.'},
+  {name:'Bækkenløft med pause',slow:1,cue:['Løft numsen som før.','Bliv oppe, mens du tæller til tre.','Sænk langsomt ned igen.'],easy:'Drop pausen, og løft lidt lavere.'},
+  {name:'Bækkenløft med armene i vejret',slow:1,cue:['Stræk armene op mod loftet.','Løft numsen, og tæl til tre.','Hold hofterne i ro, og sænk langsomt.'],easy:'Læg armene ned langs siden igen.'}]},
+ knee:{lo:6,hi:10,step:1,side:1,trin:[
+  {name:'Liggende knæløft',cue:['Spænd let i maven, og hold lænden i ro.','Løft ét knæ op over hoften, og sæt foden ned igen.','Skift ben hver gang, og husk at trække vejret.'],easy:'Løft kun foden lige fri af underlaget, eller lad hælen glide frem og tilbage.'},
+  {name:'Tåtap med løftede ben',cue:['Løft begge knæ op over hoften, ét ad gangen.','Tap tæerne let i underlaget, og skift ben.','Hold lænden i ro hele vejen.'],easy:'Lad den ene fod blive på underlaget, mens den anden arbejder.'},
+  {name:'Benstræk med løftede ben',cue:['Begge knæ over hoften.','Stræk ét ben skråt frem, og træk det ind igen.','Stræk kun så langt, at lænden bliver i ro.'],easy:'Tap tæerne i underlaget i stedet for at strække benet.'}]},
+ row:{lo:8,hi:12,step:1,side:1,trin:[
+  {name:'Træk med lille flaske',need:'en halvliters vandflaske',cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Stå mere oprejst, og brug en halvfuld flaske eller slet ingen.'},
+  {name:'Træk med stor flaske',need:'en stor vandflaske på 1½ liter',cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Hæld halvdelen af vandet ud, eller brug den lille flaske.'},
+  {name:'Træk med indkøbsnet',need:'et indkøbsnet med to store flasker',cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk nettet op mod hoften, og sænk det roligt.'],easy:'Tag den ene flaske op af nettet.'}]},
+ side:{lo:8,hi:12,step:1,side:1,trin:[
+  {name:'Benløft til siden',cue:['Hold fast i en stoleryg.','Løft benet lidt ud til siden med strakt knæ.','Stå rank. Et lille løft er nok.'],easy:'Lad tåen blive på gulvet, og skub bare foden lidt ud til siden.'},
+  {name:'Benløft med pause',slow:1,cue:['Hold fast i en stoleryg.','Løft benet lidt ud, og tæl til to.','Sænk langsomt uden at læne kroppen.'],easy:'Drop pausen, og løft lidt lavere.'},
+  {name:'Benløft med let støtte',slow:1,cue:['Hvil kun fingerspidserne på stoleryggen.','Løft benet lidt ud, og tæl til to.','Tag fat i stolen, hvis du vakler.'],easy:'Hold godt fast i stolen igen.'}]},
+ plank:{sec:1,lo:15,hi:30,step:3,trin:[
+  {name:'Planke mod køkkenbordet',cue:['Hænderne på bordkanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tættere på bordet, så du står mere oprejst.'},
+  {name:'Planke med fodløft',slow:1,cue:['Stå i planken mod køkkenbordet.','Løft én fod lidt fra gulvet, og skift roligt.','Hold hofterne i ro.'],easy:'Behold begge fødder på gulvet.'},
+  {name:'Planke mod sofaen',need:'en sofa eller lænestol, der står fast',cue:['Hænderne på sofakanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tilbage til køkkenbordet, som er højere.'}]}};
 const PLAN={
- A:{name:'Træning A',ex:['sit','wall','bridge','knee'],need:'En stol, en fri væg og et tæppe eller din seng'},
- B:{name:'Træning B',ex:['sit','row','side','plank'],need:'En stol, køkkenbordet og en fyldt vandflaske'}};
+ A:{name:'Træning A',ex:['sit','wall','bridge','knee'],need:['en stol','en fri væg','et tæppe eller din seng']},
+ B:{name:'Træning B',ex:['sit','row','side','plank'],need:['en stol','køkkenbordet']}};
 const GOAL=2;
 
 /* ---------- Figuren: led beregnes, så arme og ben altid passer ---------- */
@@ -128,6 +164,8 @@ const T=44.5,A=32;
 const stand=o=>({h:[160,119],s:[160,57],f:[160,207],b:[160,207],a:[170,114],c:[150,114],...o});
 const lie=o=>({h:[170,202],s:[108,202],hd:[84,199],f:[224,207],b:[216,207],a:[168,208],c:[168,208],ea:-1,...o});
 const pl={h:[144,131],s:[175,77],f:[98.5,207],b:[98,207],a:[222,113],c:[216,113]};
+const SIT=(a,c)=>[[112,164,114,102],[122,156,156,104],[150,119,152,57],[122,156,156,104]].map(([x,y,m,n])=>({h:[x,y],s:[m,n],f:[156,207],b:[150,207],a:[m+a[0],n+a[1]],c:[m+c[0],n+c[1]]}));
+const BU={f:[214,160],b:[210,160]};
 const POSE={
  march:[stand({}),stand({f:[176,166],a:[142,108],c:[186,102]}),stand({}),stand({b:[176,166],a:[186,102],c:[142,108]})],
  sit:[{h:[112,164],s:[114,102],f:[156,207],b:[150,207],a:[160,142],c:[154,142]},{h:[122,156],s:[156,104],f:[156,207],b:[150,207],a:[214,120],c:[208,120]},{h:[150,119],s:[152,57],f:[156,207],b:[150,207],a:[164,115],c:[144,115]},{h:[122,156],s:[156,104],f:[156,207],b:[150,207],a:[214,120],c:[208,120]}],
@@ -136,16 +174,28 @@ const POSE={
  knee:[lie({}),lie({f:[214,160]}),lie({}),lie({b:[214,160]})],
  row:[{h:[110,122],s:[165,94],f:[124,207],b:[104,207],a:[166,156],c:[213,113]},{h:[110,122],s:[165,94],f:[124,207],b:[104,207],a:[140,120],c:[213,113]}],
  side:[{front:1,h:[160,119],s:[160,60],f:[171,207],b:[149,207],a:[186,116],c:[111,106]},{front:1,h:[158,119],s:[156,60],f:[216,192],b:[149,207],a:[186,114],c:[111,106]}],
- plank:[pl,{...pl,s:[175,79],h:[144,133]}]};
+ plank:[pl,{...pl,s:[175,79],h:[144,133]}],
+ sit1:SIT([17,3],[14,9]),sit2:SIT([27,27],[24,31]),
+ wall1:[{h:[153,129],s:[182,75],f:[110,207],b:[104,207],a:[241,76],c:[241,70]},{h:[165,138],s:[204,91],f:[110,207],b:[104,207],a:[241,82],c:[241,76]}],
+ wall2:[pl,{...pl,h:[158,141],s:[199,95]}],
+ bridge2:[lie({a:[114,142],c:[108,142]}),lie({h:[164,171],a:[114,142],c:[108,142]})],
+ knee1:[lie(BU),lie({...BU,f:[224,204]}),lie(BU),lie({...BU,b:[224,204]})],
+ knee2:[lie(BU),lie({...BU,f:[252,182]}),lie(BU),lie({...BU,b:[252,182]})],
+ plank1:[pl,{...pl,f:[82,194]},pl,{...pl,b:[82,194]}],
+ plank2:[{h:[152,151],s:[200,111],f:[84,207],b:[83,207],a:[214,168],c:[208,168]},{h:[152,153],s:[200,113],f:[84,207],b:[83,207],a:[214,168],c:[208,168]}]};
+const pose=(id,t)=>POSE[id+t]||POSE[id];
 const chair=(x,f=1)=>`<g stroke="var(--propb)" stroke-width="7" stroke-linecap="round"><path d="M${x} 212V104M${x+56*f} 212V178"/></g><path d="M${x} 178h${60*f}" stroke="var(--prop)" stroke-width="10" stroke-linecap="round"/><path d="M${x} 108v34" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/>`;
 const counter='<path d="M212 124h900v91h-900z" fill="var(--propb)"/><path d="M204 118h900v9h-900z" fill="var(--prop)"/><path d="M232 142h52v60h-52z" fill="none" stroke="var(--prop)" stroke-width="3"/><path d="M250 152h16" stroke="var(--prop)" stroke-width="4" stroke-linecap="round"/>';
 const mat='<rect x="58" y="211" width="196" height="8" rx="4" fill="var(--prop)"/>';
-const PROP={sit:chair(80),wall:'<path d="M249-900h900v1115h-900z" fill="var(--prop)"/>',bridge:mat,knee:mat,row:counter,plank:counter,side:chair(106,-1),march:''};
+const sofa='<path d="M196 176h900v39h-900z" fill="var(--propb)"/><rect x="190" y="172" width="900" height="24" rx="10" fill="var(--prop)"/><rect x="282" y="104" width="900" height="90" rx="18" fill="var(--prop)"/>';
+const PROP={wall2:counter,plank2:sofa,sit:chair(80),wall:'<path d="M249-900h900v1115h-900z" fill="var(--prop)"/>',bridge:mat,knee:mat,row:counter,plank:counter,side:chair(106,-1),march:''};
 const mid=(a,b,l,s)=>{const x=b[0]-a[0],y=b[1]-a[1],r=Math.hypot(x,y)||1,d=Math.min(r,2*l-.1),h=Math.sqrt(l*l-d*d/4)*s,u=x/r,v=y/r;
  return[[a[0]+u*d/2-v*h,a[1]+v*d/2+u*h],[a[0]+u*d,a[1]+v*d]]};
 const ln=(p,c,w)=>`<polyline points="${p.map(q=>q.map(n=>n.toFixed(1))).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const off=(p,x)=>[p[0]+x,p[1]];
-const body=(p,bottle)=>{
+const flask=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-14" y="-6" width="28" height="13" rx="4" fill="#6fc3e8"/><rect x="13" y="-3" width="6" height="7" rx="2" fill="#fff"/></g>`;
+const HOLD={row0:([x,y])=>flask(x,y,1),row1:([x,y])=>flask(x,y,1.5),row2:([x,y])=>`<path d="M${x-9} ${y+16}L${x} ${y}l9 16" fill="none" stroke="var(--prop)" stroke-width="4"/><path d="M${x-15} ${y+14}h30l3 32h-36z" fill="var(--prop)"/><path d="M${x-15} ${y+24}h31" stroke="var(--hot)" stroke-width="4"/>`,sit2:([x,y])=>`<g transform="rotate(-90 ${x} ${y})">${flask(x,y+2,1.4)}</g>`};
+const body=(p,key)=>{
  const w=p.front?1:0,leg=(h,f,c)=>{const[k,e]=mid(h,f,T,-1),t=w?[e[0]+(f[0]>160?5:-5),e[1]+4]:[e[0]+16,e[1]+3];return ln([[e[0]-1,e[1]+3],t],'var(--top)',11)+ln([h,k,e],c,17)};
  const arm=(s,t,c,k,b)=>{const[e,q]=mid(s,t,A,b);return ln([s,e,q],k,11)+ln([s,[(s[0]*.45+e[0]*.55),(s[1]*.45+e[1]*.55)]],c,15)+`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="${k}"/>`};
  const L=Math.hypot(p.s[0]-p.h[0],p.s[1]-p.h[1]);let u=[(p.s[0]-p.h[0])/L,(p.s[1]-p.h[1])/L];
@@ -157,21 +207,22 @@ const body=(p,bottle)=>{
  +leg(off(p.h,w*9),p.f,'var(--leg)')+(w?'':ln([p.s,p.h],'var(--top)',26))
  +`<circle ${at(-11,6)} r="${w?0:7}" fill="var(--hair)"/><circle ${at(-1,3)} r="16" fill="var(--hair)"/><circle ${at(3,-1)} r="12.5" fill="var(--skin)"/>`
  +(w?`<circle cx="${hd[0]-4}" cy="${hd[1]}" r="1.6" fill="#35132f"/><circle cx="${hd[0]+4}" cy="${hd[1]}" r="1.6" fill="#35132f"/>`:`<circle ${at(10,1)} r="1.7" fill="#35132f"/>`)
- +(bottle?`<rect x="${p.a[0]-14}" y="${p.a[1]-6}" width="28" height="13" rx="4" fill="#6fc3e8"/><rect x="${p.a[0]+13}" y="${p.a[1]-3}" width="6" height="7" rx="2" fill="#fff"/>`:'')
+ +(HOLD[key]?.(p.a)||'')
  +arm(off(p.s,w*15),p.a,'var(--topb)','var(--skin)',w?-1:p.ea||1)};
 const mix=(p,q,t)=>{const o={...p};for(const k in p)if(Array.isArray(p[k]))o[k]=p[k].map((n,i)=>n+(q[k][i]-n)*t);return o};
-const fig=id=>`<svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Figur der viser øvelsen ${EX[id].name}"><circle cx="160" cy="112" r="106" fill="var(--sun)"/><path d="M-1500 215h3300v400h-3300z" fill="var(--floor)"/>${PROP[id]}<g data-fig="${id}"></g></svg>`;
+const fig=(id,t=0)=>`<svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Figur der viser øvelsen ${EX[id].trin[t].name}"><circle cx="160" cy="112" r="106" fill="var(--sun)"/><path d="M-1500 215h3300v400h-3300z" fill="var(--floor)"/>${PROP[id+t]??PROP[id]}<g data-fig="${id}" data-t="${t}"></g></svg>`;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const draw=now=>{for(const g of document.querySelectorAll('[data-fig]')){const id=g.dataset.fig,P=POSE[id];
- if(still.matches){if(!g.firstChild)g.innerHTML=`<g opacity=".28">${body(P[0],id=='row')}</g>`+body(P[id=='sit'?2:1],id=='row');continue}
- const D=id=='march'?520:id=='sit'?900:1500,x=now/D,i=Math.floor(x)%P.length,t=Math.min(1,(x%1)*(id=='sit'?1.15:1.4)),e=t*t*(3-2*t);
- g.innerHTML=body(mix(P[i],P[(i+1)%P.length],e),id=='row')}
+const draw=now=>{for(const g of document.querySelectorAll('[data-fig]')){const id=g.dataset.fig,n=+g.dataset.t,key=id+n,P=pose(id,n),slow=EX[id].trin[n].slow;
+ if(still.matches){if(!g.firstChild)g.innerHTML=`<g opacity=".28">${body(P[0],key)}</g>`+body(P[id=='sit'?2:1],key);continue}
+ const D=id=='march'?520:id=='sit'?900:slow?2100:1500,x=now/D,i=Math.floor(x)%P.length,t=Math.min(1,(x%1)*(id=='sit'?1.15:slow?2.2:1.4)),e=t*t*(3-2*t);
+ g.innerHTML=body(mix(P[i],P[(i+1)%P.length],e),key)}
  requestAnimationFrame(draw)};
 
 /* ---------- Data ---------- */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let real=load('traening-log',{}),demo=null,cur=load('traening-nu',null),left=0,tick=0,ouch=false,undo=null,off_=0,wl=null;
+let real=load('traening-log',{}),demo=null,cur=load('traening-nu',null),left=0,tick=0,ouch=false,undo=null,off_=0,wl=null,tests=load('traening-test',{}),demoT=null,tv=null;
+const TT=()=>demoT||tests,keepT=()=>{if(!demo)save('traening-test',tests)};
 const L=()=>demo||real,keep=()=>{if(!demo)save('traening-log',real)},keepCur=()=>save('traening-nu',cur);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const day=(n,d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -180,10 +231,27 @@ const count=m=>[0,1,2,3,4,5,6].filter(i=>L()[iso(day(i,m))]).length;
 const streak=()=>{let m=monday(new Date()),n=0;if(count(m)>=GOAL)n++;for(m=day(-7,m);count(m)>=GOAL;m=day(-7,m))n++;return n};
 const days=()=>Object.keys(L()).sort();
 const next=()=>{const l=days().filter(k=>L()[k].p).pop();return l&&L()[l].p=='A'?'B':'A'};
-// Tre lette træninger i træk uden smerter: lidt flere gentagelser. Hård eller smertefuld: lidt færre.
-const level=()=>{let v=0,e=0;for(const k of days()){const r=L()[k];if(r.f=='hard'||r.o=='meget'){v=Math.max(-1,v-1);e=0}else if(r.f=='let'&&r.o!='lidt'){if(++e==3){v=Math.min(3,v+1);e=0}}else if(r.f)e=0}return v};
-const amt=(id,v=level())=>{const x=EX[id];return id=='march'?x.sec:x.sec?x.sec+5*v:x.n+2*v};
-const say=(id,v)=>EX[id].sec?`${amt(id,v)} sekunder`:`${amt(id,v)} gange${EX[id].side?' på hver side':''}`;
+// Niveauet regnes ud fra loggen. "Let" giver ét skridt frem, "tilpas" et halvt. Hårdt eller lidt ondt: bliv.
+// Meget ondt: to skridt ned. Sprunget over: ét ned. To ugers pause: to ned. Højst ét nyt trin pr. træning.
+const IDS=Object.keys(EX).filter(i=>i!='march'),top_=id=>(EX[id].hi-EX[id].lo)/EX[id].step;
+const levels=(before,gapTo)=>{const S=Object.fromEntries(IDS.map(i=>[i,{t:0,q:0}]));let prev,up=0;
+ const add=(id,d)=>{const s=S[id],R=top_(id);s.q+=d;if(s.q>=R+1){if(s.t<2&&!up){s.t++;s.q=0;up=1}else s.q=s.t<2?R+.5:R}if(s.q<0){if(s.t){s.t--;s.q=Math.max(0,R+1+s.q)}else s.q=0}};
+ const gap=k=>{if(prev&&new Date(k)-new Date(prev)>=14*864e5)IDS.forEach(i=>add(i,-2))};
+ for(const k of days()){if(before&&k>=before)break;const w=L()[k];gap(k);prev=k;up=0;if(!w.p)continue;
+  const d=w.o=='meget'?-2:w.f=='hard'||w.o=='lidt'?0:w.f=='let'?1:.5,ex=w.x?Object.keys(w.x):PLAN[w.p].ex;
+  ex.forEach(i=>add(i,d>0?w.e?.includes(i)?0:d*(EX[i].pace||1):d));w.k?.forEach(i=>add(i,-1))}
+ if(gapTo)gap(gapTo);return S};
+const val=(id,s)=>[s.t,EX[id].lo+Math.floor(s.q)*EX[id].step];
+const nowLv=()=>{const S=levels(0,iso(new Date()));return Object.fromEntries(IDS.map(i=>[i,val(i,S[i])]))};
+const paused=()=>{const l=days().pop();return l&&new Date(iso(new Date()))-new Date(l)>=14*864e5};
+const lastDone=(id,before)=>{let v;for(const k of days())if((!before||k<before)&&L()[k].x?.[id])v=L()[k].x[id];return v};
+const firstDone=id=>{for(const k of days())if(L()[k].x?.[id])return L()[k].x[id]};
+const lv=id=>id=='march'?[0,60]:cur.lv[id];
+const unit=(id,n)=>EX[id].sec?n==1?'sekund':'sekunder':n==1?'gang':'gange';
+const say=(id,n)=>`${n} ${unit(id,n)}${EX[id].side?' på hver side':''}`;
+// Hvad er blevet bedre fra a til b? Tom tekst, hvis der ikke er fremgang.
+const gain=(id,a,b)=>!a?'':b[0]>a[0]?'Nyt trin':b[0]==a[0]&&b[1]>a[1]?`${b[1]-a[1]} ${EX[id].sec?'sek. ':''}mere end sidst`:'';
+const und=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' og '+a[a.length-1];
 
 /* ---------- Skærme ---------- */
 const tick_='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 25l11 11 20-24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -195,62 +263,91 @@ const cal=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth()+off_,1
  return`<div class="mh"><button data-do="mo" data-v="-1" aria-label="Forrige måned">‹</button><h2>${MON[m.getMonth()][0].toUpperCase()+MON[m.getMonth()].slice(1)} ${m.getFullYear()}</h2><button data-do="mo" data-v="1" aria-label="Næste måned" ${off_>=0?'disabled':''}>›</button></div>
  <div class="cal">${['ma','ti','on','to','fr','lø','sø'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(pad)}${Array.from({length:len},(_,i)=>{const d=new Date(m.getFullYear(),m.getMonth(),i+1),k=iso(d),on=!!L()[k];
  return`<button data-do="day" data-v="${k}" class="${on?'on':''} ${k==iso(t)?'now':''}" aria-pressed="${on}" aria-label="${i+1}. ${MON[m.getMonth()]}${on?', trænet':''}" ${d>t?'disabled':''}>${i+1}</button>`}).join('')}</div>`};
-const home=()=>{const p=PLAN[next()],k=next(),done=L()[iso(new Date())],yes=L()[iso(day(-1))],s=streak(),all=days().length;
+const dm=k=>{const[,m,d]=k.split('-');return`${+d}. ${MON[m-1].slice(0,3)}`};
+const chairTest=()=>{const K=Object.keys(TT()).sort(),n=K.length,last=K[n-1],due=last&&day(28,new Date(last+'T12:00')),wait=last&&iso(due)>iso(new Date()),d=n>1?TT()[last]-TT()[K[0]]:0,mx=Math.max(...K.map(k=>TT()[k]),1),show=n>6?[K[0],...K.slice(-5)]:K;
+ return`<h3>Stoletesten</h3>${n?`<p>${d>0?`Du rejser dig <strong>${d} ${d==1?'gang':'gange'} mere</strong> på 30 sekunder end ved første test.`:n>1?'Dagsformen svinger. Det samlede billede tæller.':'Dit udgangspunkt er på plads. Næste test viser, hvad træningen har gjort.'}</p>
+ <div class="bars" role="img" aria-label="Antal gange rejst på 30 sekunder: ${K.map(k=>dm(k)+' '+TT()[k]).join(', ')}">${show.map(k=>`<div><b>${TT()[k]}</b><i style="height:${Math.max(4,TT()[k]/mx*120)}px"></i><span>${dm(k)}</span></div>`).join('')}</div>`
+ :'<p>Hvor mange gange kan du rejse dig fra en stol på 30 sekunder? Tag testen nu og igen hver fjerde uge, så kan du se dine ben blive stærkere.</p>'}
+ <button class="${wait?'alt':'go small'}" data-do="test">${wait?'Tag testen igen allerede nu':n?'Tag testen igen':'Tag stoletesten'}</button>${wait?`<p class="note">Næste test passer omkring den ${due.getDate()}. ${MON[due.getMonth()]}.</p>`:''}`};
+const ladder=()=>{const S=levels(0,iso(new Date())),D=IDS.filter(firstDone);
+ return`<h3>Dine øvelser</h3>${D.length?`<ul class="lad">${D.map(i=>{const s=S[i],b=val(i,s),a=firstDone(i),R=top_(i),X=EX[i].trin[b[0]];
+ return`<li><p><strong>${X.name}</strong></p><div class="tri" role="img" aria-label="Trin ${b[0]+1} af 3">${[0,1,2].map(j=>`<i><u style="width:${j<s.t?100:j>s.t?0:Math.max(6,Math.min(100,s.q/(R+1)*100))}%"></u></i>`).join('')}</div><p class="note">Trin ${b[0]+1} af 3, ${b[0]==a[0]&&b[1]>a[1]?`fra ${a[1]} til ${say(i,b[1])}`:say(i,b[1])}${b[0]>a[0]?`. Du begyndte med ”${EX[i].trin[a[0]].name}”`:''}.</p></li>`}).join('')}</ul><p class="note">Når en bjælke er fuld, går du op på et nyt trin med en lidt sværere øvelse.</p>`
+ :'<p>Efter din første træning kan du se hver øvelse vokse her. Du får lidt flere gentagelser, når det går let, og til sidst en sværere udgave.</p>'}`};
+const rises=()=>days().reduce((n,k)=>n+(L()[k].x?.sit?.[1]||0)*(L()[k].s?1:2),0);
+const need=(p,V)=>{const t=und([...new Set([...p.need,...p.ex.map(e=>EX[e].trin[V[e][0]].need).filter(Boolean)])]);return t[0].toUpperCase()+t.slice(1)};
+const home=()=>{const p=PLAN[next()],k=next(),V=nowLv(),up=rises(),done=L()[iso(new Date())],yes=L()[iso(day(-1))],s=streak(),all=days().length;
  return`${demo?'<div class="demo">Du ser eksempeldata. <button class="alt" data-do="demo">Tilbage til min egen</button></div>':''}
  <section class="field hero"><div class="in"><div class="txt">
  ${done?`<h1 tabindex="-1">Du har trænet i dag</h1><p>Godt klaret. Hold gerne en hviledag i morgen, så musklerne kan nå at blive stærkere.</p><button class="alt" data-do="start" data-v="2">Tag en træning mere</button>`
- :`<h1 tabindex="-1">Klar til dagens træning?</h1><p>4 øvelser, ca. 12 minutter.${yes?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
+ :`<h1 tabindex="-1">Klar til dagens træning?</h1><p>4 øvelser, ca. 12 minutter.${paused()?' Velkommen tilbage. Vi starter lidt lettere end sidst.':''}${yes?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
  <button class="go" data-do="start" data-v="2">Start træning</button><button class="alt" data-do="start" data-v="1">Kun lidt tid? Tag den korte på 6 min.</button>`}
  </div>${fig('sit')}</div></section>
  <div class="in"><section class="sec two"><div><h2>Denne uge</h2>${stamps()}<p>${weekSay()}</p>
- <div class="facts">${s?`<p><b>${s}</b>${s==1?'uge':'uger i træk'} med målet nået</p>`:''}${all?`<p><b>${all}</b>${all==1?'træning':'træninger'} i alt</p>`:''}</div></div>
+ <div class="facts">${s?`<p><b>${s}</b>${s==1?'uge':'uger i træk'} med målet nået</p>`:''}${all?`<p><b>${all}</b>${all==1?'træning':'træninger'} i alt</p>`:''}${up?`<p><b>${up}</b>gange har du rejst dig fra stolen</p>`:''}</div></div>
  <div>${cal()}<p class="note">Trænet uden appen? Tryk på dagen for at tjekke den af.</p></div></section>
- <section class="sec two"><div><h2>${done?'Næste gang':'I dag'}: ${p.name}</h2><ul class="list">${p.ex.map(e=>`<li><span>${EX[e].name}</span><span>${say(e)}</span></li>`).join('')}</ul></div>
- <div><h2>Find frem</h2><p style="margin-top:14px">${p.need}.</p><p style="margin-top:12px">Vi starter med et minuts opvarmning. ${k=='A'?'De to sidste øvelser foregår liggende.':'Alt foregår stående, så du skal ikke ned på gulvet.'}</p></div></section>
+ <section class="sec"><h2>Din fremgang</h2><div class="two prog"><div>${chairTest()}</div><div>${ladder()}</div></div></section>
+ <section class="sec two"><div><h2>${done?'Næste gang':'I dag'}: ${p.name}</h2><ul class="list">${p.ex.map(e=>`<li><span>${EX[e].trin[V[e][0]].name}${gain(e,lastDone(e),V[e])?`<em>${gain(e,lastDone(e),V[e])}</em>`:''}</span><span>${say(e,V[e][1])}</span></li>`).join('')}</ul></div>
+ <div><h2>Find frem</h2><p style="margin-top:14px">${need(p,V)}.</p><p style="margin-top:12px">Vi starter med et minuts opvarmning. ${k=='A'?'De to sidste øvelser foregår liggende.':'Alt foregår stående, så du skal ikke ned på gulvet.'}</p></div></section>
  <section class="sec two care"><div><h2>Hvad må jeg mærke?</h2><p>Det er normalt at blive varm, forpustet og lidt øm i musklerne dagen efter.</p><p>Du må gerne mærke lænd og hofte en smule, så længe det falder til ro igen inden næste dag. Du skal ikke strække helt ud i yderstillingen.</p></div>
  <div><h2>Hvornår skal jeg stoppe?</h2><p>Stop øvelsen ved skarp smerte, eller hvis det stråler ned i benet. Bliver det ved, så tal med din læge eller en fysioterapeut.</p><p>Kontakt læge eller lægevagt med det samme ved følelsesløshed i skridtet, problemer med at lade vandet eller holde på det, eller pludselig svaghed i benene. Ring 112 ved trykken for brystet.</p></div></section></div>
- ${demo?'':'<div class="proto"><div class="in"><p>Dette er en prototype. <button class="alt" data-do="demo">Se den med eksempeldata efter fem uger</button></p></div></div>'}`};
-const work=()=>{const s=cur.steps[cur.i],x=EX[s.x],sec=x.sec,N=cur.steps.length;
- return`<div class="wo"><div class="field"><div class="in bar"><button class="alt" data-do="stop">Stop</button><div class="seg" role="img" aria-label="Trin ${cur.i+1} af ${N}">${cur.steps.map((_,i)=>`<i class="${i<=cur.i?'on':''}"></i>`).join('')}</div></div>${fig(s.x)}</div>
- <div class="in body"><p class="note">${s.x=='march'?'Opvarmning':cur.r==1?'Kort træning':`Runde ${s.r} af 2`}</p><h1 tabindex="-1">${x.name}</h1>
- <p class="big" id="big">${sec?`${left||amt(s.x,cur.v)} <small>sekunder</small>`:`${amt(s.x,cur.v)} <small>gange${x.side?' på hver side':''}</small>`}</p>
+ ${demo?'':'<div class="proto"><div class="in"><p>Dette er en prototype. <button class="alt" data-do="demo">Se den med eksempeldata efter otte uger</button></p></div></div>'}`};
+const work=()=>{const s=cur.steps[cur.i],E=EX[s.x],[tr,am]=lv(s.x),x=E.trin[tr],sec=E.sec,N=cur.steps.length,g=s.x=='march'?'':gain(s.x,lastDone(s.x,cur.d),[tr,am]);
+ return`<div class="wo"><div class="field"><div class="in bar"><button class="alt" data-do="stop">Stop</button><div class="seg" role="img" aria-label="Trin ${cur.i+1} af ${N}">${cur.steps.map((_,i)=>`<i class="${i<=cur.i?'on':''}"></i>`).join('')}</div></div>${fig(s.x,tr)}</div>
+ <div class="in body"><p class="note">${s.x=='march'?'Opvarmning':cur.r==1?'Kort træning':`Runde ${s.r} af 2`}${s.x=='march'?'':`, trin ${tr+1} af 3`}</p><h1 tabindex="-1">${x.name}</h1>
+ <div class="amt"><p class="big" id="big">${sec?`${left||am} <small>sekunder</small>`:`${am} <small>gange${E.side?' på hver side':''}</small>`}</p>${g?`<p class="up">${g}</p>`:''}</div>
  ${ouch?`<div class="ouch"><h3>Prøv en lettere udgave</h3><p>${x.easy}</p><p>Gør det stadig ondt, så spring øvelsen over. Træningen tæller lige meget.</p><div class="b"><button class="alt" data-do="skip">Spring over</button><button class="alt" data-do="ouch">Tilbage til øvelsen</button></div></div>`
  :`<ul class="cue">${x.cue.map(c=>`<li>${c}</li>`).join('')}</ul>`}</div>
  ${ouch?'':`<div class="act"><div class="in" style="display:block">${sec&&!tick?`<button class="go" data-do="timer">Start tiden</button>`:`<button class="go" data-do="next">${tick?'Videre':'Færdig, videre'}</button>`}
  <div><button class="alt" data-do="back" ${cur.i?'':'style="visibility:hidden"'}>Tilbage</button><button class="alt" data-do="ouch">Gør det ondt?</button></div></div></div>`}</div>`};
 const fin=()=>{const r=cur.ok&&L()[iso(new Date())],o=(k,v,t)=>`<button data-do="${k}" data-v="${v}" aria-pressed="${r[k]==v}">${t}</button>`;
  if(!r)return`<div class="fin"><div class="in"><h1 tabindex="-1">Det var det hele!</h1><button class="chk" data-do="check">Tryk for at<br>tjekke af</button><button class="alt" data-do="back">Tilbage til øvelserne</button></div></div>`;
- const d=level()-cur.v,msg=r.o=='meget'?'Godt, du siger det. Vi skruer ned næste gang. Tag de lette udgaver, og tal med din læge eller en fysioterapeut, hvis det ikke går over.':d>0?'Du er blevet stærkere. Næste gang får du lidt flere gentagelser.':r.f=='hard'?'Flot kæmpet. Næste gang bliver lidt lettere.':r.f&&r.o?'Tak. Vi fortsætter på samme niveau næste gang.':'';
+ const ids=Object.keys(r.x),better=ids.map(i=>[i,gain(i,lastDone(i,cur.d),r.x[i])]).filter(a=>a[1]),S=levels(),nx=ids.filter(i=>{const b=val(i,S[i]);return b[0]>r.x[i][0]||b[0]==r.x[i][0]&&b[1]>r.x[i][1]}),rated=r.f&&r.o;
+ const msg=!rated?'':r.o=='meget'?'Godt, du siger det. Vi skruer ned næste gang. Tag de lette udgaver, og tal med din læge eller en fysioterapeut, hvis det ikke går over.':r.o=='lidt'?'Vi bliver på samme niveau næste gang, så kroppen kan følge med.':r.f=='hard'?'Flot kæmpet. Næste gang bliver på samme niveau, og så føles det lettere.':nx.length?'':'Samme niveau næste gang. Du er tæt på at gå et skridt op.';
  return`<div class="fin"><div class="in"><div class="chk ${cur.pop?'on':'on" style="animation:none'}">${tick_}</div><h1 tabindex="-1">Godt klaret!</h1>${stamps()}<p>${weekSay()}</p>
+ ${better.length?`<div class="say"><h3>Bedre end sidst</h3><ul class="list">${better.map(([i,g])=>`<li><span>${EX[i].trin[r.x[i][0]].name}</span><span><em>${g.replace(' end sidst','')}</em></span></li>`).join('')}</ul></div>`:''}
  <fieldset><legend>Hvordan var det?</legend><div class="opt">${o('f','let','Let')}${o('f','ok','Tilpas')}${o('f','hard','Hårdt')}</div></fieldset>
  <fieldset><legend>Gjorde det ondt?</legend><div class="opt">${o('o','nej','Nej')}${o('o','lidt','Lidt')}${o('o','meget','Meget')}</div></fieldset>
- ${msg?`<p class="say" role="status">${msg}</p>`:''}<button class="go" data-do="home">Færdig for i dag</button></div></div>`};
-const show=top=>{app.innerHTML=!cur?home():cur.i<cur.steps.length?work():fin();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
+ ${msg?`<p class="say" role="status">${msg}</p>`:rated?`<div class="say" role="status"><h3>Næste gang</h3><ul class="list">${nx.map(i=>{const b=val(i,S[i]);return`<li><span>${EX[i].trin[b[0]].name}</span><span>${b[0]>r.x[i][0]?'<em>Nyt trin</em>':`${b[1]} ${unit(i,b[1])}`}</span></li>`}).join('')}</ul></div>`:''}<button class="go" data-do="home">Færdig for i dag</button></div></div>`};
+const testV=()=>{const K=Object.keys(TT()).filter(k=>k<iso(new Date())).sort(),l=K[K.length-1],n=tv.n;
+ return`<div class="wo"><div class="field"><div class="in bar"><button class="alt" data-do="tstop">Luk</button></div>${fig('sit',1)}</div><div class="in body"><h1 tabindex="-1">Stoletesten</h1>
+ ${tv.s<2?`<p class="big" id="big">${left||30} <small>sekunder</small></p><ul class="cue"><li>Sæt stolen op mod en væg, og kryds armene.</li><li>Rejs dig helt op, og sæt dig igen, så mange gange du kan.</li><li>Tæl højt. Stop, hvis det gør ondt.</li></ul>`
+ :`<p>Hvor mange gange kom du helt op at stå?</p><div class="cnt"><button data-do="n" data-v="-1" aria-label="Én mindre">−</button><output aria-live="polite">${n}</output><button data-do="n" data-v="1" aria-label="Én mere">+</button></div>${l?`<p class="note">Sidst fik du ${TT()[l]}.</p>`:''}`}</div>
+ <div class="act"><div class="in" style="display:block">${tv.s==0?'<button class="go" data-do="tgo">Start tiden</button>':tv.s==1?'<button class="go" data-do="tend">Stop tiden</button>':'<button class="go" data-do="tsave">Gem resultatet</button>'}</div></div></div>`};
+const show=top=>{app.innerHTML=tv?testV():!cur?home():cur.i<cur.steps.length?work():fin();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
 const quiet=()=>{clearInterval(tick);tick=0;left=0;ouch=false};
 const hint=(t,u)=>{undo=u;toast.innerHTML=`<span>${t}</span><button class="alt" data-do="undo">Fortryd</button>`;toast.hidden=false;clearTimeout(hint.t);hint.t=setTimeout(()=>toast.hidden=true,7000)};
 const awake=async on=>{try{if(on)wl=await navigator.wakeLock.request('screen');else{await wl?.release();wl=null}}catch{}};
 
+const count_=(secs,done)=>{const end=Date.now()+secs*1e3;left=secs;tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1e3));const b=document.getElementById('big');
+ if(!left){clearInterval(tick);try{navigator.vibrate?.(300)}catch{}done(b)}else if(b)b.firstChild.data=left+' '},200)};
 const DO={
- start(v){const r=+v,p=next(),steps=[{x:'march',r:0}];for(let i=1;i<=r;i++)for(const x of PLAN[p].ex)steps.push({x,r:i});cur={p,r,steps,i:0,v:level(),d:iso(new Date())};quiet();keepCur();awake(1);show(1)},
+ test(){const K=Object.keys(TT()).sort();quiet();toast.hidden=true;tv={s:0,n:TT()[K[K.length-1]]||8};show(1)},
+ tgo(){tv.s=1;awake(1);count_(30,()=>{tick=0;tv.s=2;show(1)});show()},
+ tend(){quiet();tv.s=2;show(1)},
+ tstop(){quiet();tv=null;awake(0);show(1)},
+ n(v){tv.n=Math.min(60,Math.max(0,tv.n+ +v));show();app.querySelector(`[data-do=n][data-v="${v}"]`)?.focus()},
+ tsave(){const k=iso(new Date()),T=TT(),was=T[k];T[k]=tv.n;keepT();tv=null;awake(0);show(1);app.querySelector('.prog').scrollIntoView({block:'center'});hint(`Stoletest gemt: ${T[k]} gange.`,()=>{if(was==null)delete T[k];else T[k]=was;keepT();show()})},
+ start(v){const r=+v,p=next(),steps=[{x:'march',r:0}];for(let i=1;i<=r;i++)for(const x of PLAN[p].ex)steps.push({x,r:i});cur={p,r,steps,i:0,lv:nowLv(),k:[],e:[],d:iso(new Date())};quiet();keepCur();awake(1);show(1)},
  stop(){const c=cur;quiet();cur=null;keepCur();awake(0);show(1);hint('Træningen er stoppet.',()=>{cur=c;keepCur();show(1)})},
  next(){quiet();cur.i++;keepCur();show(1)},
  back(){quiet();cur.i=Math.max(0,cur.i-1);keepCur();show(1)},
- ouch(){ouch=!ouch;show()},
- skip(){const x=cur.steps[cur.i].x;quiet();cur.steps=cur.steps.filter((s,i)=>i<cur.i||s.x!=x);keepCur();show(1)},
- timer(){const s=cur.steps[cur.i],end=Date.now()+amt(s.x,cur.v)*1e3;left=amt(s.x,cur.v);
-  tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1e3));const b=document.getElementById('big');if(!left){clearInterval(tick);if(b)b.textContent='Flot!';try{navigator.vibrate?.(300)}catch{}}else if(b)b.firstChild.data=left+' '},200);show()},
- check(){const k=iso(new Date());L()[k]={p:cur.p,s:cur.r==1?1:0};keep();cur.ok=1;cur.pop=1;keepCur();show(1);cur.pop=0;awake(0)},
+ ouch(){const x=cur.steps[cur.i].x;ouch=!ouch;if(ouch&&!cur.e.includes(x))cur.e.push(x);keepCur();show()},
+ skip(){const x=cur.steps[cur.i].x;quiet();if(x!='march')cur.k.push(x);cur.steps=cur.steps.filter((s,i)=>i<cur.i||s.x!=x);keepCur();show(1)},
+ timer(){count_(lv(cur.steps[cur.i].x)[1],b=>{if(b)b.textContent='Flot!'});show()},
+ check(){const k=iso(new Date());const x={...L()[k]?.x};for(const s of cur.steps)if(s.x!='march'&&!cur.k.includes(s.x))x[s.x]=cur.lv[s.x];L()[k]={p:cur.p,s:cur.r==1?1:0,x,k:cur.k,e:cur.e};keep();cur.ok=1;cur.pop=1;keepCur();show(1);cur.pop=0;awake(0)},
  f(v){L()[iso(new Date())].f=v;keep();show()},
  o(v){L()[iso(new Date())].o=v;keep();show()},
  home(){quiet();cur=null;keepCur();show(1)},
  mo(v){off_+=+v;show()},
  day(k){const l=L(),was=l[k],[,m,d]=k.split('-');if(was)delete l[k];else l[k]={};keep();show();hint(`${+d}. ${MON[m-1]} er ${was?'fjernet':'tjekket af'}.`,()=>{if(was)l[k]=was;else delete l[k];keep();show()})},
  undo(){toast.hidden=true;undo?.();undo=null},
- demo(){off_=0;toast.hidden=true;if(demo)demo=null;else{demo={};const m=monday(new Date());let p=0;
-  [[-35,[1,4]],[-28,[0,3]],[-21,[1,3,5]],[-14,[0,3]],[-7,[1,3,6]],[0,[0]]].forEach(([w,a])=>a.forEach(i=>{const d=day(w+i,m);if(iso(d)<iso(new Date()))demo[iso(d)]={p:'AB'[p++%2],f:p%3==1?'let':'ok',o:p==4?'lidt':'nej'}}))}show(1)}};
+ demo(){off_=0;toast.hidden=true;if(demo)demo=demoT=null;else{demo={};const m=monday(new Date());let p=0;
+  [[1,4],[0,3],[1,3,5],[0,3],[1,3,6],[0,2,5],[1,4],[0,2,4],[0]].forEach((a,w)=>a.forEach(i=>{const k=iso(day((w-8)*7+i,m));if(k<iso(new Date())){
+   const S=levels(k),P='AB'[p%2],x={};PLAN[P].ex.forEach(e=>x[e]=val(e,S[e]));demo[k]={p:P,x,f:p%7==3?'hard':p%3?'let':'ok',o:p==4?'lidt':'nej'};p++}}));
+  const K=days();demoT={[K[0]]:9,[iso(day(-27,m))]:11,[iso(day(-2,m))]:14}}show(1)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.v)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur&&cur.i<cur.steps.length)awake(1);else if(!cur)show()}});
-if(cur&&(cur.d!=iso(new Date())||cur.ok)){cur=null;keepCur()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur&&cur.i<cur.steps.length)awake(1);else if(!cur&&!tv)show()}});
+if(cur&&(!cur.lv||cur.d!=iso(new Date())||cur.ok)){cur=null;keepCur()}
 show();requestAnimationFrame(draw);
 }
 </script>
