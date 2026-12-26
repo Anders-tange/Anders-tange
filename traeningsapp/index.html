@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Min træning</title>
-<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning hjemme eller i træningscenter to til tre gange om ugen. Man følger én øvelse ad gangen med en animeret figur, tjekker træningen af til sidst og ser ugens mål, en kalender og sin fremgang. Øvelser og vægte stiger gradvist, og en stoletest viser styrken over tid. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
+<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning hjemme eller i træningscenter to til tre gange om ugen. Man ser hele træningen som én liste, tjekker øvelserne af undervejs og ser ugens mål, en kalender og sin fremgang. Øvelser og vægte stiger gradvist, og en stoletest viser styrken over tid. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
 <style>
@@ -25,16 +25,15 @@ p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:48px;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .go{background:var(--hot);color:var(--onhot);font:700 24px/1.1 Gabarito,Figtree,sans-serif;border-radius:20px;padding:20px 28px;width:100%;min-height:72px}
-.go:active{transform:translateY(2px)}
+.go:disabled{background:var(--line);color:var(--soft);cursor:default}.go:active{transform:translateY(2px)}
 .alt{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;padding:10px 6px}
 .field{background:var(--field);overflow:hidden}
-.field svg{display:block;width:100%;overflow:visible}
 
 /* forside */
 .hero .in{display:grid;gap:12px;padding-top:28px}
 .hero .txt{display:grid;gap:14px;position:relative;z-index:1}
 .hero .txt .alt{justify-self:center}
-.hero svg{height:min(36vh,300px)}
+.hero .in{padding-bottom:28px}.today{margin-top:8px}.today h2{font-size:24px}.hero .list li{border-color:var(--floor);padding:10px 0}.hero .list li span:last-child{color:var(--ink)}.need{margin-top:12px;font-size:16px}
 .sec{padding-block:36px}
 .sec+.sec{border-top:2px solid var(--line)}
 .week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:420px;margin-block:20px 16px}
@@ -72,34 +71,35 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0 6px}
 .tri i{height:14px;background:var(--line);border-radius:4px;overflow:hidden}.tri u{display:block;height:100%;background:var(--hot);border-radius:0 4px 4px 0}
 em{font-style:normal;font-weight:600;color:var(--hot)}.list li span:first-child em{display:block;font-size:16px}
-.amt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}.up{font-size:16px;background:var(--field);border-radius:10px;padding:4px 12px;font-weight:600}
+.up{display:inline-block;font-size:15px;background:var(--field);border-radius:10px;padding:2px 10px;font-weight:600}
 .cnt{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;max-width:340px;margin-block:12px}
 .cnt button{height:72px;border-radius:50%;background:var(--field);font:700 34px/1 Gabarito,sans-serif}.cnt output{text-align:center;font:700 72px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
 .say .list{margin-top:8px;text-align:left}
 
 .pl{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--floor);border-radius:16px;padding:4px;width:100%}
 .pl button{border-radius:12px;font-weight:600}.pl [aria-pressed=true]{background:var(--bg);color:var(--ink)}
-.kg{display:grid;grid-template-columns:48px minmax(84px,auto) 48px;align-items:center}
+.kg{display:grid;grid-template-columns:48px 96px 48px;align-items:center;margin-top:8px}
 .kg button{border-radius:50%;background:var(--field);font:700 26px/1 Gabarito,sans-serif}.kg output{text-align:center;font:700 26px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
-.wo.w .field svg{height:clamp(180px,30vh,340px)}
 .tri.one{grid-template-columns:minmax(0,1fr)}
 
 /* træning */
 .wo{min-height:100%;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:12px;padding-top:6px}
-.seg{display:flex;gap:5px;flex:1}
+.top{position:sticky;top:0;z-index:2;padding-block:8px 14px}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.seg{display:flex;gap:5px;margin-top:4px}
 .seg i{height:10px;flex:1;border-radius:5px;background:var(--floor)}
 .seg i.on{background:var(--ink)}
-.wo .field svg{height:clamp(200px,38vh,380px)}
+.plan{list-style:none;padding:0;margin-block:0;flex:1;max-width:720px}
+.plan>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:2px solid var(--line)}
+.tj{width:52px;height:52px;border-radius:50%;border:4px solid var(--hot);display:grid;place-items:center;padding:0}.tj svg{width:30px}
+.on>.tj{background:var(--hot);color:var(--onhot)}.plan h2{font-size:23px}.on h2,.sk h2{color:var(--soft)}.sk .tj{border-color:var(--line)}
+.dose{font-size:20px;font-weight:600}.sk .dose{color:var(--soft)}.b{display:flex;flex-wrap:wrap;gap:0 18px}.b .alt{padding-inline:0;font-size:17px}#ur{font-variant-numeric:tabular-nums}
+.how{background:var(--field);border-radius:16px;padding:14px 18px 18px;display:grid;gap:8px}.how .cue{margin:0;list-style:disc}.how .alt{justify-self:start;padding-inline:0}.opt.two_{grid-template-columns:1fr 1fr}
 .wo .body{flex:1;padding-block:20px 12px;display:grid;gap:8px;align-content:start}
 .wo h1{font-size:clamp(30px,7vw,42px)}
 .big{font:700 clamp(38px,10vw,54px)/1 Gabarito,sans-serif;color:var(--hot);font-variant-numeric:tabular-nums}
 .big small{font-size:.5em}
 .cue{margin:8px 0 0;padding-left:22px}.cue li{padding:3px 0}
 .act{position:sticky;bottom:0;background:var(--bg);padding-block:10px max(10px,env(safe-area-inset-bottom))}
-.act div{display:flex;justify-content:space-between}
-.ouch{background:var(--field);border-radius:20px;padding:20px;display:grid;gap:10px;margin-top:8px}
-.ouch .b{display:flex;flex-wrap:wrap;gap:8px 20px}
 
 /* tjek af */
 .fin{min-height:100%;background:var(--field);display:grid;align-content:center;padding-block:32px;text-align:center}
@@ -118,8 +118,7 @@ legend{padding:0 0 10px;font:700 21px/1.2 Gabarito,sans-serif;width:100%}
 #toast{position:fixed;inset:12px 16px auto;margin-inline:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 10px 6px 20px;display:flex;align-items:center;justify-content:space-between;z-index:5}
 #toast[hidden]{display:none}
 @media(min-width:680px){
-.hero .in{grid-template-columns:1fr 1fr;align-items:end;gap:32px}
-.hero .txt{padding-block:20px 52px}.hero svg{height:380px}
+.hero .in{grid-template-columns:1fr 1fr;align-items:start;gap:48px;padding-block:40px}.today{margin:0}
 .two{grid-template-columns:1fr 1fr;gap:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -135,7 +134,7 @@ legend{padding:0 0 10px;font:700 21px/1.2 Gabarito,sans-serif;width:100%}
 const EX={
  march:{warm:1,sec:1,lo:60,hi:60,step:1,trin:[{name:'Gå på stedet',cue:['Gå stille og roligt, og lad armene svinge med.','Løft kun knæene så højt, som det er rart.'],easy:'Gå en tur rundt i stuen i stedet. Det er lige så godt.'}]},
  sit:{lo:8,hi:12,step:1,pace:.75,at:1,kg:2,tap:1,start:2,trin:[
-  {name:'Rejs dig fra stolen',cue:['Sæt fødderne i hoftebreddes afstand.','Læn dig lidt frem, og pres op gennem hælene.','Sæt dig langsomt ned igen.'],easy:'Læg en fast pude på stolen, så du sidder højere, og skub fra med hænderne på lårene.'},
+  {name:'Rejs dig fra stolen',cue:['Sid på stolen med fødderne i hoftebreddes afstand.','Læn dig lidt frem, og pres op gennem hælene.','Sæt dig langsomt ned igen.'],easy:'Læg en fast pude på stolen, så du sidder højere, og skub fra med hænderne på lårene.'},
   {name:'Stolesquat med vægt',need:w=>`en let kettlebell eller vægtskive på ${kg(w)}`,tip:'Ingen vægt? En stor fyldt vandflaske vejer cirka 1½ kg.',cue:['Hold vægten tæt ind til brystet med begge hænder.','Sæt numsen roligt tilbage mod stolen, og rejs dig igen.','Hold ryggen lang, og pres gennem hælene.'],easy:'Tag en lettere vægt, eller lav øvelsen uden.'}]},
  wall:{lo:8,hi:12,step:1,trin:[
   {name:'Armbøjning mod væggen',cue:['Hænderne på væggen i skulderhøjde.','Hold kroppen lige som et bræt.','Bøj armene roligt, og skub fra igen.'],easy:'Stil dig et skridt tættere på væggen.'},
@@ -143,34 +142,33 @@ const EX={
   {name:'Armbøjning mod køkkenbordet',need:'køkkenbordet',cue:['Hænderne på bordkanten, og gå fødderne bagud.','Hold mave og baller spændt.','Sænk brystet mod kanten, og skub fra igen.'],easy:'Gå tilbage til væggen.'}]},
  bridge:{lo:8,hi:12,step:1,trin:[
   {name:'Bækkenløft',cue:['Lig på ryggen med bøjede knæ. Sengen er også fin.','Knib ballerne sammen, og løft numsen.','Løft kun så højt, at lænden stadig føles god.'],easy:'Løft kun et par centimeter, eller nøjes med at knibe ballerne sammen i 5 sekunder.'},
-  {name:'Bækkenløft med pause',slow:1,cue:['Løft numsen som før.','Bliv oppe, mens du tæller til tre.','Sænk langsomt ned igen.'],easy:'Drop pausen, og løft lidt lavere.'},
-  {name:'Bækkenløft med armene i vejret',slow:1,cue:['Stræk armene op mod loftet.','Løft numsen, og tæl til tre.','Hold hofterne i ro, og sænk langsomt.'],easy:'Læg armene ned langs siden igen.'}]},
+  {name:'Bækkenløft med pause',cue:['Lig på ryggen med bøjede knæ, og løft numsen.','Bliv oppe, mens du tæller til tre.','Sænk langsomt ned igen.'],easy:'Drop pausen, og løft lidt lavere.'},
+  {name:'Bækkenløft med armene i vejret',cue:['Lig på ryggen med bøjede knæ, og stræk armene op mod loftet.','Løft numsen, og tæl til tre.','Hold hofterne i ro, og sænk langsomt.'],easy:'Læg armene ned langs siden igen.'}]},
  knee:{lo:6,hi:10,step:1,side:1,trin:[
-  {name:'Liggende knæløft',cue:['Spænd let i maven, og hold lænden i ro.','Løft ét knæ op over hoften, og sæt foden ned igen.','Skift ben hver gang, og husk at trække vejret.'],easy:'Løft kun foden lige fri af underlaget, eller lad hælen glide frem og tilbage.'},
-  {name:'Tåtap med løftede ben',cue:['Løft begge knæ op over hoften, ét ad gangen.','Tap tæerne let i underlaget, og skift ben.','Hold lænden i ro hele vejen.'],easy:'Lad den ene fod blive på underlaget, mens den anden arbejder.'},
-  {name:'Benstræk med løftede ben',cue:['Begge knæ over hoften.','Stræk ét ben skråt frem, og træk det ind igen.','Stræk kun så langt, at lænden bliver i ro.'],easy:'Tap tæerne i underlaget i stedet for at strække benet.'}]},
+  {name:'Liggende knæløft',cue:['Lig på ryggen med bøjede knæ. Spænd let i maven.','Løft ét knæ op over hoften, og sæt foden ned igen.','Skift ben hver gang, og husk at trække vejret.'],easy:'Løft kun foden lige fri af underlaget, eller lad hælen glide frem og tilbage.'},
+  {name:'Tåtap med løftede ben',cue:['Lig på ryggen, og løft begge knæ op over hoften, ét ad gangen.','Tap tæerne let i underlaget, og skift ben.','Hold lænden i ro hele vejen.'],easy:'Lad den ene fod blive på underlaget, mens den anden arbejder.'},
+  {name:'Benstræk med løftede ben',cue:['Lig på ryggen med begge knæ løftet op over hoften.','Stræk ét ben skråt frem, og træk det ind igen.','Stræk kun så langt, at lænden bliver i ro.'],easy:'Tap tæerne i underlaget i stedet for at strække benet.'}]},
  row:{lo:8,hi:12,step:1,side:1,trin:[
-  {name:'Træk med lille flaske',need:'en halvliters vandflaske',cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Stå mere oprejst, og brug en halvfuld flaske eller slet ingen.'},
-  {name:'Træk med stor flaske',need:'en stor vandflaske på 1½ liter',cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Hæld halvdelen af vandet ud, eller brug den lille flaske.'},
-  {name:'Træk med indkøbsnet',need:'et indkøbsnet med to store flasker',cue:['Støt den ene hånd på køkkenbordet.','Hold ryggen lang, og læn dig let frem.','Træk nettet op mod hoften, og sænk det roligt.'],easy:'Tag den ene flaske op af nettet.'}]},
+  {name:'Træk med lille flaske',need:'en halvliters vandflaske',cue:['Støt den ene hånd på køkkenbordet.','Læn dig let frem med lang ryg, og hold vægten i den anden hånd.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Stå mere oprejst, og brug en halvfuld flaske eller slet ingen.'},
+  {name:'Træk med stor flaske',need:'en stor vandflaske på 1½ liter',cue:['Støt den ene hånd på køkkenbordet.','Læn dig let frem med lang ryg, og hold vægten i den anden hånd.','Træk flasken op mod hoften, og sænk den roligt.'],easy:'Hæld halvdelen af vandet ud, eller brug den lille flaske.'},
+  {name:'Træk med indkøbsnet',need:'et indkøbsnet med to store flasker',cue:['Støt den ene hånd på køkkenbordet.','Læn dig let frem med lang ryg, og hold vægten i den anden hånd.','Træk nettet op mod hoften, og sænk det roligt.'],easy:'Tag den ene flaske op af nettet.'}]},
  side:{lo:8,hi:12,step:1,side:1,trin:[
   {name:'Benløft til siden',cue:['Hold fast i en stoleryg.','Løft benet lidt ud til siden med strakt knæ.','Stå rank. Et lille løft er nok.'],easy:'Lad tåen blive på gulvet, og skub bare foden lidt ud til siden.'},
-  {name:'Benløft med pause',slow:1,cue:['Hold fast i en stoleryg.','Løft benet lidt ud, og tæl til to.','Sænk langsomt uden at læne kroppen.'],easy:'Drop pausen, og løft lidt lavere.'},
-  {name:'Benløft med let støtte',slow:1,cue:['Hvil kun fingerspidserne på stoleryggen.','Løft benet lidt ud, og tæl til to.','Tag fat i stolen, hvis du vakler.'],easy:'Hold godt fast i stolen igen.'}]},
+  {name:'Benløft med pause',cue:['Hold fast i en stoleryg.','Løft benet lidt ud, og tæl til to.','Sænk langsomt uden at læne kroppen.'],easy:'Drop pausen, og løft lidt lavere.'},
+  {name:'Benløft med let støtte',cue:['Hvil kun fingerspidserne på stoleryggen.','Løft benet lidt ud, og tæl til to.','Tag fat i stolen, hvis du vakler.'],easy:'Hold godt fast i stolen igen.'}]},
  plank:{sec:1,lo:15,hi:30,step:3,trin:[
   {name:'Planke mod køkkenbordet',cue:['Hænderne på bordkanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tættere på bordet, så du står mere oprejst.'},
-  {name:'Planke med fodløft',slow:1,cue:['Stå i planken mod køkkenbordet.','Løft én fod lidt fra gulvet, og skift roligt.','Hold hofterne i ro.'],easy:'Behold begge fødder på gulvet.'},
+  {name:'Planke med fodløft',cue:['Stå i planken mod køkkenbordet.','Løft én fod lidt fra gulvet, og skift roligt.','Hold hofterne i ro.'],easy:'Behold begge fødder på gulvet.'},
   {name:'Planke mod sofaen',need:'en sofa eller lænestol, der står fast',cue:['Hænderne på sofakanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tilbage til køkkenbordet, som er højere.'}]},
- test:{warm:1,sec:1,lo:30,hi:30,step:1,trin:[{name:'Stoletesten'}]},
  // Center
  warm:{warm:1,sec:1,lo:300,hi:300,step:1,trin:[{name:'Varm op på cykel eller gåbånd',cue:['Vælg det, der føles bedst for hoften.','Hold et tempo, hvor du stadig kan tale.'],easy:'Sæt farten ned, eller skift til den anden maskine.'}]},
  press:{lo:8,hi:12,step:1,kg:5,start:20,trin:[{name:'Benpres',cue:['Fødderne midt på pladen i hoftebreddes afstand.','Bøj kun så langt, at lænden bliver mod sædet.','Pres roligt ud uden at låse knæene.'],easy:'Tag vægten ned, og bøj benene lidt mindre.'}]},
  chest:{lo:8,hi:12,step:1,kg:2.5,start:5,trin:[{name:'Brystpres i maskine',cue:['Indstil sædet, så håndtagene er ud for brystet.','Hold ryggen mod puden, og pres roligt frem.','Slip langsomt tilbage igen.'],easy:'Tag vægten ned, og pres kun det halve stykke.'}]},
  pull:{lo:8,hi:12,step:1,kg:2.5,start:10,trin:[{name:'Siddende roning',cue:['Sid rank med let bøjede knæ.','Træk albuerne bagud, og saml skulderbladene.','Slip langsomt frem uden at runde ryggen.'],easy:'Tag vægten ned, og hold overkroppen helt stille.'}]},
  bird:{lo:6,hi:10,step:1,side:1,trin:[
-  {name:'Benløft på alle fire',cue:['Hænder under skuldrene, knæ under hofterne.','Stræk ét ben bagud, og sæt det ned igen.','Hold ryggen i ro, og skift ben hver gang.'],easy:'Lad tæerne glide bagud på gulvet uden at løfte benet.'},
-  {name:'Modsat arm og ben',cue:['Stræk højre arm og venstre ben på samme tid.','Hold ryggen i ro.','Skift side hver gang.'],easy:'Løft kun benet, og behold hænderne på måtten.'},
-  {name:'Modsat arm og ben med pause',slow:1,cue:['Stræk modsat arm og ben.','Bliv ude, mens du tæller til tre.','Skift side hver gang.'],easy:'Drop pausen.'}]}};
+  {name:'Benløft på alle fire',cue:['Stå på alle fire med hænderne under skuldrene.','Stræk ét ben bagud, og sæt det ned igen.','Hold ryggen i ro, og skift ben hver gang.'],easy:'Lad tæerne glide bagud på gulvet uden at løfte benet.'},
+  {name:'Modsat arm og ben',cue:['Stå på alle fire. Stræk højre arm og venstre ben på samme tid.','Hold ryggen i ro.','Skift side hver gang.'],easy:'Løft kun benet, og behold hænderne på måtten.'},
+  {name:'Modsat arm og ben med pause',cue:['Stå på alle fire, og stræk modsat arm og ben.','Bliv ude, mens du tæller til tre.','Skift side hver gang.'],easy:'Drop pausen.'}]}};
 // Tekster, der skal lyde anderledes i centret
 const GYM=t=>t.replace(' Sengen er også fin.',' Find en måtte.').replace('en stoleryg','en ribbe eller et stativ').replace('stoleryggen','ribben').replace(/(fat|fast) i stolen/,'$1 i ribben');
 const TR=(id,t)=>EX[id].trin[Math.min(t,EX[id].trin.length-1)];
@@ -182,85 +180,10 @@ const PLAN={home:{
  B:{name:'Træning B',ex:['sit','pull','side','bird'],need:['en bænk eller stol','siddende roning','en ribbe eller et stativ','en måtte']}}};
 const GOAL=2;
 
-/* ---------- Figuren: led beregnes, så arme og ben altid passer ---------- */
-const T=44.5,A=32;
-const stand=o=>({h:[160,119],s:[160,57],f:[160,207],b:[160,207],a:[170,114],c:[150,114],...o});
-const lie=o=>({h:[170,202],s:[108,202],hd:[84,199],f:[224,207],b:[216,207],a:[168,208],c:[168,208],ea:-1,...o});
-const pl={h:[144,131],s:[175,77],f:[98.5,207],b:[98,207],a:[222,113],c:[216,113]};
-const SIT=(a,c)=>[[112,164,114,102],[122,156,156,104],[150,119,152,57],[122,156,156,104]].map(([x,y,m,n])=>({h:[x,y],s:[m,n],f:[156,207],b:[150,207],a:[m+a[0],n+a[1]],c:[m+c[0],n+c[1]]}));
-const BU={f:[214,160],b:[210,160]};
-const POSE={
- march:[stand({}),stand({f:[176,166],a:[142,108],c:[186,102]}),stand({}),stand({b:[176,166],a:[186,102],c:[142,108]})],
- sit:[{h:[112,164],s:[114,102],f:[156,207],b:[150,207],a:[160,142],c:[154,142]},{h:[122,156],s:[156,104],f:[156,207],b:[150,207],a:[214,120],c:[208,120]},{h:[150,119],s:[152,57],f:[156,207],b:[150,207],a:[164,115],c:[144,115]},{h:[122,156],s:[156,104],f:[156,207],b:[150,207],a:[214,120],c:[208,120]}],
- wall:[{h:[160,123],s:[180,64],f:[130,207],b:[124,207],a:[241,74],c:[241,68]},{h:[176,131],s:[208,78],f:[130,207],b:[124,207],a:[241,78],c:[241,72]}],
- bridge:[lie({}),lie({h:[164,171]})],
- knee:[lie({}),lie({f:[214,160]}),lie({}),lie({b:[214,160]})],
- row:[{h:[110,122],s:[165,94],f:[124,207],b:[104,207],a:[166,156],c:[213,113]},{h:[110,122],s:[165,94],f:[124,207],b:[104,207],a:[140,120],c:[213,113]}],
- side:[{front:1,h:[160,119],s:[160,60],f:[171,207],b:[149,207],a:[186,116],c:[111,106]},{front:1,h:[158,119],s:[156,60],f:[216,192],b:[149,207],a:[186,114],c:[111,106]}],
- plank:[pl,{...pl,s:[175,79],h:[144,133]}],
- test:SIT([17,3],[14,9]),sit1:SIT([24,24],[22,28]),
- wall1:[{h:[153,129],s:[182,75],f:[110,207],b:[104,207],a:[241,76],c:[241,70]},{h:[165,138],s:[204,91],f:[110,207],b:[104,207],a:[241,82],c:[241,76]}],
- wall2:[pl,{...pl,h:[158,141],s:[199,95]}],
- bridge2:[lie({a:[114,142],c:[108,142]}),lie({h:[164,171],a:[114,142],c:[108,142]})],
- knee1:[lie(BU),lie({...BU,f:[224,204]}),lie(BU),lie({...BU,b:[224,204]})],
- knee2:[lie(BU),lie({...BU,f:[252,182]}),lie(BU),lie({...BU,b:[252,182]})],
- plank1:[pl,{...pl,f:[82,194]},pl,{...pl,b:[82,194]}],
- plank2:[{h:[152,151],s:[200,111],f:[84,207],b:[83,207],a:[214,168],c:[208,168]},{h:[152,153],s:[200,113],f:[84,207],b:[83,207],a:[214,168],c:[208,168]}]};
-POSE.warm=POSE.march;
-Object.assign(POSE,(()=>{
- const seat={h:[120,164],s:[116,102],f:[166,204],b:[160,204]},four={h:[130,161],s:[190,147],hd:[214,131],f:[86,206],b:[82,206],a:[192,207],c:[187,207],toe:[-13,4]};
- const lp={h:[108,170],s:[84,113],toe:[4,-16],a:[112,160],c:[106,160]},f1={f:[42,150]},b1={b:[42,150]};
- return{press0:[{...lp,f:[164,150],b:[164,156]},{...lp,f:[191,144],b:[191,150]}],
- chest0:[{...seat,a:[144,118],c:[144,112]},{...seat,a:[177,114],c:[177,108]}],
- pull0:[{...seat,a:[176,116],c:[176,111]},{...seat,s:[114,102],a:[137,127],c:[137,122]}],
- bird0:[four,{...four,...f1},four,{...four,...b1}],
- bird:[four,{...four,...f1,c:[250,134]},four,{...four,...b1,a:[250,134]}]}})());
-const pose=(id,t)=>POSE[id+t]||POSE[id];
-const chair=(x,f=1)=>`<g stroke="var(--propb)" stroke-width="7" stroke-linecap="round"><path d="M${x} 212V104M${x+56*f} 212V178"/></g><path d="M${x} 178h${60*f}" stroke="var(--prop)" stroke-width="10" stroke-linecap="round"/><path d="M${x} 108v34" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/>`;
-const counter='<path d="M212 124h900v91h-900z" fill="var(--propb)"/><path d="M204 118h900v9h-900z" fill="var(--prop)"/><path d="M232 142h52v60h-52z" fill="none" stroke="var(--prop)" stroke-width="3"/><path d="M250 152h16" stroke="var(--prop)" stroke-width="4" stroke-linecap="round"/>';
-const mat='<rect x="58" y="211" width="196" height="8" rx="4" fill="var(--prop)"/>';
-const sofa='<path d="M196 176h900v39h-900z" fill="var(--propb)"/><rect x="190" y="172" width="900" height="24" rx="10" fill="var(--prop)"/><rect x="282" y="104" width="900" height="90" rx="18" fill="var(--prop)"/>';
-const stack=x=>`<rect x="${x}" y="92" width="34" height="122" rx="4" fill="var(--propb)"/>${[0,1,2,3,4,5].map(i=>`<path d="M${x+6} ${134+i*13}h22" stroke="var(--prop)" stroke-width="7"/>`).join('')}`;
-const sit_='<path d="M96 184h52" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/><path d="M122 190v24" stroke="var(--propb)" stroke-width="9"/>',pad='<path d="M92 104l4 66" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/>';
-const PROP={test:chair(80),press:stack(10)+'<path d="M58 108l28 76h40" fill="none" stroke="var(--prop)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 192v22M104 209h140" stroke="var(--propb)" stroke-width="9"/>',
- chest:stack(18)+'<path d="M70 214V34h56" fill="none" stroke="var(--propb)" stroke-width="9" stroke-linejoin="round"/>'+pad+sit_,pull:stack(252)+sit_+'<path d="M190 176v38" stroke="var(--propb)" stroke-width="9" stroke-linecap="round"/>',bird:mat,
- warm:'<path d="M96 214h136" stroke="var(--prop)" stroke-width="9" stroke-linecap="round"/><path d="M226 212l-8-108h-20" fill="none" stroke="var(--propb)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
- rib:'<path d="M84 214V74M112 214V74" stroke="var(--propb)" stroke-width="7" stroke-linecap="round"/>'+[86,106,126,146,166,186].map(y=>`<path d="M84 ${y}h28" stroke="var(--prop)" stroke-width="7" stroke-linecap="round"/>`).join(''),wall2:counter,plank2:sofa,sit:chair(80),wall:'<path d="M249-900h900v1115h-900z" fill="var(--prop)"/>',bridge:mat,knee:mat,row:counter,plank:counter,side:chair(106,-1),march:''};
-const mid=(a,b,l,s)=>{const x=b[0]-a[0],y=b[1]-a[1],r=Math.hypot(x,y)||1,d=Math.min(r,2*l-.1),h=Math.sqrt(l*l-d*d/4)*s,u=x/r,v=y/r;
- return[[a[0]+u*d/2-v*h,a[1]+v*d/2+u*h],[a[0]+u*d,a[1]+v*d]]};
-const ln=(p,c,w)=>`<polyline points="${p.map(q=>q.map(n=>n.toFixed(1))).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const off=(p,x)=>[p[0]+x,p[1]];
-const flask=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-14" y="-6" width="28" height="13" rx="4" fill="#6fc3e8"/><rect x="13" y="-3" width="6" height="7" rx="2" fill="#fff"/></g>`;
-const grip=([x,y])=>`<path d="M${x+2} ${y-13}v26" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>`;
-const HOLD={press0:(a,p)=>{const[x,y]=p.f;return`<path d="M${x+13} ${y+4}V205" stroke="var(--propb)" stroke-width="8"/><path d="M${x+11} ${y-32}v50" stroke="var(--prop)" stroke-width="10" stroke-linecap="round"/>`},
- chest0:a=>`<path d="M126 36L${a[0]+2} ${a[1]}" stroke="var(--propb)" stroke-width="6" stroke-linecap="round"/>${grip(a)}`,pull0:a=>`<path d="M${a[0]+2} ${a[1]}L252 126" stroke="var(--ink)" stroke-width="2.5"/>${grip(a)}`,row0:([x,y])=>flask(x,y,1),row1:([x,y])=>flask(x,y,1.5),row2:([x,y])=>`<path d="M${x-9} ${y+16}L${x} ${y}l9 16" fill="none" stroke="var(--prop)" stroke-width="4"/><path d="M${x-15} ${y+14}h30l3 32h-36z" fill="var(--prop)"/><path d="M${x-15} ${y+24}h31" stroke="var(--hot)" stroke-width="4"/>`,sit1:([x,y])=>`<path d="M${x-7} ${y+8}V${y-3}q0-6 7-6t7 6v11" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="${x}" cy="${y+15}" r="13" fill="var(--ink)"/><circle cx="${x-4}" cy="${y+11}" r="3.5" fill="var(--bg)" opacity=".35"/>`};
-const body=(p,key)=>{
- const w=p.front?1:0,leg=(h,f,c)=>{const[k,e]=mid(h,f,T,-1),t=p.toe?[e[0]+p.toe[0],e[1]+p.toe[1]]:w?[e[0]+(f[0]>160?5:-5),e[1]+4]:[e[0]+16,e[1]+3];return ln([[e[0]-1,e[1]+3],t],'var(--top)',11)+ln([h,k,e],c,17)};
- const arm=(s,t,c,k,b)=>{const[e,q]=mid(s,t,A,b);return ln([s,e,q],k,11)+ln([s,[(s[0]*.45+e[0]*.55),(s[1]*.45+e[1]*.55)]],c,15)+`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="${k}"/>`};
- const L=Math.hypot(p.s[0]-p.h[0],p.s[1]-p.h[1]);let u=[(p.s[0]-p.h[0])/L,(p.s[1]-p.h[1])/L];
- const hd=p.hd||[p.s[0]+u[0]*27,p.s[1]+u[1]*27];const g=Math.hypot(hd[0]-p.s[0],hd[1]-p.s[1]);u=[(hd[0]-p.s[0])/g,(hd[1]-p.s[1])/g];
- const f=w?[0,0]:[-u[1],u[0]],at=(m,n)=>`cx="${(hd[0]+f[0]*m+u[0]*n).toFixed(1)}" cy="${(hd[1]+f[1]*m+u[1]*n).toFixed(1)}"`;
- return arm(off(p.s,w*-15),p.c,'var(--topb)','var(--skinb)',p.ea||1)+leg(off(p.h,w*-9),p.b,'var(--legb)')
- +ln([p.s,hd],'var(--skinb)',10)
- +(w?ln([off(p.s,-12),off(p.s,12),off(p.h,9),off(p.h,-9),off(p.s,-12)],'var(--top)',14)+`<path d="M${p.s[0]-10} ${p.s[1]}h20l-3 58h-14z" fill="var(--top)"/>`:'')
- +leg(off(p.h,w*9),p.f,'var(--leg)')+(w?'':ln([p.s,p.h],'var(--top)',26))
- +`<circle ${at(-11,6)} r="${w?0:7}" fill="var(--hair)"/><circle ${at(-1,3)} r="16" fill="var(--hair)"/><circle ${at(3,-1)} r="12.5" fill="var(--skin)"/>`
- +(w?`<circle cx="${hd[0]-4}" cy="${hd[1]}" r="1.6" fill="#35132f"/><circle cx="${hd[0]+4}" cy="${hd[1]}" r="1.6" fill="#35132f"/>`:`<circle ${at(10,1)} r="1.7" fill="#35132f"/>`)
- +(HOLD[key]?.(p.a,p)||'')
- +arm(off(p.s,w*15),p.a,'var(--topb)','var(--skin)',w?-1:p.ea||1)};
-const mix=(p,q,t)=>{const o={...p};for(const k in p)if(Array.isArray(p[k]))o[k]=p[k].map((n,i)=>n+(q[k][i]-n)*t);return o};
-const fig=(id,t=0,gym)=>(t=Math.min(t,EX[id].trin.length-1),`<svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Figur der viser øvelsen ${EX[id].trin[t].name}"><circle cx="160" cy="112" r="106" fill="var(--sun)"/><path d="M-1500 215h3300v400h-3300z" fill="var(--floor)"/>${gym&&id=='side'?PROP.rib:PROP[id+t]??PROP[id]}<g data-fig="${id}" data-t="${t}"></g></svg>`);
-const still=matchMedia('(prefers-reduced-motion:reduce)');
-const draw=now=>{for(const g of document.querySelectorAll('[data-fig]')){const id=g.dataset.fig,n=+g.dataset.t,key=id+n,P=pose(id,n),slow=EX[id].trin[n].slow;
- if(still.matches){if(!g.firstChild)g.innerHTML=`<g opacity=".28">${body(P[0],key)}</g>`+body(P[id=='sit'||id=='test'?2:1],key);continue}
- const up=id=='sit'||id=='test',D=up?900:EX[id].warm?520:slow?2100:1500,x=now/D,i=Math.floor(x)%P.length,t=Math.min(1,(x%1)*(up?1.15:slow?2.2:1.4)),e=t*t*(3-2*t);
- g.innerHTML=body(mix(P[i],P[(i+1)%P.length],e),key)}
- requestAnimationFrame(draw)};
-
 /* ---------- Data ---------- */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let real=load('traening-log',{}),demo=null,cur=load('traening-nu',null),left=0,tick=0,ouch=false,undo=null,off_=0,wl=null,tests=load('traening-test',{}),demoT=null,tv=null;
+let real=load('traening-log',{}),demo=null,cur=load('traening-nu',null),left=0,tick=0,run='',undo=null,off_=0,wl=null,tests=load('traening-test',{}),demoT=null,tv=null;
 let place=load('traening-sted','home')=='gym'?'gym':'home';
 for(const w of Object.values(real))if(w.x?.sit?.[0]>0&&w.x.sit[2]==null)w.x.sit=[1,8,2];
 const TT=()=>demoT||tests,keepT=()=>{if(!demo)save('traening-test',tests)};
@@ -297,8 +220,8 @@ const lastDone=(id,before)=>{let v;for(const k of days())if((!before||k<before)&
 const firstDone=id=>{for(const k of days())if(L()[k].x?.[id])return L()[k].x[id]};
 const lv=id=>EX[id].warm?[0,EX[id].lo]:cur.lv[id];
 const unit=(id,n)=>EX[id].sec?n==1?'sekund':'sekunder':n==1?'gang':'gange';
-const say=(id,n,w)=>`${n} ${unit(id,n)}${EX[id].side?' på hver side':''}${w?`, ${kg(w)}`:''}`;
-// Hvad er blevet bedre fra a til b? Tom tekst, hvis der ikke er fremgang.
+const say=(id,n)=>`${n} ${unit(id,n)}${EX[id].side?' på hver side':''}`;
+const dose=(id,v,r)=>{const E=EX[id];return E.warm?E.lo<120?'1 minut':`${E.lo/60} minutter`:`${r>1?r+' sæt à ':''}${say(id,v[1])}`};
 const gain=(id,a,b)=>!a||b[0]<a[0]||b[2]<a[2]?'':b[0]>a[0]?'Nyt trin':b[2]>a[2]?`${kg(b[2]-a[2])} mere end sidst`:b[1]>a[1]?`${b[1]-a[1]} ${EX[id].sec?'sek. ':''}mere end sidst`:'';
 const und=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' og '+a[a.length-1];
 
@@ -324,6 +247,7 @@ const ladder=()=>{const S=levels(0,iso(new Date())),D=[...new Set(Object.values(
  return`<li><p><strong>${X.name}</strong></p><div class="tri" role="img" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Trin ${b[0]+1} af ${n}">${EX[i].trin.map((_,j)=>j).map(j=>`<i><u style="width:${j<s.t?100:j>s.t?0:Math.max(6,Math.min(100,s.q/(R+1)*100))}%"></u></i>`).join('')}</div><p class="note">Trin ${b[0]+1} af ${n}, ${b[0]==a[0]&&b[1]>a[1]?`fra ${a[1]} til ${say(i,b[1])}`:say(i,b[1])}${b[0]>a[0]?`. Du begyndte med ”${TR(i,a[0]).name}”`:''}.</p></li>`}).join('')}</ul> <p class="note">Først flere gange, så mere vægt eller en sværere øvelse. Når vægten stiger, falder antallet af gange igen, og det er helt meningen.</p>`
  :`<p>Efter din første træning ${place=='gym'?'i centret':'hjemme'} kan du se hver øvelse vokse her. Du får lidt flere gentagelser, når det går let, og til sidst ${place=='gym'?'mere vægt':'en sværere udgave'}.</p>`}`};
 const rises=()=>days().reduce((n,k)=>n+(L()[k].x?.sit?.[1]||0)*(L()[k].s?1:2),0);
+const low1=t=>t[0].toLowerCase()+t.slice(1);
 const need=(p,V)=>{const t=und([...new Set([...p.need,...p.ex.map(e=>{const n=TR(e,V[e][0]).need;return n?.call?n(V[e][2]):place=='home'&&n}).filter(Boolean)])]);return t[0].toUpperCase()+t.slice(1)};
 const home=()=>{const k=next(),gym=place=='gym',p=PLAN[place][k],V=nowLv(),up=rises(),done=L()[iso(new Date())],yes=L()[iso(day(-1))],s=streak(),all=days().length;
  return`${demo?'<div class="demo">Du ser eksempeldata. <button class="alt" data-do="demo">Tilbage til min egen</button></div>':''}
@@ -331,27 +255,27 @@ const home=()=>{const k=next(),gym=place=='gym',p=PLAN[place][k],V=nowLv(),up=ri
  ${done?`<h1 tabindex="-1">Du har trænet i dag</h1><p>Godt klaret. Hold gerne en hviledag i morgen, så musklerne kan nå at blive stærkere.</p><div class="pl" role="group" aria-label="Hvor træner du?">${[['home','Hjemme'],['gym','I center']].map(([v,t])=>`<button data-do="place" data-v="${v}" aria-pressed="${place==v}">${t}</button>`).join('')}</div><button class="alt" data-do="start" data-v="2">Tag en træning mere</button>`
  :`<h1 tabindex="-1">Klar til dagens træning?</h1><div class="pl" role="group" aria-label="Hvor træner du?">${[['home','Hjemme'],['gym','I center']].map(([v,t])=>`<button data-do="place" data-v="${v}" aria-pressed="${place==v}">${t}</button>`).join('')}</div><p>4 øvelser, ca. ${gym?25:12} minutter.${paused()?' Velkommen tilbage. Vi starter lidt lettere end sidst.':''}${yes?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
  <button class="go" data-do="start" data-v="2">Start træning</button><button class="alt" data-do="start" data-v="1">Kun lidt tid? Tag den korte på ${gym?15:6} min.</button>`}
- </div>${gym?fig('press'):fig('sit')}</div></section>
+ </div><div class="today"><h2>${done?'Næste gang':'I dag'}: ${p.name}</h2><ul class="list"><li><span>${TR(gym?'warm':'march',0).name}</span><span>${dose(gym?'warm':'march')}</span></li>${p.ex.map(e=>`<li><span>${TR(e,V[e][0]).name}${gain(e,lastDone(e),V[e])?`<em>${gain(e,lastDone(e),V[e])}</em>`:''}</span><span>2 × ${V[e][1]} ${EX[e].side?'pr. side':unit(e,V[e][1])}${V[e][2]?`<br>${kg(V[e][2])}`:''}</span></li>`).join('')}</ul>
+ <p class="need"><strong>Find frem:</strong> ${low1(need(p,V))}.${gym?' Bed personalet om at indstille maskinerne første gang.':''}</p></div></div></section>
  <div class="in"><section class="sec two"><div><h2>Denne uge</h2>${stamps()}<p>${weekSay()}</p>
  <div class="facts">${s?`<p><b>${s}</b>${s==1?'uge':'uger i træk'} med målet nået</p>`:''}${all?`<p><b>${all}</b>${all==1?'træning':'træninger'} i alt</p>`:''}${up?`<p><b>${up}</b>gange har du rejst dig fra stolen</p>`:''}</div></div>
  <div>${cal()}<p class="note">Trænet uden appen? Tryk på dagen for at tjekke den af.</p></div></section>
  <section class="sec"><h2>Din fremgang</h2><div class="two prog"><div>${chairTest()}</div><div>${ladder()}</div></div></section>
- <section class="sec two"><div><h2>${done?'Næste gang':'I dag'}: ${p.name}</h2><ul class="list">${p.ex.map(e=>`<li><span>${TR(e,V[e][0]).name}${gain(e,lastDone(e),V[e])?`<em>${gain(e,lastDone(e),V[e])}</em>`:''}</span><span>${say(e,V[e][1],V[e][2])}</span></li>`).join('')}</ul></div>
- <div><h2>Find frem</h2><p style="margin-top:14px">${need(p,V)}.</p><p style="margin-top:12px">${gym?`Vi starter med fem minutters opvarmning. ${k=='A'?'De to sidste øvelser':'Den sidste øvelse'} foregår på en måtte.</p><p style="margin-top:12px">Bed personalet om at indstille maskinerne første gang. Er en maskine optaget, kan du tage den lidt senere.`:'Vi starter med et minuts opvarmning. '+(k=='A'?'De to sidste øvelser foregår liggende.':'Alt foregår stående, så du skal ikke ned på gulvet.')}</p></div></section>
  <section class="sec two care"><div><h2>Hvad må jeg mærke?</h2><p>Det er normalt at blive varm, forpustet og lidt øm i musklerne dagen efter.</p><p>Du må gerne mærke lænd og hofte en smule, så længe det falder til ro igen inden næste dag. Du skal ikke strække helt ud i yderstillingen.</p></div>
  <div><h2>Hvornår skal jeg stoppe?</h2><p>Stop øvelsen ved skarp smerte, eller hvis det stråler ned i benet. Bliver det ved, så tal med din læge eller en fysioterapeut.</p><p>Kontakt læge eller lægevagt med det samme ved følelsesløshed i skridtet, problemer med at lade vandet eller holde på det, eller pludselig svaghed i benene. Ring 112 ved trykken for brystet.</p></div></section></div>
  ${demo?'':'<div class="proto"><div class="in"><p>Dette er en prototype. <button class="alt" data-do="demo">Se den med eksempeldata efter otte uger</button></p></div></div>'}`};
-const work=()=>{const s=cur.steps[cur.i],E=EX[s.x],[tr,am,w]=lv(s.x),x=TR(s.x,tr),W=wk(s.x,tr),tx=t=>cur.c?GYM(t):t,sec=E.sec,N=cur.steps.length,old=!E.warm&&lastDone(s.x,cur.d),g=E.warm?'':gain(s.x,old,[tr,am,w]),swap=cur.c&&E.kg&&!E.at&&s.r==1&&cur.steps.slice(cur.i).some(q=>q.x!=s.x);
- return`<div class="wo ${W?'w':''}"><div class="field"><div class="in bar"><button class="alt" data-do="stop">Stop</button><div class="seg" role="img" aria-label="Trin ${cur.i+1} af ${N}">${cur.steps.map((_,i)=>`<i class="${i<=cur.i?'on':''}"></i>`).join('')}</div></div>${fig(s.x,tr,cur.c)}</div>
- <div class="in body"><p class="note">${E.warm?'Opvarmning':cur.r==1?'Kort træning':`${cur.c?'Sæt':'Runde'} ${s.r} af 2`}${E.warm||W?'':`, trin ${tr+1} af ${E.trin.length}`}</p><h1 tabindex="-1">${x.name}</h1>
- <div class="amt"><p class="big" id="big">${sec?`${clock(left||am,am)} <small>${am>=120?'minutter':'sekunder'}</small>`:`${am} <small>gange${E.side?' på hver side':''}</small>`}</p>${W?`<div class="kg"><button data-do="kg" data-v="-1" aria-label="Mindre vægt">−</button><output aria-live="polite">${kg(w)}</output><button data-do="kg" data-v="1" aria-label="Mere vægt">+</button></div>`:''}${g?`<p class="up">${g}</p>`:''}</div>
- ${W?old?.[2]==null?`<p class="note">Vælg en vægt, hvor du kunne tage 3-4 gange mere til sidst. ${x.tip||''}</p>`:w>old[2]?`<p class="note">Færre gange, fordi vægten er steget.${E.at?' Har du ikke den vægt, så tryk −, og tag flere gange.':''}</p>`:'':E.at&&s.r==1&&!ouch?'<button class="alt" style="justify-self:start" data-do="load">Klar til vægt? Prøv med 2 kg</button>':''}
- ${ouch?`<div class="ouch"><h3>Prøv en lettere udgave</h3><p>${tx(x.easy)}</p><p>Gør det stadig ondt, så spring øvelsen over. Træningen tæller lige meget.</p><div class="b"><button class="alt" data-do="skip">Spring over</button><button class="alt" data-do="ouch">Tilbage til øvelsen</button></div></div>`
- :`<ul class="cue">${x.cue.map(c=>`<li>${tx(c)}</li>`).join('')}</ul>`}</div>
- ${ouch?'':`<div class="act"><div class="in" style="display:block">${sec&&!tick?`<button class="go" data-do="timer">Start tiden</button>`:`<button class="go" data-do="next">${tick?'Videre':'Færdig, videre'}</button>`}
- <div><button class="alt" data-do="back" ${cur.i?'':'style="visibility:hidden"'}>Tilbage</button>${swap?'<button class="alt" data-do="later">Optaget?</button>':''}<button class="alt" data-do="ouch">Gør det ondt?</button></div></div></div>`}</div>`};
-const fin=()=>{const r=cur.ok&&L()[iso(new Date())],o=(k,v,t)=>`<button data-do="${k}" data-v="${v}" aria-pressed="${r[k]==v}">${t}</button>`;
- if(!r)return`<div class="fin"><div class="in"><h1 tabindex="-1">Det var det hele!</h1><button class="chk" data-do="check">Tryk for at<br>tjekke af</button><button class="alt" data-do="back">Tilbage til øvelserne</button></div></div>`;
+const work=()=>{const ids=[cur.c?'warm':'march',...cur.ex],n=cur.done.length,N=ids.length-cur.k.length,real_=cur.done.some(i=>!EX[i].warm),tx=t=>cur.c?GYM(t):t;
+ return`<div class="wo"><div class="field top"><div class="in"><div class="bar"><h1 tabindex="-1">${PLAN[cur.c?'gym':'home'][cur.p].name}</h1><button class="alt" data-do="stop">Stop</button></div>
+ <div class="seg" role="img" aria-label="${n} af ${N} klaret">${Array.from({length:N},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div></div>
+ <ul class="in plan">${ids.map(id=>{const E=EX[id],v=lv(id),[t,,w]=v,x=TR(id,t),W=wk(id,t),on=cur.done.includes(id),sk=cur.k.includes(id),op=cur.open==id,old=!E.warm&&lastDone(id,cur.d),g=E.warm?'':gain(id,old,v);
+ return`<li class="${on?'on':''} ${sk?'sk':''}"><button class="tj" data-do="done" data-v="${id}" aria-pressed="${on}" aria-label="${x.name}, klaret">${on?tick_:''}</button>
+ <div><h2>${x.name}</h2><p class="dose">${sk?'Sprunget over':dose(id,v,cur.r)}${g&&!sk?` <span class="up">${g}</span>`:''}</p>
+ ${W&&!sk?`<div class="kg"><button data-do="kg" data-v="${id}:-1" aria-label="Mindre vægt">−</button><output aria-live="polite">${kg(w)}</output><button data-do="kg" data-v="${id}:1" aria-label="Mere vægt">+</button></div>${old?.[2]==null?`<p class="note">Vælg en vægt, hvor du kunne tage 3-4 gange mere til sidst. ${x.tip||''}</p>`:w>old[2]?`<p class="note">Færre gange, fordi vægten er steget.${E.at?' Har du ikke den vægt, så tryk −, og tag flere gange.':''}</p>`:''}`:''}
+ <div class="b"><button class="alt" data-do="open" data-v="${id}" aria-expanded="${op}">${op?'Skjul':'Sådan gør du'}</button>${E.sec&&!on&&!sk?`<button class="alt" data-do="timer" data-v="${id}">${run==id?`<span id="ur">${clock(left,v[1])}</span>, stop ur`:'Start ur'}</button>`:''}</div>
+ ${op?`<div class="how"><ul class="cue">${x.cue.map(c=>`<li>${tx(c)}</li>`).join('')}</ul>${E.at&&!t?`<button class="alt" data-do="load" data-v="${id}">Klar til vægt? Prøv med ${kg(E.start)}</button>`:''}
+ <h3>Gør det ondt?</h3><p>${tx(x.easy)}</p>${E.warm?'':`<div class="opt two_"><button data-do="easy" data-v="${id}" aria-pressed="${cur.e.includes(id)}">Tog den lettere</button><button data-do="skip" data-v="${id}" aria-pressed="${sk}">Spring over</button></div>`}</div>`:''}</div></li>`}).join('')}</ul>
+ <div class="act"><div class="in"><button class="go" data-do="check" ${real_?'':'disabled'}>${n>=N?'Tjek træningen af':real_?'Slut her, og tjek af':`${n} af ${N} klaret`}</button></div></div></div>`};
+const fin=()=>{const r=L()[iso(new Date())],o=(k,v,t)=>`<button data-do="${k}" data-v="${v}" aria-pressed="${r[k]==v}">${t}</button>`;
  const ids=Object.keys(r.x),better=ids.map(i=>[i,gain(i,lastDone(i,cur.d),r.x[i])]).filter(a=>a[1]),S=levels(),nx=ids.filter(i=>gain(i,r.x[i],val(i,S[i]))),rated=r.f&&r.o;
  const msg=!rated?'':r.o=='meget'?'Godt, du siger det. Vi skruer ned næste gang. Tag de lette udgaver, og tal med din læge eller en fysioterapeut, hvis det ikke går over.':r.o=='lidt'?'Vi bliver på samme niveau næste gang, så kroppen kan følge med.':r.f=='hard'?'Flot kæmpet. Næste gang bliver på samme niveau, og så føles det lettere.':nx.length?'':'Samme niveau næste gang. Du er tæt på at gå et skridt op.';
  return`<div class="fin"><div class="in"><div class="chk ${cur.pop?'on':'on" style="animation:none'}">${tick_}</div><h1 tabindex="-1">Godt klaret!</h1>${stamps()}<p>${weekSay()}</p>
@@ -360,42 +284,38 @@ const fin=()=>{const r=cur.ok&&L()[iso(new Date())],o=(k,v,t)=>`<button data-do=
  <fieldset><legend>Gjorde det ondt?</legend><div class="opt">${o('o','nej','Nej')}${o('o','lidt','Lidt')}${o('o','meget','Meget')}</div></fieldset>
  ${msg?`<p class="say" role="status">${msg}</p>`:rated?`<div class="say" role="status"><h3>Næste gang</h3><ul class="list">${nx.map(i=>{const b=val(i,S[i]);return`<li><span>${TR(i,b[0]).name}</span><span>${b[0]>r.x[i][0]||b[2]>r.x[i][2]?`<em>${b[2]?kg(b[2]):'Nyt trin'}</em>, ${b[1]} ${unit(i,b[1])}`:`${b[1]} ${unit(i,b[1])}`}</span></li>`}).join('')}</ul></div>`:''}<button class="go" data-do="home">Færdig for i dag</button></div></div>`};
 const testV=()=>{const K=Object.keys(TT()).filter(k=>k<iso(new Date())).sort(),l=K[K.length-1],n=tv.n;
- return`<div class="wo"><div class="field"><div class="in bar"><button class="alt" data-do="tstop">Luk</button></div>${fig('test')}</div><div class="in body"><h1 tabindex="-1">Stoletesten</h1>
+ return`<div class="wo"><div class="field top"><div class="in bar"><h1 tabindex="-1">Stoletesten</h1><button class="alt" data-do="tstop">Luk</button></div></div><div class="in body">
  ${tv.s<2?`<p class="big" id="big">${left||30} <small>sekunder</small></p><ul class="cue"><li>Sæt stolen op mod en væg, og kryds armene.</li><li>Rejs dig helt op, og sæt dig igen, så mange gange du kan.</li><li>Tæl højt. Stop, hvis det gør ondt.</li></ul>`
  :`<p>Hvor mange gange kom du helt op at stå?</p><div class="cnt"><button data-do="n" data-v="-1" aria-label="Én mindre">−</button><output aria-live="polite">${n}</output><button data-do="n" data-v="1" aria-label="Én mere">+</button></div>${l?`<p class="note">Sidst fik du ${TT()[l]}.</p>`:''}`}</div>
- <div class="act"><div class="in" style="display:block">${tv.s==0?'<button class="go" data-do="tgo">Start tiden</button>':tv.s==1?'<button class="go" data-do="tend">Stop tiden</button>':'<button class="go" data-do="tsave">Gem resultatet</button>'}</div></div></div>`};
-const show=top=>{app.innerHTML=tv?testV():!cur?home():cur.i<cur.steps.length?work():fin();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
-const quiet=()=>{clearInterval(tick);tick=0;left=0;ouch=false};
-const hint=(t,u)=>{undo=u;toast.innerHTML=`<span>${t}</span><button class="alt" data-do="undo">Fortryd</button>`;toast.hidden=false;clearTimeout(hint.t);hint.t=setTimeout(()=>toast.hidden=true,7000)};
+ <div class="act"><div class="in">${tv.s==0?'<button class="go" data-do="tgo">Start tiden</button>':tv.s==1?'<button class="go" data-do="tend">Stop tiden</button>':'<button class="go" data-do="tsave">Gem resultatet</button>'}</div></div></div>`};
+const show=top=>{app.innerHTML=tv?testV():!cur?home():cur.ok?fin():work();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
+const quiet=()=>{clearInterval(tick);tick=0;left=0;run=''};
+const hint=(t,u)=>{undo=u;toast.innerHTML=`<span>${t}</span><button class="alt" data-do="undo">${u?'Fortryd':'OK'}</button>`;toast.hidden=false;clearTimeout(hint.t);hint.t=setTimeout(()=>toast.hidden=true,7000)};
 const awake=async on=>{try{if(on)wl=await navigator.wakeLock.request('screen');else{await wl?.release();wl=null}}catch{}};
 
-const count_=(secs,done)=>{const end=Date.now()+secs*1e3;left=secs;tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1e3));const b=document.getElementById('big');
- if(!left){clearInterval(tick);try{navigator.vibrate?.(300)}catch{}done(b)}else if(b)b.firstChild.data=clock(left,secs)+' '},200)};
+const count_=(secs,done)=>{const end=Date.now()+secs*1e3;left=secs;tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1e3));const b=document.getElementById('ur')||document.getElementById('big');
+ if(!left){clearInterval(tick);try{navigator.vibrate?.(300)}catch{}done(b)}else if(b)b.firstChild.data=clock(left,secs)+(b.id=='ur'?'':' ')},200)};
 const DO={
  test(){const K=Object.keys(TT()).sort();quiet();toast.hidden=true;tv={s:0,n:TT()[K[K.length-1]]||8};show(1)},
  tgo(){tv.s=1;awake(1);count_(30,()=>{tick=0;tv.s=2;show(1)});show()},
  tend(){quiet();tv.s=2;show(1)},
  tstop(){quiet();tv=null;awake(0);show(1)},
- n(v){tv.n=Math.min(60,Math.max(0,tv.n+ +v));show();app.querySelector(`[data-do=n][data-v="${v}"]`)?.focus()},
+ n(v){tv.n=Math.min(60,Math.max(0,tv.n+ +v));show();},
  tsave(){const k=iso(new Date()),T=TT(),was=T[k];T[k]=tv.n;keepT();tv=null;awake(0);show(1);app.querySelector('.prog').scrollIntoView({block:'center'});hint(`Stoletest gemt: ${T[k]} gange.`,()=>{if(was==null)delete T[k];else T[k]=was;keepT();show()})},
- start(v){const r=+v,p=next(),c=place=='gym',ex=PLAN[place][p].ex,steps=[{x:c?'warm':'march',r:0}];
-  // Hjemme: to runder. I center: alle sæt på samme maskine, før hun går videre.
-  if(c)for(const x of ex)for(let i=1;i<=r;i++)steps.push({x,r:i});else for(let i=1;i<=r;i++)for(const x of ex)steps.push({x,r:i});cur={p,r,c,steps,i:0,lv:nowLv(),k:[],e:[],d:iso(new Date())};quiet();keepCur();awake(1);show(1)},
+ start(v){const p=next(),c=place=='gym';cur={p,r:+v,c,ex:PLAN[place][p].ex,done:[],k:[],e:[],open:null,lv:nowLv(),d:iso(new Date())};quiet();keepCur();awake(1);show(1)},
  stop(){const c=cur;quiet();cur=null;keepCur();awake(0);show(1);hint('Træningen er stoppet.',()=>{cur=c;keepCur();show(1)})},
- next(){quiet();cur.i++;keepCur();show(1)},
- back(){quiet();cur.i=Math.max(0,cur.i-1);keepCur();show(1)},
- ouch(){const x=cur.steps[cur.i].x;ouch=!ouch;if(ouch&&!cur.e.includes(x))cur.e.push(x);keepCur();show()},
- place(v){place=v;save('traening-sted',v);show();app.querySelector(`[data-do=place][data-v=${v}]`)?.focus({preventScroll:true})},
+ done(id){if(run==id)quiet();cur.k=cur.k.filter(i=>i!=id);cur.done=cur.done.includes(id)?cur.done.filter(i=>i!=id):[...cur.done,id];keepCur();show()},
+ open(id){cur.open=cur.open==id?null:id;keepCur();show()},
+ easy(id){cur.e=cur.e.includes(id)?cur.e.filter(i=>i!=id):[...cur.e,id];keepCur();show()},
+ place(v){place=v;save('traening-sted',v);show();},
  // Tungere: start forfra med gentagelser. Samme vægt som sidst: tag én gentagelse mere i stedet.
- kg(v){const x=cur.steps[cur.i].x,E=EX[x],l=cur.lv[x],o=lastDone(x,cur.d),g=nowLv()[x],t=E.tap||E.kg;l[2]=Math.max(t,l[2]+v*t);
+ kg(a){const[x,v]=a.split(':'),E=EX[x],l=cur.lv[x],o=lastDone(x,cur.d),g=nowLv()[x],t=E.tap||E.kg;l[2]=Math.max(t,l[2]+v*t);
   l[1]=l[2]==g[2]?g[1]:l[2]>(o?.[2]??g[2]??E.start)?E.lo:l[2]==o?.[2]?Math.min(20,o[1]+1):o?.[2]?o[1]:g[2]?g[1]:E.lo;
-  keepCur();show();app.querySelector(`[data-do=kg][data-v="${v}"]`)?.focus()},
- load(){const x=cur.steps[cur.i].x,was=cur.lv[x];cur.lv[x]=[EX[x].at,EX[x].lo,EX[x].start];keepCur();show(1);hint('Nu med vægt.',()=>{if(cur){cur.lv[x]=was;keepCur();show(1)}})},
- later(){const S=cur.steps,x=S[cur.i].x,me=S.slice(cur.i).filter(q=>q.x==x),rest=S.slice(cur.i).filter(q=>q.x!=x),n=rest.filter(q=>q.x==rest[0].x).length;quiet();const was=[...S];
-  cur.steps=[...S.slice(0,cur.i),...rest.slice(0,n),...me,...rest.slice(n)];keepCur();show(1);hint(`${EX[x].trin[0].name} kommer bagefter.`,()=>{if(cur){cur.steps=was;keepCur();show(1)}})},
- skip(){const x=cur.steps[cur.i].x;quiet();if(!EX[x].warm)cur.k.push(x);cur.steps=cur.steps.filter((s,i)=>i<cur.i||s.x!=x);keepCur();show(1)},
- timer(){count_(lv(cur.steps[cur.i].x)[1],b=>{if(b)b.textContent='Flot!'});show()},
- check(){const k=iso(new Date());const x={...L()[k]?.x};for(const s of cur.steps)if(!EX[s.x].warm&&!cur.k.includes(s.x))x[s.x]=cur.lv[s.x];L()[k]={p:cur.p,s:cur.r==1?1:0,c:cur.c?1:0,x,k:cur.k,e:cur.e};keep();cur.ok=1;cur.pop=1;keepCur();show(1);cur.pop=0;awake(0)},
+  keepCur();show()},
+ load(x){const was=cur.lv[x];cur.lv[x]=[EX[x].at,EX[x].lo,EX[x].start];keepCur();show();hint('Nu med vægt.',()=>{if(cur){cur.lv[x]=was;keepCur();show()}})},
+ skip(id){if(run==id)quiet();cur.done=cur.done.filter(i=>i!=id);cur.k=cur.k.includes(id)?cur.k.filter(i=>i!=id):[...cur.k,id];keepCur();show()},
+ timer(id){if(run==id){quiet();return show()}quiet();count_(lv(id)[1],b=>{tick=0;run='';if(!cur.done.includes(id)&&EX[id].warm){cur.done.push(id);keepCur()}show();if(!EX[id].warm)hint('Tiden er gået. Flot!')});run=id;show()},
+ check(){const k=iso(new Date());const x={...L()[k]?.x};quiet();for(const i of cur.done)if(!EX[i].warm)x[i]=cur.lv[i];L()[k]={p:cur.p,s:cur.r==1?1:0,c:cur.c?1:0,x,k:cur.k,e:cur.e};keep();cur.ok=1;cur.pop=1;keepCur();show(1);cur.pop=0;awake(0)},
  f(v){L()[iso(new Date())].f=v;keep();show()},
  o(v){L()[iso(new Date())].o=v;keep();show()},
  home(){quiet();cur=null;keepCur();show(1)},
@@ -406,10 +326,11 @@ const DO={
   [[1,4],[0,3],[1,3,5],[0,3],[1,3,6],[0,2,5],[1,4],[0,2,4],[0]].forEach((a,w)=>a.forEach(i=>{const k=iso(day((w-8)*7+i,m));if(k<iso(new Date())){
    const S=levels(k),P='AB'[p%2],x={};const c=p%3==2;PLAN[c?'gym':'home'][P].ex.forEach(e=>x[e]=val(e,S[e]));demo[k]={p:P,c:c?1:0,x,f:p%7==3?'hard':p%3?'let':'ok',o:p==4?'lidt':'nej'};p++}}));
   const K=days();demoT={[K[0]]:9,[iso(day(-27,m))]:11,[iso(day(-2,m))]:14}}show(1)}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.v)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur&&cur.i<cur.steps.length)awake(1);else if(!cur&&!tv)show()}});
-if(cur&&(!cur.lv?.press||cur.d!=iso(new Date())||cur.ok)){cur=null;keepCur()}
-show();requestAnimationFrame(draw);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const{do:d,v}=b.dataset;DO[d](v);
+ if(!b.isConnected&&document.activeElement==document.body)app.querySelector(`[data-do="${d}"]${v?`[data-v="${v}"]`:''}`)?.focus({preventScroll:true})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur&&!cur.ok)awake(1);else if(!cur&&!tv)show()}});
+if(cur&&(!cur.ex||cur.d!=iso(new Date())||cur.ok)){cur=null;keepCur()}
+show();
 }
 </script>
 </body>
