@@ -102,6 +102,7 @@ em{font-style:normal;font-weight:600;color:var(--hot)}.list li span:first-child 
 .new{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px 14px;border:3px solid var(--hot);border-radius:20px;padding:18px;margin-top:18px;max-width:680px}
 .new h2{font-size:24px;margin-bottom:6px}.new .b{grid-column:1/3;align-items:center}.new .go{margin:0}
 .sw{display:grid;gap:8px}.sw button{background:var(--bg);border-radius:14px;min-height:52px;font-weight:600;padding:8px 14px;text-align:left}
+.left{text-align:center;margin:8px 0 0}
 .today{padding-bottom:20px}.stick,.wo .act{position:sticky;bottom:0;z-index:1}.act{background:var(--bg);padding-block:10px max(10px,env(safe-area-inset-bottom))}
 
 /* tjek af */
@@ -356,8 +357,8 @@ const und=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' og '+a[a.length-1];
 /* ---------- Skærme ---------- */
 const tick_='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 25l11 11 20-24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const app=document.getElementById('app'),toast=document.getElementById('toast');
-const stamps=()=>{const n=count(monday(new Date()));return`<div class="week" role="img" aria-label="${n} træninger i denne uge">${[0,1,2].map(i=>`<div class="st ${i==2?'bonus':''} ${i<n?'on':''}">${i<n?tick_:i==2?'Bonus':i+1}</div>`).join('')}</div>`};
-const weekSay=()=>['To træninger, så er ugens mål nået.','Godt i gang. Én mere, så er ugens mål nået.','Ugens mål er nået. En tredje er ren bonus.'][count(monday(new Date()))]||'Tre træninger på en uge. Det er stærkt.';
+const stamps=()=>{const n=count(monday(new Date()));return`<div class="week" role="img" aria-label="${n} træninger i denne uge">${[0,1,2].map(i=>`<div class="st ${i==2?'bonus':''} ${i<n?'on':''}">${i<n?tick_:i==2?'Ekstra':i+1}</div>`).join('')}</div>`};
+const weekSay=()=>['To træninger, så er ugens mål nået.','Én træning mere, så er ugens mål nået.','Ugens mål er nået. Du har gjort det, du skal i denne uge.'][count(monday(new Date()))]||'Ugens mål er nået, og du tog én ekstra.';
 const MON='januar februar marts april maj juni juli august september oktober november december'.split(' ');
 const cal=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth()+off_,1),pad=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
  return`<div class="mh"><button data-do="mo" data-v="-1" aria-label="Forrige måned">‹</button><h2>${MON[m.getMonth()][0].toUpperCase()+MON[m.getMonth()].slice(1)} ${m.getFullYear()}</h2><button data-do="mo" data-v="1" aria-label="Næste måned" ${off_>=0?'disabled':''}>›</button></div>
@@ -391,7 +392,7 @@ const ready=()=>{const d=iso(new Date()),c=place=='gym';if(cur&&cur.d==d&&!!cur.
  const p=next();cur={p,r:cur?.r||2,c,ex:exOf(place,p),done:[],k:[],e:[],open:cur?.open||null,more:cur?.more,lv:nowLv(),d}};
 const todayTop=()=>{const gym=place=='gym',P=PLAN[place][cur.p],yes=L()[iso(day(-1))],full=gym?25:12,half=gym?15:6;
  return`<section class="field hero"><div class="in"><h1 tabindex="-1">Dagens træning</h1><div class="pl" role="group" aria-label="Hvor træner du?">${[['home','Hjemme'],['gym','I center']].map(([v,t])=>`<button data-do="place" data-v="${v}" aria-pressed="${place==v}">${t}</button>`).join('')}</div>
- <p>${P.name}, ${cur.r==1?'ét sæt':'to sæt'} af hver øvelse, ca. ${cur.r==1?half:full} minutter.${paused()?' Velkommen tilbage. Vi starter lidt lettere end sidst.':yes&&!cur.more?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
+ <p>${cur.ex.length+1} øvelser, ${cur.r==1?'ét sæt':'to sæt'} af hver, ca. ${cur.r==1?half:full} minutter. Så er du færdig.${count(monday(new Date()))>=GOAL&&!cur.more?' Ugens mål er allerede nået, så i dag er helt frivilligt.':''}${paused()?' Velkommen tilbage. Vi starter lidt lettere end sidst.':yes&&!cur.more?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
  <button class="alt" data-do="len">${cur.r==1?`Tag to sæt i stedet, ca. ${full} min.`:`Kun lidt tid? Tag ét sæt, ca. ${half} min.`}</button>
  <p class="need"><strong>Find frem:</strong> ${need(cur.ex,cur.lv)}.${gym?' Bed personalet om at indstille maskinerne første gang.':''}</p></div></section>`};
 const home=()=>{const r=L()[iso(new Date())],s=streak(),all=days().length,up=rises(),list=!r||cur?.more;if(list)ready();
@@ -399,7 +400,7 @@ const home=()=>{const r=L()[iso(new Date())],s=streak(),all=days().length,up=ris
  ${list?todayTop()+plan():fin(r)}
  <div class="in"><section class="sec two"><div><h2>Denne uge</h2>${stamps()}<p>${weekSay()}</p>
  <div class="facts">${s?`<p><b>${s}</b>${s==1?'uge':'uger i træk'} med målet nået</p>`:''}${all?`<p><b>${all}</b>${all==1?'træning':'træninger'} i alt</p>`:''}${up?`<p><b>${up}</b>gange har du rejst dig fra stolen</p>`:''}</div></div>
- <div>${cal()}<p class="note">Trænet uden appen? Tryk på dagen for at tjekke den af.</p></div></section>
+ <div>${cal()}<p class="note">Trænet uden appen? Tryk på dagen for at tjekke den af.</p>${list?'':'<button class="alt" data-do="more">Hent en ekstra træning</button>'}</div></section>
  <section class="sec"><h2>Din fremgang</h2><div class="two prog"><div>${chairTest()}</div><div>${ladder()}</div></div></section>
  <section class="sec two care"><div><h2>Hvad må jeg mærke?</h2><p>Det er normalt at blive varm, forpustet og lidt øm i musklerne dagen efter.</p><p>Du må gerne mærke lænd og hofte en smule, så længe det falder til ro igen inden næste dag. Du skal ikke strække helt ud i yderstillingen.</p></div>
  <div><h2>Hvornår skal jeg stoppe?</h2><p>Stop øvelsen ved skarp smerte, eller hvis det stråler ned i benet. Bliver det ved, så tal med din læge eller en fysioterapeut.</p><p>Kontakt læge eller lægevagt med det samme ved følelsesløshed i skridtet, problemer med at lade vandet eller holde på det, eller pludselig svaghed i benene. Ring 112 ved trykken for brystet.</p></div></section></div>
@@ -414,16 +415,17 @@ const plan=()=>{const ids=[cur.c?'warm':'march',...cur.ex],n=cur.done.length,N=i
  <div class="b"><button class="alt" data-do="open" data-v="${id}" aria-expanded="${op}">${op?'Skjul':'Sådan gør du'}</button>${E.sec&&!on&&!sk?`<button class="alt" data-do="timer" data-v="${id}">${run==id?`<span id="ur">${clock(left,v[1])}</span>, stop ur`:'Start ur'}</button>`:''}</div>
  ${op?`<div class="how"><div class="live">${fig(id,t,cur.c)}</div><ul class="cue">${x.cue.map(c=>`<li>${tx(c)}</li>`).join('')}</ul>${E.at&&!t?`<button class="alt" data-do="load" data-v="${id}">Klar til vægt? Prøv med ${kg(E.start)}</button>`:''}
  <h3>Gør det ondt?</h3><p>${tx(x.easy)}</p>${E.warm?'':`<div class="opt two_"><button data-do="easy" data-v="${id}" aria-pressed="${cur.e.includes(id)}">Tog den lettere</button><button data-do="skip" data-v="${id}" aria-pressed="${sk}">Spring over</button></div>`}${b?`<h3>Hellere noget andet?</h3><div class="sw">${POOL[b].filter(o=>o!=id).map(o=>`<button data-do="swap" data-v="${b}:${o}">Byt til ${TR(o,(cur.lv[o]||[0])[0]).name}</button>`).join('')}</div>`:''}</div>`:''}</div></li>`}).join('')}</ul>
- <div class="act ${real_?'stick':''}"><div class="in"><button class="go" data-do="check" ${real_?'':'disabled'}>${n>=N?'Tjek træningen af':real_?`Slut her, og tjek af (${n} af ${N})`:`${n} af ${N} klaret`}</button></div></div></div>`};
+ <div class="act ${real_?'stick':''}"><div class="in"><button class="go" data-do="check" ${real_?'':'disabled'}>${n>=N?'Tjek træningen af':real_?`Slut her, og tjek af (${n} af ${N})`:`${N} øvelser, så er du færdig`}</button>${real_&&n<N?`<p class="note left">${N-n==1?'Én øvelse':`${N-n} øvelser`} tilbage, så er du færdig.</p>`:''}</div></div></div>`};
+const nextSay=()=>`Hold fri i morgen. Næste træning passer fra ${'søndag mandag tirsdag onsdag torsdag fredag lørdag'.split(' ')[day(2).getDay()]}.`;
 const fin=r=>{const d=iso(new Date()),o=(k,v,t)=>`<button data-do="${k}" data-v="${v}" aria-pressed="${r[k]==v}">${t}</button>`;
- if(!r.x)return`<section class="field hero"><div class="in"><h1 tabindex="-1">Du har trænet i dag</h1><p>Godt klaret. Hold gerne en hviledag i morgen.</p><button class="alt" data-do="more">Tag en træning mere</button></div></section>`;
+ if(!r.x)return`<section class="field hero"><div class="in"><h1 tabindex="-1">Du er færdig for i dag</h1><p>Du har trænet, og mere skal du ikke. ${nextSay()}</p></div></section>`;
  const ids=Object.keys(r.x),better=ids.map(i=>[i,gain(i,lastDone(i,d),r.x[i])]).filter(a=>a[1]),S=levels(),nx=ids.filter(i=>gain(i,r.x[i],val(i,S[i]))),rated=r.f&&r.o;
  const msg=!rated?'':r.o=='meget'?'Godt, du siger det. Vi skruer ned næste gang. Tag de lette udgaver, og tal med din læge eller en fysioterapeut, hvis det ikke går over.':r.o=='lidt'?'Vi bliver på samme niveau næste gang, så kroppen kan følge med.':r.f=='hard'?'Flot kæmpet. Næste gang bliver på samme niveau, og så føles det lettere.':nx.length?'':'Samme niveau næste gang. Du er tæt på at gå et skridt op.';
- return`<section class="field fin"><div class="in"><div class="chk on ${pop?'':'calm'}">${tick_}</div><h1 tabindex="-1">Godt klaret i dag!</h1><p>${weekSay()}</p>
+ return`<section class="field fin"><div class="in"><div class="chk on ${pop?'':'calm'}">${tick_}</div><h1 tabindex="-1">Du er færdig for i dag!</h1><p>${ids.length+(r.k?.length||0)>=4?'Du har gjort det, du skal.':'Det tæller, også når du ikke tager det hele.'} ${nextSay()}</p>
  ${better.length?`<div class="say"><h3>Bedre end sidst</h3><ul class="list">${better.map(([i,g])=>`<li><span>${TR(i,r.x[i][0]).name}</span><span><em>${g.replace(' end sidst','')}</em></span></li>`).join('')}</ul></div>`:''}
  <fieldset><legend>Hvordan var det?</legend><div class="opt">${o('f','let','Let')}${o('f','ok','Tilpas')}${o('f','hard','Hårdt')}</div></fieldset>
  <fieldset><legend>Gjorde det ondt?</legend><div class="opt">${o('o','nej','Nej')}${o('o','lidt','Lidt')}${o('o','meget','Meget')}</div></fieldset>
- ${msg?`<p class="say" role="status">${msg}</p>`:rated?`<div class="say" role="status"><h3>Næste gang</h3><ul class="list">${nx.map(i=>{const b=val(i,S[i]);return`<li><span>${TR(i,b[0]).name}</span><span>${b[0]>r.x[i][0]||b[2]>r.x[i][2]?`<em>${b[2]?kg(b[2]):'Nyt trin'}</em>, ${b[1]} ${unit(i,b[1])}`:`${b[1]} ${unit(i,b[1])}`}</span></li>`}).join('')}</ul></div>`:''}<button class="alt" data-do="more">Tag en træning mere</button></div></section>`};
+ ${msg?`<p class="say" role="status">${msg}</p>`:rated?`<div class="say" role="status"><h3>Næste gang</h3><ul class="list">${nx.map(i=>{const b=val(i,S[i]);return`<li><span>${TR(i,b[0]).name}</span><span>${b[0]>r.x[i][0]||b[2]>r.x[i][2]?`<em>${b[2]?kg(b[2]):'Nyt trin'}</em>, ${b[1]} ${unit(i,b[1])}`:`${b[1]} ${unit(i,b[1])}`}</span></li>`}).join('')}</ul></div>`:''}</div></section>`};
 const testV=()=>{const K=Object.keys(TT()).filter(k=>k<iso(new Date())).sort(),l=K[K.length-1],n=tv.n;
  return`<div class="wo"><div class="field top"><div class="in bar"><h1 tabindex="-1">Stoletesten</h1><button class="alt" data-do="tstop">Luk</button></div>${tv.s<2?`<div class="live">${fig('test')}</div>`:''}</div><div class="in body">
  ${tv.s<2?`<p class="big" id="big">${left||30} <small>sekunder</small></p><ul class="cue"><li>Sæt stolen op mod en væg, og kryds armene.</li><li>Rejs dig helt op, og sæt dig igen, så mange gange du kan.</li><li>Tæl højt. Stop, hvis det gør ondt.</li></ul>`
