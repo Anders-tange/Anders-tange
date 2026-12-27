@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Min træning</title>
-<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning hjemme eller i træningscenter to til tre gange om ugen. Man ser hele træningen på forsiden med en lille tegning af hver øvelse, tjekker dem af undervejs og ser ugens mål, en kalender og sin fremgang. Øvelser og vægte stiger gradvist, og en stoletest viser styrken over tid. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
+<meta name="claude:search" content="En enkel træningsapp på dansk til styrketræning hjemme eller i træningscenter to til tre gange om ugen. Man ser hele træningen på forsiden med en lille tegning af hver øvelse, tjekker dem af undervejs og ser ugens mål, en kalender og sin fremgang. Øvelser og vægte stiger gradvist, nye øvelser kommer ind på skift, og en stoletest viser styrken over tid. Gul og hindbærrød med stor tekst. Også kaldet workout tracker, hjemmetræning, træningsdagbog.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
 <style>
@@ -99,6 +99,9 @@ em{font-style:normal;font-weight:600;color:var(--hot)}.list li span:first-child 
 .big{font:700 clamp(38px,10vw,54px)/1 Gabarito,sans-serif;color:var(--hot);font-variant-numeric:tabular-nums}
 .big small{font-size:.5em}
 .cue{margin:8px 0 0;padding-left:22px}.cue li{padding:3px 0}
+.new{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px 14px;border:3px solid var(--hot);border-radius:20px;padding:18px;margin-top:18px;max-width:680px}
+.new h2{font-size:24px;margin-bottom:6px}.new .b{grid-column:1/3;align-items:center}.new .go{margin:0}
+.sw{display:grid;gap:8px}.sw button{background:var(--bg);border-radius:14px;min-height:52px;font-weight:600;padding:8px 14px;text-align:left}
 .today{padding-bottom:20px}.stick,.wo .act{position:sticky;bottom:0;z-index:1}.act{background:var(--bg);padding-block:10px max(10px,env(safe-area-inset-bottom))}
 
 /* tjek af */
@@ -160,6 +163,30 @@ const EX={
   {name:'Planke mod køkkenbordet',cue:['Hænderne på bordkanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tættere på bordet, så du står mere oprejst.'},
   {name:'Planke med fodløft',cue:['Stå i planken mod køkkenbordet.','Løft én fod lidt fra gulvet, og skift roligt.','Hold hofterne i ro.'],easy:'Behold begge fødder på gulvet.'},
   {name:'Planke mod sofaen',need:'en sofa eller lænestol, der står fast',cue:['Hænderne på sofakanten, og gå fødderne bagud.','Spænd i mave og baller, så kroppen er en lige linje.','Træk vejret helt roligt.'],easy:'Gå tilbage til køkkenbordet, som er højere.'}]},
+ // Øvelser, der kommer ind på skift (se POOL)
+ step:{lo:8,hi:12,step:1,side:1,trin:[
+  {name:'Trin op',cue:['Stå foran et lavt trappetrin, og hold fast i gelænderet.','Sæt hele foden op, og pres gennem hælen, til du står rank.','Træd roligt ned igen. Tag alle gange på samme ben, før du skifter.'],easy:'Find et lavere trin, eller tag færre gange.'},
+  {name:'Trin op med let støtte',cue:['Stå foran et lavt trappetrin, og hvil kun fingerspidserne på gelænderet.','Pres op gennem hælen, til du står rank.','Tæl til tre på vej ned.'],easy:'Hold godt fast i gelænderet igen.'},
+  {name:'Trin op med knæløft',cue:['Stå foran et lavt trappetrin, og hold fast i gelænderet.','Træd op, og løft det andet knæ, så du står på ét ben.','Sæt foden ned igen, og træd roligt ned.'],easy:'Drop knæløftet, og sæt begge fødder på trinnet.'}]},
+ hinge:{lo:8,hi:12,step:1,pace:.75,at:1,kg:2,tap:1,start:2,trin:[
+  {name:'Hoftebøj mod væggen',cue:['Stå med ryggen til væggen, cirka en fodlængde fra den.','Skub numsen bagud, til den rører væggen. Knæene er let bøjede.','Hold ryggen lang, og rejs dig ved at knibe ballerne sammen.'],easy:'Stil dig tættere på væggen, så bevægelsen bliver mindre.'},
+  {name:'Hoftebøj med vægt',need:w=>`en let kettlebell eller vægtskive på ${kg(w)}`,tip:'Ingen vægt? En stor fyldt vandflaske vejer cirka 1½ kg.',cue:['Hold vægten med begge hænder tæt ind til lårene.','Skub numsen bagud, og lad vægten glide ned mod knæene.','Hold ryggen lang hele vejen, og rejs dig igen.'],easy:'Læg vægten fra dig, og brug væggen igen.'}]},
+ walk:{lo:8,hi:12,step:1,side:1,u:'skridt',sd:' til hver side',trin:[
+  {name:'Sidelæns gang',cue:['Stå ved køkkenbordet med let bøjede knæ.','Tag små skridt til siden, og lad hænderne glide langs kanten.','Lad tæerne pege frem, og gå samme vej tilbage.'],easy:'Tag mindre skridt, og stå mere oprejst.'},
+  {name:'Sidelæns gang med bøjede knæ',cue:['Stå ved køkkenbordet, og bøj lidt mere i knæene end før.','Bliv nede, mens du tager små skridt til siden.','Hold overkroppen rolig.'],easy:'Ret knæene lidt mere ud.'},
+  {name:'Sidelæns gang uden støtte',cue:['Stå ved køkkenbordet uden at røre det.','Tag små skridt til siden med let bøjede knæ.','Grib fat i kanten, hvis du vakler.'],easy:'Lad hænderne glide langs kanten igen.'}]},
+ stand:{sec:1,lo:10,hi:30,step:5,side:1,trin:[
+  {name:'Stå på ét ben',cue:['Hold fast i en stoleryg, og løft den ene fod lidt fra gulvet.','Stå rank, og hold hofterne lige.','Skift ben, når tiden er gået.'],easy:'Lad tåspidsen blive på gulvet.'},
+  {name:'Stå på ét ben med let støtte',cue:['Hvil kun fingerspidserne på stoleryggen.','Løft den ene fod, og stå rank.','Skift ben, når tiden er gået.'],easy:'Hold godt fast i stolen igen.'},
+  {name:'Stå på ét ben uden støtte',cue:['Stå tæt ved en stoleryg, så du kan gribe fat.','Løft den ene fod, og find et fast punkt at se på.','Skift ben, når tiden er gået.'],easy:'Hvil fingerspidserne på støtten.'}]},
+ bug:{lo:6,hi:10,step:1,side:1,trin:[
+  {name:'Liggende arm og ben',cue:['Lig på ryggen med bøjede knæ og armene strakt mod loftet.','Før højre arm bagud, mens venstre hæl glider frem ad underlaget.','Hold lænden i ro, og skift side hver gang.'],easy:'Bevæg kun armen, eller kun benet.'},
+  {name:'Liggende arm og ben, løftede knæ',cue:['Lig på ryggen med armene mod loftet og knæene løftet over hoften.','Før modsat arm og hæl ned mod underlaget, og tilbage igen.','Gå kun så langt, at lænden bliver i ro.'],easy:'Lad fødderne blive på underlaget igen.'},
+  {name:'Liggende arm og ben med pause',cue:['Lig på ryggen med armene mod loftet og knæene løftet over hoften.','Stræk modsat arm og ben, og tæl til to.','Hold lænden i ro, og husk at trække vejret.'],easy:'Drop pausen, og stræk mindre ud.'}]},
+ carry:{sec:1,lo:20,hi:40,step:5,side:1,trin:[
+  {name:'Bær og gå',need:'en taske med 2-3 kg i',cue:['Hold en taske i den ene hånd.','Gå roligt rundt, og hold kroppen helt rank, så vægten ikke trækker dig skævt.','Skift hånd, når tiden er gået.'],easy:'Tag noget op af tasken, og gå en kortere tur.'},
+  {name:'Bær og gå, lidt tungere',need:'en taske med 4-5 kg i',cue:['Hold en taske i den ene hånd, lidt tungere end før.','Gå roligt, og hold skuldrene lige høje.','Skift hånd, når tiden er gået.'],easy:'Gå tilbage til den lettere vægt.'},
+  {name:'Bær og gå, tungt',need:'en taske med 6-7 kg i',cue:['Bøj i knæene, når du løfter tasken op.','Gå roligt, og hold kroppen helt rank.','Skift hånd, når tiden er gået.'],easy:'Gå tilbage til den lettere vægt.'}]},
  test:{warm:1,sec:1,lo:30,hi:30,step:1,trin:[{name:'Stoletesten'}]},
  // Center
  warm:{warm:1,sec:1,lo:300,hi:300,step:1,trin:[{name:'Varm op på cykel eller gåbånd',cue:['Vælg det, der føles bedst for hoften.','Hold et tempo, hvor du stadig kan tale.'],easy:'Sæt farten ned, eller skift til den anden maskine.'}]},
@@ -171,14 +198,20 @@ const EX={
   {name:'Modsat arm og ben',cue:['Stå på alle fire. Stræk højre arm og venstre ben på samme tid.','Hold ryggen i ro.','Skift side hver gang.'],easy:'Løft kun benet, og behold hænderne på måtten.'},
   {name:'Modsat arm og ben med pause',cue:['Stå på alle fire, og stræk modsat arm og ben.','Bliv ude, mens du tæller til tre.','Skift side hver gang.'],easy:'Drop pausen.'}]}};
 // Tekster, der skal lyde anderledes i centret
-const GYM=t=>t.replace(' Sengen er også fin.',' Find en måtte.').replace('en stoleryg','en ribbe eller et stativ').replace('stoleryggen','ribben').replace(/(fat|fast) i stolen/,'$1 i ribben');
+const GYM=t=>t.replace('et lavt trappetrin','en lav stepbænk').replace('i gelænderet','i noget stabilt').replace('på gelænderet','på støtten').replace('ved køkkenbordet uden at røre det','ved en væg uden at røre den').replace('ved køkkenbordet','ved en væg').replace('langs kanten','langs væggen').replace('Grib fat i kanten','Støt dig til væggen').replace('Hold en taske','Hold en kettlebell').replace('Tag noget op af tasken','Tag en lettere kettlebell').replace('løfter tasken','løfter vægten').replace(' Sengen er også fin.',' Find en måtte.').replace('en stoleryg','en ribbe eller et stativ').replace('stoleryggen','ribben').replace(/(fat|fast) i stolen/,'$1 i ribben');
 const TR=(id,t)=>EX[id].trin[Math.min(t,EX[id].trin.length-1)];
 const PLAN={home:{
- A:{name:'Træning A',ex:['sit','wall','bridge','knee'],need:['en stol','en fri væg','et tæppe eller din seng']},
- B:{name:'Træning B',ex:['sit','row','side','plank'],need:['en stol','køkkenbordet']}},
+ A:{name:'Træning A',ex:['sit','wall','bridge','knee']},
+ B:{name:'Træning B',ex:['sit','row','side','plank']}},
  gym:{
- A:{name:'Træning A',ex:['press','chest','bridge','knee'],need:['benpres','brystpres','en måtte']},
- B:{name:'Træning B',ex:['sit','pull','side','bird'],need:['en bænk eller stol','siddende roning','en ribbe eller et stativ','en måtte']}}};
+ A:{name:'Træning A',ex:['press','chest','bridge','knee']},
+ B:{name:'Træning B',ex:['sit','pull','side','bird']}}};
+// De store øvelser (stol, benpres, bryst, ryg) bliver. Resten har afløsere, som kommer ind på skift.
+const POOL={bridge:['bridge','step','hinge'],knee:['knee','bug'],side:['side','walk','stand'],plank:['plank','carry','bird'],bird:['bird','carry']};
+// Appen foreslår en ny øvelse, når den gamle er lavet NEW_AFTER gange, og højst hver NEW_DAYS dag.
+const NEW_AFTER=6,NEW_DAYS=14;
+// Det, hun skal finde frem: [hjemme, i center]
+const MAT=['et tæppe eller din seng','en måtte'],GEAR={sit:['en stol','en bænk eller stol'],wall:['en fri væg'],row:['køkkenbordet'],plank:['køkkenbordet'],bridge:MAT,knee:MAT,bug:MAT,bird:['et tæppe','en måtte'],side:['en stol','en ribbe eller et stativ'],stand:['en stol','en ribbe eller et stativ'],walk:['køkkenbordet','en fri væg'],step:['et lavt trappetrin','en lav stepbænk'],hinge:['en fri væg','en fri væg'],carry:['','en let kettlebell'],press:['','benpres'],chest:['','brystpres'],pull:['','siddende roning']};
 const GOAL=2;
 
 /* ---------- Figuren: led beregnes, så arme og ben altid passer ---------- */
@@ -214,6 +247,17 @@ Object.assign(POSE,(()=>{
  pull0:[{...seat,a:[176,116],c:[176,111]},{...seat,s:[114,102],a:[137,127],c:[137,122]}],
  bird0:[four,{...four,...f1},four,{...four,...b1}],
  bird:[four,{...four,...f1,c:[250,134]},four,{...four,...b1,a:[250,134]}]}})());
+Object.assign(POSE,(()=>{
+ const lo={h:[154,121],s:[158,59],f:[194,191],b:[150,207],a:[150,114],c:[196,106]},hi={h:[188,109],s:[190,49],f:[194,191],b:[188,191],a:[184,104],c:[224,94]};
+ const up={h:[134,119],s:[134,57],f:[136,207],b:[130,207],a:[146,114],c:[140,114]},dn={h:[107,130],s:[158,95],f:[136,207],b:[130,207],a:[152,155],c:[146,155]};
+ const w=(h,y,f,b)=>({front:1,h:[h,y],s:[h,y-59],f:[f,207],b:[b,207],a:[h+36,y-8],c:[h-36,y-8]}),hold={c:[202,103]},st=stand({...hold}),arms={a:[114,142],c:[108,142]};
+ const bugs=(legs,far)=>[lie({...arms,...legs}),lie({...arms,...legs,c:[50,184],f:far}),lie({...arms,...legs}),lie({...arms,...legs,a:[52,186],b:far})];
+ const go=(f,b,c)=>stand({h:[160,121],s:[161,59],f,b,a:[164,119],c}),mid_=go([160,207],[170,194],[154,120]);
+ return{step:[lo,hi],step2:[lo,{...hi,b:[210,150]}],hinge:[up,dn],
+ walk:[w(146,122,154,138),w(160,126,194,128),w(176,122,184,168),w(160,126,194,128)],
+ stand:[st,stand({...hold,f:[172,192]})],stand2:[stand({c:[146,112]}),stand({f:[172,192],c:[146,112]})],
+ bug:bugs({},[246,207]),bug1:bugs(BU,[248,194]),
+ carry:[mid_,go([180,205],[142,205],[140,112]),mid_,go([142,205],[180,205],[180,112])]}})());
 const pose=(id,t)=>POSE[id+t]||POSE[id];
 const chair=(x,f=1)=>`<g stroke="var(--propb)" stroke-width="7" stroke-linecap="round"><path d="M${x} 212V104M${x+56*f} 212V178"/></g><path d="M${x} 178h${60*f}" stroke="var(--prop)" stroke-width="10" stroke-linecap="round"/><path d="M${x} 108v34" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/>`;
 const counter='<path d="M212 124h900v91h-900z" fill="var(--propb)"/><path d="M204 118h900v9h-900z" fill="var(--prop)"/><path d="M232 142h52v60h-52z" fill="none" stroke="var(--prop)" stroke-width="3"/><path d="M250 152h16" stroke="var(--prop)" stroke-width="4" stroke-linecap="round"/>';
@@ -221,7 +265,7 @@ const mat='<rect x="58" y="211" width="196" height="8" rx="4" fill="var(--prop)"
 const sofa='<path d="M196 176h900v39h-900z" fill="var(--propb)"/><rect x="190" y="172" width="900" height="24" rx="10" fill="var(--prop)"/><rect x="282" y="104" width="900" height="90" rx="18" fill="var(--prop)"/>';
 const stack=x=>`<rect x="${x}" y="92" width="34" height="122" rx="4" fill="var(--propb)"/>${[0,1,2,3,4,5].map(i=>`<path d="M${x+6} ${134+i*13}h22" stroke="var(--prop)" stroke-width="7"/>`).join('')}`;
 const sit_='<path d="M96 184h52" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/><path d="M122 190v24" stroke="var(--propb)" stroke-width="9"/>',pad='<path d="M92 104l4 66" stroke="var(--prop)" stroke-width="12" stroke-linecap="round"/>';
-const PROP={test:chair(80),press:stack(10)+'<path d="M58 108l28 76h40" fill="none" stroke="var(--prop)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 192v22M104 209h140" stroke="var(--propb)" stroke-width="9"/>',
+const PROP={step:'<path d="M172 199h900v16h-900z" fill="var(--propb)"/><path d="M172 199h900v5h-900z" fill="var(--prop)"/><path d="M226 183h900v32h-900z" fill="var(--propb)"/><path d="M226 183h900v5h-900z" fill="var(--prop)"/><path d="M184 109V199M262 85V183" stroke="var(--propb)" stroke-width="6"/><path d="M172 113L330 63" stroke="var(--prop)" stroke-width="8" stroke-linecap="round"/>',hinge:'<path d="M-1100-900h1190v1115h-1190z" fill="var(--prop)"/>',hinge1:'',walk:'<path d="M-900 124h2200v91h-2200z" fill="var(--propb)"/><path d="M-900 116h2200v10h-2200z" fill="var(--prop)"/>',stand:chair(206),bug:mat,carry:'',test:chair(80),press:stack(10)+'<path d="M58 108l28 76h40" fill="none" stroke="var(--prop)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 192v22M104 209h140" stroke="var(--propb)" stroke-width="9"/>',
  chest:stack(18)+'<path d="M70 214V34h56" fill="none" stroke="var(--propb)" stroke-width="9" stroke-linejoin="round"/>'+pad+sit_,pull:stack(252)+sit_+'<path d="M190 176v38" stroke="var(--propb)" stroke-width="9" stroke-linecap="round"/>',bird:mat,
  warm:'<path d="M96 214h136" stroke="var(--prop)" stroke-width="9" stroke-linecap="round"/><path d="M226 212l-8-108h-20" fill="none" stroke="var(--propb)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
  rib:'<path d="M84 214V74M112 214V74" stroke="var(--propb)" stroke-width="7" stroke-linecap="round"/>'+[86,106,126,146,166,186].map(y=>`<path d="M84 ${y}h28" stroke="var(--prop)" stroke-width="7" stroke-linecap="round"/>`).join(''),wall2:counter,plank2:sofa,sit:chair(80),wall:'<path d="M249-900h900v1115h-900z" fill="var(--prop)"/>',bridge:mat,knee:mat,row:counter,plank:counter,side:chair(106,-1),march:''};
@@ -233,6 +277,7 @@ const flask=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-
 const grip=([x,y])=>`<path d="M${x+2} ${y-13}v26" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>`;
 const HOLD={press0:(a,p)=>{const[x,y]=p.f;return`<path d="M${x+13} ${y+4}V205" stroke="var(--propb)" stroke-width="8"/><path d="M${x+11} ${y-32}v50" stroke="var(--prop)" stroke-width="10" stroke-linecap="round"/>`},
  chest0:a=>`<path d="M126 36L${a[0]+2} ${a[1]}" stroke="var(--propb)" stroke-width="6" stroke-linecap="round"/>${grip(a)}`,pull0:a=>`<path d="M${a[0]+2} ${a[1]}L252 126" stroke="var(--ink)" stroke-width="2.5"/>${grip(a)}`,row0:([x,y])=>flask(x,y,1),row1:([x,y])=>flask(x,y,1.5),row2:([x,y])=>`<path d="M${x-9} ${y+16}L${x} ${y}l9 16" fill="none" stroke="var(--prop)" stroke-width="4"/><path d="M${x-15} ${y+14}h30l3 32h-36z" fill="var(--prop)"/><path d="M${x-15} ${y+24}h31" stroke="var(--hot)" stroke-width="4"/>`,sit1:([x,y])=>`<path d="M${x-7} ${y+8}V${y-3}q0-6 7-6t7 6v11" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="${x}" cy="${y+15}" r="13" fill="var(--ink)"/><circle cx="${x-4}" cy="${y+11}" r="3.5" fill="var(--bg)" opacity=".35"/>`};
+HOLD.hinge1=HOLD.sit1;HOLD.carry0=HOLD.carry1=HOLD.carry2=HOLD.row2;
 const body=(p,key)=>{
  const w=p.front?1:0,leg=(h,f,c)=>{const[k,e]=mid(h,f,T,-1),t=p.toe?[e[0]+p.toe[0],e[1]+p.toe[1]]:w?[e[0]+(f[0]>160?5:-5),e[1]+4]:[e[0]+16,e[1]+3];return ln([[e[0]-1,e[1]+3],t],'var(--top)',11)+ln([h,k,e],c,17)};
  const arm=(s,t,c,k,b)=>{const[e,q]=mid(s,t,A,b);return ln([s,e,q],k,11)+ln([s,[(s[0]*.45+e[0]*.55),(s[1]*.45+e[1]*.55)]],c,15)+`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="${k}"/>`};
@@ -248,13 +293,13 @@ const body=(p,key)=>{
  +(HOLD[key]?.(p.a,p)||'')
  +arm(off(p.s,w*15),p.a,'var(--topb)','var(--skin)',w?-1:p.ea||1)};
 const mix=(p,q,t)=>{const o={...p};for(const k in p)if(Array.isArray(p[k]))o[k]=p[k].map((n,i)=>n+(q[k][i]-n)*t);return o};
-const fig=(id,t=0,gym)=>(t=Math.min(t,EX[id].trin.length-1),`<svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Figur der viser øvelsen ${EX[id].trin[t].name}"><circle cx="160" cy="112" r="106" fill="var(--sun)"/><path d="M-1500 215h3300v400h-3300z" fill="var(--floor)"/>${gym&&id=='side'?PROP.rib:PROP[id+t]??PROP[id]}<g data-fig="${id}" data-t="${t}"></g></svg>`);
-const still=matchMedia('(prefers-reduced-motion:reduce)'),SLOW=['bridge1','bridge2','side1','side2','plank1','bird2'];
+const fig=(id,t=0,gym)=>(t=Math.min(t,EX[id].trin.length-1),`<svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Figur der viser øvelsen ${EX[id].trin[t].name}"><circle cx="160" cy="112" r="106" fill="var(--sun)"/><path d="M-1500 215h3300v400h-3300z" fill="var(--floor)"/>${gym&&{side:PROP.rib,stand:`<g transform="translate(122 0)">${PROP.rib}</g>`,walk:' '}[id]||(PROP[id+t]??PROP[id])}<g data-fig="${id}" ${gym&&id=='carry'?'data-hold="sit1"':''} data-t="${t}"></g></svg>`);
+const still=matchMedia('(prefers-reduced-motion:reduce)'),SLOW=['bridge1','bridge2','side1','side2','plank1','bird2','bug2','stand0','stand1','stand2'];
 // Små tegninger står stille og viser start (svagt) og slut. Kun den store tegning bevæger sig.
-const paint=now=>{for(const g of document.querySelectorAll('[data-fig]')){const id=g.dataset.fig,n=+g.dataset.t,key=id+n,P=pose(id,n),up=id=='sit'||id=='test',slow=SLOW.includes(key);
- if(still.matches||!g.closest('.live')){if(!g.firstChild)g.innerHTML=`<g opacity=".28">${body(P[0],key)}</g>`+body(P[up?2:1],key);continue}
+const paint=now=>{for(const g of document.querySelectorAll('[data-fig]')){const id=g.dataset.fig,n=+g.dataset.t,key=id+n,hk=g.dataset.hold||key,P=pose(id,n),up=id=='sit'||id=='test',slow=SLOW.includes(key);
+ if(still.matches||!g.closest('.live')){if(!g.firstChild)g.innerHTML=`<g opacity=".28">${body(P[0],hk)}</g>`+body(P[up?2:1],hk);continue}
  const D=up?900:EX[id].warm?520:slow?2100:1500,x=now/D,i=Math.floor(x)%P.length,t=Math.min(1,(x%1)*(up?1.15:slow?2.2:1.4)),e=t*t*(3-2*t);
- g.innerHTML=body(mix(P[i],P[(i+1)%P.length],e),key)}};
+ g.innerHTML=body(mix(P[i],P[(i+1)%P.length],e),hk)}};
 const loop=now=>{paint(now);requestAnimationFrame(loop)};
 
 /* ---------- Data ---------- */
@@ -263,6 +308,10 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let real=load('traening-log',{}),demo=null,cur=load('traening-nu',null),left=0,tick=0,run='',pop=0,undo=null,off_=0,wl=null,tests=load('traening-test',{}),demoT=null,tv=null;
 let place=load('traening-sted','home')=='gym'?'gym':'home';
 for(const w of Object.values(real))if(w.x?.sit?.[0]>0&&w.x.sit[2]==null)w.x.sit=[1,8,2];
+// Hvilken afløser er på lige nu? {pick:{bridge:['step','2027-01-20']},last:dato for seneste skift,wait:spørg ikke før}
+let picks=load('traening-valg',{pick:{}}),demoV=null;
+const PK=()=>demoV||picks,keepPk=()=>{if(!demo)save('traening-valg',picks)};
+const now_=b=>{const i=PK().pick?.[b]?.[0];return POOL[b]?.includes(i)?i:b},exOf=(pl,p)=>PLAN[pl][p].ex.map(now_),allEx=pl=>[...new Set([...exOf(pl,'A'),...exOf(pl,'B')])];
 const TT=()=>demoT||tests,keepT=()=>{if(!demo)save('traening-test',tests)};
 const L=()=>demo||real,keep=()=>{if(!demo)save('traening-log',real)},keepCur=()=>{if(!demo)save('traening-nu',cur)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -279,25 +328,27 @@ const next=()=>{const l=days().filter(k=>L()[k].p).pop();return l&&L()[l].p=='A'
 const IDS=Object.keys(EX).filter(i=>!EX[i].warm),wk=(id,t)=>EX[id].kg&&t>=(EX[id].at||0);
 const hiAt=(id,s)=>wk(id,s.t)&&!EX[id].at&&EX[id].kg/s.kg>.1?15:EX[id].hi,top_=(id,s)=>(hiAt(id,s)-EX[id].lo)/EX[id].step;
 const val=(id,s)=>[s.t,EX[id].lo+Math.min(top_(id,s),Math.floor(s.q))*EX[id].step,...(wk(id,s.t)?[s.kg]:[])];
-const levels=(before,gapTo)=>{const S=Object.fromEntries(IDS.map(i=>[i,{t:0,q:0,kg:wk(i,0)?EX[i].start:0}]));let prev,up=0;
+const levels=(before,gapTo)=>{const S=Object.fromEntries(IDS.map(i=>[i,{t:0,q:0,kg:wk(i,0)?EX[i].start:0}]));let prev,up=0;const seen={},apart=(a,b)=>(new Date(b)-new Date(a))/864e5;
  const add=(id,d)=>{const s=S[id],E=EX[id],w=wk(id,s.t);if(d>0)d*=(w?2:1)*(E.pace||1);s.q+=d;const R=top_(id,s);
   if(s.q>=R+1){if(up)s.q=R+.5;else if(w){s.kg+=E.kg;s.q=0;up=1}else if(s.t<E.trin.length-1){s.t++;s.q=0;up=1;if(wk(id,s.t))s.kg=E.start}else s.q=R}
   if(s.q<0){const o=s.q;if(w&&s.kg-E.kg>=(E.at?E.start:E.kg)){s.kg-=E.kg;s.q=Math.max(0,top_(id,s)+1+o)}else if(s.t){s.t--;s.kg=0;s.q=Math.max(0,top_(id,s)+1+o)}else s.q=0}};
  // Valgte hun selv en anden vægt end foreslået, regner vi videre derfra.
  const sync=(id,x)=>{const s=S[id];if(''+val(id,s)!=''+x){s.t=x[0];s.q=(x[1]-EX[id].lo)/EX[id].step;s.kg=x[2]||0}};
- const gap=k=>{if(prev&&new Date(k)-new Date(prev)>=14*864e5)IDS.forEach(i=>add(i,-2))};
- for(const k of days()){if(before&&k>=before)break;const w=L()[k];gap(k);prev=k;up=0;if(!w.p)continue;
+ const gap=k=>{const g=prev&&apart(prev,k)>=14;if(g)IDS.forEach(i=>add(i,-2));return g};
+ // En øvelse, der har holdt fire ugers pause, starter også lidt lettere, når den kommer tilbage.
+ const rest=(i,k,g)=>{if(!g&&seen[i]&&apart(seen[i],k)>=28)add(i,-2)};
+ for(const k of days()){if(before&&k>=before)break;const w=L()[k],g=gap(k);prev=k;up=0;if(!w.p)continue;
   const d=w.o=='meget'?-2:w.f=='hard'||w.o=='lidt'?0:w.f=='let'?1:.5,ex=w.x?Object.keys(w.x):PLAN.home[w.p].ex;
-  ex.forEach(i=>{if(w.x)sync(i,w.x[i]);add(i,d>0&&w.e?.includes(i)?0:d)});w.k?.forEach(i=>add(i,-1))}
- if(gapTo)gap(gapTo);return S};
+  ex.forEach(i=>{rest(i,k,g);seen[i]=k;if(w.x)sync(i,w.x[i]);add(i,d>0&&w.e?.includes(i)?0:d)});w.k?.forEach(i=>add(i,-1))}
+ if(gapTo){const g=gap(gapTo);IDS.forEach(i=>rest(i,gapTo,g))}return S};
 const kg=n=>`${String(n).replace('.',',')} kg`,clock=(n,all)=>all>=120?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:n;
 const nowLv=()=>{const S=levels(0,iso(new Date()));return Object.fromEntries(IDS.map(i=>[i,val(i,S[i])]))};
 const paused=()=>{const l=days().pop();return l&&new Date(iso(new Date()))-new Date(l)>=14*864e5};
 const lastDone=(id,before)=>{let v;for(const k of days())if((!before||k<before)&&L()[k].x?.[id])v=L()[k].x[id];return v};
 const firstDone=id=>{for(const k of days())if(L()[k].x?.[id])return L()[k].x[id]};
 const lv=id=>EX[id].warm?[0,EX[id].lo]:cur.lv[id];
-const unit=(id,n)=>EX[id].sec?n==1?'sekund':'sekunder':n==1?'gang':'gange';
-const say=(id,n)=>`${n} ${unit(id,n)}${EX[id].side?' på hver side':''}`;
+const unit=(id,n)=>EX[id].u?EX[id].u:EX[id].sec?n==1?'sekund':'sekunder':n==1?'gang':'gange';
+const say=(id,n)=>`${n} ${unit(id,n)}${EX[id].side?EX[id].sd||' på hver side':''}`;
 const dose=(id,v,r)=>{const E=EX[id];return E.warm?E.lo<120?'1 minut':`${E.lo/60} minutter`:`${r>1?r+' sæt à ':''}${say(id,v[1])}`};
 const gain=(id,a,b)=>!a||b[0]<a[0]||b[2]<a[2]?'':b[0]>a[0]?'Nyt trin':b[2]>a[2]?`${kg(b[2]-a[2])} mere end sidst`:b[1]>a[1]?`${b[1]-a[1]} ${EX[id].sec?'sek. ':''}mere end sidst`:'';
 const und=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' og '+a[a.length-1];
@@ -318,21 +369,31 @@ const chairTest=()=>{const K=Object.keys(TT()).sort(),n=K.length,last=K[n-1],due
  <div class="bars" role="img" aria-label="Antal gange rejst på 30 sekunder: ${K.map(k=>dm(k)+' '+TT()[k]).join(', ')}">${show.map(k=>`<div><b>${TT()[k]}</b><i style="height:${Math.max(4,TT()[k]/mx*120)}px"></i><span>${dm(k)}</span></div>`).join('')}</div>`
  :'<p>Hvor mange gange kan du rejse dig fra en stol på 30 sekunder? Tag testen nu og igen hver fjerde uge, så kan du se dine ben blive stærkere.</p>'}
  <button class="${wait?'alt':'go small'}" data-do="test">${wait?'Tag testen igen allerede nu':n?'Tag testen igen':'Tag stoletesten'}</button>${wait?`<p class="note">Næste test passer omkring den ${due.getDate()}. ${MON[due.getMonth()]}.</p>`:''}`};
-const ladder=()=>{const S=levels(0,iso(new Date())),D=[...new Set(Object.values(PLAN[place]).flatMap(p=>p.ex))].filter(firstDone);
+const ladder=()=>{const S=levels(0,iso(new Date())),D=allEx(place).filter(firstDone),off=[...new Set(Object.values(PLAN[place]).flatMap(p=>p.ex).flatMap(b=>POOL[b]||[]))].filter(i=>!D.includes(i)&&firstDone(i));
  return`<h3>Dine øvelser</h3>${D.length?`<ul class="lad">${D.map(i=>{const s=S[i],b=val(i,s),a=firstDone(i),R=top_(i,s),X=TR(i,b[0]),n=EX[i].trin.length;
  if(wk(i,b[0]))return`<li><p><strong>${X.name}</strong></p><div class="tri one" role="img" aria-label="På vej mod ${kg(b[2]+EX[i].kg)}"><i><u style="width:${Math.max(4,Math.min(100,s.q/(R+1)*100))}%"></u></i></div><p class="note">${a[2]==null||b[2]>a[2]?`Fra ${a[2]==null?'uden vægt':kg(a[2])} til <em>${kg(b[2])}</em>`:kg(b[2])}, ${say(i,b[1])}. ${b[1]>=hiAt(i,s)?`Næste skridt er ${kg(b[2]+EX[i].kg)}.`:`${kg(b[2]+EX[i].kg)} venter, når du kan ${hiAt(i,s)} gange.`}</p></li>`;
- return`<li><p><strong>${X.name}</strong></p><div class="tri" role="img" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Trin ${b[0]+1} af ${n}">${EX[i].trin.map((_,j)=>j).map(j=>`<i><u style="width:${j<s.t?100:j>s.t?0:Math.max(6,Math.min(100,s.q/(R+1)*100))}%"></u></i>`).join('')}</div><p class="note">Trin ${b[0]+1} af ${n}, ${b[0]==a[0]&&b[1]>a[1]?`fra ${a[1]} til ${say(i,b[1])}`:say(i,b[1])}${b[0]>a[0]?`. Du begyndte med ”${TR(i,a[0]).name}”`:''}.</p></li>`}).join('')}</ul> <p class="note">Først flere gange, så mere vægt eller en sværere øvelse. Når vægten stiger, falder antallet af gange igen, og det er helt meningen.</p>`
+ return`<li><p><strong>${X.name}</strong></p><div class="tri" role="img" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Trin ${b[0]+1} af ${n}">${EX[i].trin.map((_,j)=>j).map(j=>`<i><u style="width:${j<s.t?100:j>s.t?0:Math.max(6,Math.min(100,s.q/(R+1)*100))}%"></u></i>`).join('')}</div><p class="note">Trin ${b[0]+1} af ${n}, ${b[0]==a[0]&&b[1]>a[1]?`fra ${a[1]} til ${say(i,b[1])}`:say(i,b[1])}${b[0]>a[0]?`. Du begyndte med ”${TR(i,a[0]).name}”`:''}.</p></li>`}).join('')}</ul> <p class="note">Først flere gange, så mere vægt eller en sværere øvelse. Når vægten stiger, falder antallet af gange igen, og det er helt meningen.</p>${off.length?`<p class="note">Holder pause: ${und(off.map(i=>TR(i,S[i].t).name))}. Fremgangen er gemt.</p>`:''}`
  :`<p>Efter din første træning ${place=='gym'?'i centret':'hjemme'} kan du se hver øvelse vokse her. Du får lidt flere gentagelser, når det går let, og til sidst ${place=='gym'?'mere vægt':'en sværere udgave'}.</p>`}`};
 const rises=()=>days().reduce((n,k)=>n+(L()[k].x?.sit?.[1]||0)*(L()[k].s?1:2),0);
-const need=(p,V)=>{const t=und([...new Set([...p.need,...p.ex.map(e=>{const n=TR(e,V[e][0]).need;return n?.call?n(V[e][2]):place=='home'&&n}).filter(Boolean)])]);return t};
+const need=(ex,V)=>und([...new Set([...ex.map(e=>GEAR[e]?.[place=='gym'?1:0]),...ex.map(e=>{const n=TR(e,V[e][0]).need;return n?.call?n(V[e][2]):place=='home'&&n})].filter(Boolean))]);
+// Næste afløser: helst en, hun aldrig har prøvet.
+const nextIn=b=>{const P=POOL[b],i=P.indexOf(now_(b)),o=[...P.slice(i+1),...P.slice(0,i)];return o.find(x=>!firstDone(x))||o[0]};
+const times=(id,from)=>days().filter(k=>L()[k].x?.[id]&&(!from||k>=from)).length;
+// Forslag om noget nyt: ikke midt i træningen, ikke efter smerter eller pause og højst ét hver anden uge.
+const fresh=()=>{const d=iso(new Date()),V=PK(),l=days().filter(k=>L()[k].p).pop();
+ if(cur.done.length||cur.k.length||paused()||l&&['lidt','meget'].includes(L()[l].o)||V.wait>d||V.last&&iso(day(NEW_DAYS,new Date(V.last+'T12:00')))>d)return;
+ return PLAN[place][cur.p].ex.filter(b=>POOL[b]).map(b=>[b,times(now_(b),V.pick?.[b]?.[1])]).filter(a=>a[1]>=NEW_AFTER).sort((a,b)=>b[1]-a[1])[0]};
+const newCard=()=>{const f=fresh();if(!f)return'';const[b,n]=f,o=now_(b),x=nextIn(b),t=nowLv()[x][0];
+ return`<div class="in"><div class="new"><div><h2>Klar til noget nyt?</h2><p>Du har lavet ${TR(o,nowLv()[o][0]).name} ${n} gange. Vil du prøve <strong>${TR(x,t).name}</strong> i stedet?</p></div><div class="th">${fig(x,t,place=='gym')}</div>
+ <div class="b"><button class="go small" data-do="swap" data-v="${b}:${x}">Ja, skift</button><button class="alt" data-do="later">Ikke endnu</button></div></div></div>`};
 // Dagens træning ligger klar på forsiden. Den regnes forfra, indtil hun har rørt ved den.
 const ready=()=>{const d=iso(new Date()),c=place=='gym';if(cur&&cur.d==d&&!!cur.c==c&&(cur.done.length||cur.k.length||cur.e.length||cur.m))return;
- const p=next();cur={p,r:cur?.r||2,c,ex:PLAN[place][p].ex,done:[],k:[],e:[],open:cur?.open||null,more:cur?.more,lv:nowLv(),d}};
+ const p=next();cur={p,r:cur?.r||2,c,ex:exOf(place,p),done:[],k:[],e:[],open:cur?.open||null,more:cur?.more,lv:nowLv(),d}};
 const todayTop=()=>{const gym=place=='gym',P=PLAN[place][cur.p],yes=L()[iso(day(-1))],full=gym?25:12,half=gym?15:6;
  return`<section class="field hero"><div class="in"><h1 tabindex="-1">Dagens træning</h1><div class="pl" role="group" aria-label="Hvor træner du?">${[['home','Hjemme'],['gym','I center']].map(([v,t])=>`<button data-do="place" data-v="${v}" aria-pressed="${place==v}">${t}</button>`).join('')}</div>
  <p>${P.name}, ${cur.r==1?'ét sæt':'to sæt'} af hver øvelse, ca. ${cur.r==1?half:full} minutter.${paused()?' Velkommen tilbage. Vi starter lidt lettere end sidst.':yes&&!cur.more?' Du trænede i går, så en hviledag er også helt fin.':''}</p>
  <button class="alt" data-do="len">${cur.r==1?`Tag to sæt i stedet, ca. ${full} min.`:`Kun lidt tid? Tag ét sæt, ca. ${half} min.`}</button>
- <p class="need"><strong>Find frem:</strong> ${need(P,cur.lv)}.${gym?' Bed personalet om at indstille maskinerne første gang.':''}</p></div></section>`};
+ <p class="need"><strong>Find frem:</strong> ${need(cur.ex,cur.lv)}.${gym?' Bed personalet om at indstille maskinerne første gang.':''}</p></div></section>`};
 const home=()=>{const r=L()[iso(new Date())],s=streak(),all=days().length,up=rises(),list=!r||cur?.more;if(list)ready();
  return`${demo?'<div class="demo">Du ser eksempeldata. <button class="alt" data-do="demo">Tilbage til min egen</button></div>':''}
  ${list?todayTop()+plan():fin(r)}
@@ -344,15 +405,15 @@ const home=()=>{const r=L()[iso(new Date())],s=streak(),all=days().length,up=ris
  <div><h2>Hvornår skal jeg stoppe?</h2><p>Stop øvelsen ved skarp smerte, eller hvis det stråler ned i benet. Bliver det ved, så tal med din læge eller en fysioterapeut.</p><p>Kontakt læge eller lægevagt med det samme ved følelsesløshed i skridtet, problemer med at lade vandet eller holde på det, eller pludselig svaghed i benene. Ring 112 ved trykken for brystet.</p></div></section></div>
  ${demo?'':'<div class="proto"><div class="in"><p>Dette er en prototype. <button class="alt" data-do="demo">Se den med eksempeldata efter otte uger</button></p></div></div>'}`};
 const plan=()=>{const ids=[cur.c?'warm':'march',...cur.ex],n=cur.done.length,N=ids.length-cur.k.length,real_=cur.done.some(i=>!EX[i].warm),tx=t=>cur.c?GYM(t):t;
- return`<div class="today">
- <ul class="in plan">${ids.map(id=>{const E=EX[id],v=lv(id),[t,,w]=v,x=TR(id,t),W=wk(id,t),on=cur.done.includes(id),sk=cur.k.includes(id),op=cur.open==id,old=!E.warm&&lastDone(id,cur.d),g=E.warm?'':gain(id,old,v);
+ return`<div class="today">${newCard()}
+ <ul class="in plan">${ids.map(id=>{const E=EX[id],v=lv(id),[t,,w]=v,x=TR(id,t),W=wk(id,t),on=cur.done.includes(id),sk=cur.k.includes(id),op=cur.open==id,old=!E.warm&&lastDone(id,cur.d),b=E.warm?0:PLAN[cur.c?'gym':'home'][cur.p].ex.find(b=>POOL[b]&&now_(b)==id),g=E.warm?'':!old&&b&&PK().pick?.[b]?'Ny øvelse':gain(id,old,v);
  return`<li class="${on?'on':''} ${sk?'sk':''}"><button class="tj" data-do="done" data-v="${id}" aria-pressed="${on}" aria-label="${x.name}, klaret">${on?tick_:''}</button>
  <div><h2>${x.name}</h2><p class="dose">${sk?'Sprunget over':dose(id,v,cur.r)}${g&&!sk?` <span class="up">${g}</span>`:''}</p></div>
  <button class="th" data-do="open" data-v="${id}" aria-label="Se ${x.name}">${fig(id,t,cur.c)}</button>
  <div class="more"> ${W&&!sk?`<div class="kg"><button data-do="kg" data-v="${id}:-1" aria-label="Mindre vægt">−</button><output aria-live="polite">${kg(w)}</output><button data-do="kg" data-v="${id}:1" aria-label="Mere vægt">+</button></div>${old?.[2]==null?`<p class="note">Vælg en vægt, hvor du kunne tage 3-4 gange mere til sidst. ${x.tip||''}</p>`:w>old[2]?`<p class="note">Færre gange, fordi vægten er steget.${E.at?' Har du ikke den vægt, så tryk −, og tag flere gange.':''}</p>`:''}`:''}
  <div class="b"><button class="alt" data-do="open" data-v="${id}" aria-expanded="${op}">${op?'Skjul':'Sådan gør du'}</button>${E.sec&&!on&&!sk?`<button class="alt" data-do="timer" data-v="${id}">${run==id?`<span id="ur">${clock(left,v[1])}</span>, stop ur`:'Start ur'}</button>`:''}</div>
  ${op?`<div class="how"><div class="live">${fig(id,t,cur.c)}</div><ul class="cue">${x.cue.map(c=>`<li>${tx(c)}</li>`).join('')}</ul>${E.at&&!t?`<button class="alt" data-do="load" data-v="${id}">Klar til vægt? Prøv med ${kg(E.start)}</button>`:''}
- <h3>Gør det ondt?</h3><p>${tx(x.easy)}</p>${E.warm?'':`<div class="opt two_"><button data-do="easy" data-v="${id}" aria-pressed="${cur.e.includes(id)}">Tog den lettere</button><button data-do="skip" data-v="${id}" aria-pressed="${sk}">Spring over</button></div>`}</div>`:''}</div></li>`}).join('')}</ul>
+ <h3>Gør det ondt?</h3><p>${tx(x.easy)}</p>${E.warm?'':`<div class="opt two_"><button data-do="easy" data-v="${id}" aria-pressed="${cur.e.includes(id)}">Tog den lettere</button><button data-do="skip" data-v="${id}" aria-pressed="${sk}">Spring over</button></div>`}${b?`<h3>Hellere noget andet?</h3><div class="sw">${POOL[b].filter(o=>o!=id).map(o=>`<button data-do="swap" data-v="${b}:${o}">Byt til ${TR(o,(cur.lv[o]||[0])[0]).name}</button>`).join('')}</div>`:''}</div>`:''}</div></li>`}).join('')}</ul>
  <div class="act ${real_?'stick':''}"><div class="in"><button class="go" data-do="check" ${real_?'':'disabled'}>${n>=N?'Tjek træningen af':real_?`Slut her, og tjek af (${n} af ${N})`:`${n} af ${N} klaret`}</button></div></div></div>`};
 const fin=r=>{const d=iso(new Date()),o=(k,v,t)=>`<button data-do="${k}" data-v="${v}" aria-pressed="${r[k]==v}">${t}</button>`;
  if(!r.x)return`<section class="field hero"><div class="in"><h1 tabindex="-1">Du har trænet i dag</h1><p>Godt klaret. Hold gerne en hviledag i morgen.</p><button class="alt" data-do="more">Tag en træning mere</button></div></section>`;
@@ -382,6 +443,12 @@ const DO={
  tstop(){quiet();tv=null;awake(0);show(1)},
  n(v){tv.n=Math.min(60,Math.max(0,tv.n+ +v));show();},
  tsave(){const k=iso(new Date()),T=TT(),was=T[k];T[k]=tv.n;keepT();tv=null;awake(0);show(1);app.querySelector('.prog').scrollIntoView({block:'center'});hint(`Stoletest gemt: ${T[k]} gange.`,()=>{if(was==null)delete T[k];else T[k]=was;keepT();show()})},
+ swap(a){const[b,id]=a.split(':'),V=PK(),old=now_(b),wasV=JSON.stringify(V),wasC=JSON.stringify(cur);if(run==old)quiet();
+  V.pick={...V.pick,[b]:[id,iso(new Date())]};V.last=iso(new Date());keepPk();
+  cur.ex=cur.ex.map(i=>i==old?id:i);for(const k of['done','k','e'])cur[k]=cur[k].filter(i=>i!=old);cur.lv[id]??=nowLv()[id];cur.open=id;keepCur();show();
+  app.querySelector(`[data-do=done][data-v="${id}"]`)?.scrollIntoView({block:'center'});
+  hint(`${TR(id,cur.lv[id][0]).name} er sat ind.`,()=>{const o=JSON.parse(wasV);if(demo)demoV=o;else picks=o;keepPk();cur=JSON.parse(wasC);keepCur();show()})},
+ later(){const V=PK(),was=V.wait;V.wait=iso(day(NEW_DAYS));keepPk();show();hint('Helt fint. Du bliver spurgt igen om to uger.',()=>{V.wait=was;keepPk();show()})},
  len(){cur.r=cur.r==1?2:1;keepCur();show()},
  more(){cur={more:1,done:[],k:[],e:[]};show(1)},
  done(id){if(run==id)quiet();cur.k=cur.k.filter(i=>i!=id);cur.done=cur.done.includes(id)?cur.done.filter(i=>i!=id):[...cur.done,id];awake(1);keepCur();show()},
@@ -403,10 +470,10 @@ const DO={
  mo(v){off_+=+v;show()},
  day(k){const l=L(),was=l[k],[,m,d]=k.split('-');if(was)delete l[k];else l[k]={};keep();show();hint(`${+d}. ${MON[m-1]} er ${was?'fjernet':'tjekket af'}.`,()=>{if(was)l[k]=was;else delete l[k];keep();show()})},
  undo(){toast.hidden=true;undo?.();undo=null},
- demo(){off_=0;quiet();cur=null;toast.hidden=true;if(demo){demo=demoT=null;cur=load('traening-nu',null)}else{demo={};const m=monday(new Date());let p=0;
+ demo(){off_=0;quiet();cur=null;toast.hidden=true;if(demo){demo=demoT=demoV=null;cur=load('traening-nu',null)}else{demo={};const m=monday(new Date());let p=0;
   [[1,4],[0,3],[1,3,5],[0,3],[1,3,6],[0,2,5],[1,4],[0,2,4],[0]].forEach((a,w)=>a.forEach(i=>{const k=iso(day((w-8)*7+i,m));if(k<iso(new Date())){
-   const S=levels(k),P='AB'[p%2],x={};const c=p%3==2;PLAN[c?'gym':'home'][P].ex.forEach(e=>x[e]=val(e,S[e]));demo[k]={p:P,c:c?1:0,x,f:p%7==3?'hard':p%3?'let':'ok',o:p==4?'lidt':'nej'};p++}}));
-  const K=days();demoT={[K[0]]:9,[iso(day(-27,m))]:11,[iso(day(-2,m))]:14}}show(1)}};
+   const S=levels(k),P='AB'[p%2],x={};const c=p%3==2;PLAN[c?'gym':'home'][P].ex.map(e=>e=='bridge'&&w>4?'step':e).forEach(e=>x[e]=val(e,S[e]));demo[k]={p:P,c:c?1:0,x,f:p%7==3?'hard':p%3?'let':'ok',o:p==4?'lidt':'nej'};p++}}));
+  demoV={pick:{bridge:['step',iso(day(-21,m))]},last:iso(day(-21,m))};const K=days();demoT={[K[0]]:9,[iso(day(-27,m))]:11,[iso(day(-2,m))]:14}}show(1)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const{do:d,v}=b.dataset;DO[d](v);
  if(!b.isConnected&&document.activeElement==document.body)app.querySelector(`[data-do="${d}"]${v?`[data-v="${v}"]`:''}`)?.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur?.done.length)awake(1);if(!tick&&!tv)show()}});
